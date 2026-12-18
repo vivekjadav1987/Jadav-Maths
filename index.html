@@ -295,6 +295,14 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 #v-home .gcard h3{font-size:clamp(28px,4vw,42px);margin:0}
 @media(max-width:600px){#v-home .gcard{min-height:100px;padding:18px 24px}.newslabel{padding-left:16px}}
 
+
+.comp-intro{color:var(--soft);max-width:70ch}
+.comp-list{display:grid;gap:14px;margin:20px 0 30px}
+.comp-event{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:20px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.comp-date{font-weight:600;color:var(--lav);font-size:15px}.comp-event h3{font-size:20px;margin:0 0 6px}.comp-event p{margin:4px 0;color:var(--soft)}
+.comp-badge{font-size:13px;font-weight:600;background:#fff2c7;color:#704800;border-radius:20px;padding:5px 10px;white-space:nowrap}
+@media(max-width:600px){.comp-event{grid-template-columns:1fr;gap:8px}.comp-badge{justify-self:start}}
+
 </style>
 </head>
 <body>
@@ -644,6 +652,22 @@ const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1];$('unitBody').style
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}-unit-${u}">← ${t}</a><div class="ghead"><span class="num" style="width:64px;height:64px">${n}</span><h1>${ls[n-1]}</h1></div>
  <div class="empty"><p class="muted" style="margin:0">No resources have been posted for this topic yet. Check your grade page for recent lessons.</p></div>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${n>1?`<a href="#grade-${g}-unit-${u}-lesson-${n-1}">← ${ls[n-2]}</a>`:''}${n<ls.length?`<a href="#grade-${g}-unit-${u}-lesson-${n+1}" style="margin-left:auto">${ls[n]} →</a>`:''}</div>`};
+
+const competitionCalendar=()=>{$('resBody').style.setProperty('--gc','var(--lav)');
+ const events=[
+ {date:'16 Nov 2026',title:'ASMA Contest 1',detail:'Canadian Academy date: Monday, 16 November 2026.'},
+ {date:'Date to confirm',title:'ASMA Contest 2',detail:'The suggested date was 10 December 2026. The Canadian Academy date was not listed.',status:'Date to confirm'},
+ {date:'14 Jan 2027',title:'ASMA Contest 3',detail:'Thursday, 14 January 2027.'},
+ {date:'25 Jan 2027',title:'AMC 8',detail:'Monday, 25 January 2027 · 3:40–4:20 p.m. · Rooms W308 and W309.'},
+ {date:'18 Feb 2027',title:'ASMA Contest 4',detail:'Proposed Canadian Academy date: Thursday, 18 February 2027. The suggested date was 11 February.',status:'Tentative'},
+ {date:'11 Mar 2027',title:'ASMA Contest 5',detail:'Thursday, 11 March 2027.'},
+ {date:'12 Apr 2027',title:'ASMA Contest 6',detail:'Proposed Canadian Academy date: Monday, 12 April 2027. The suggested date was 8 April.',status:'Tentative'}
+ ];
+ $('resBody').innerHTML=`<div class="ghead"><h1>Math Competition Calendar</h1></div>
+ <p class="comp-intro">Competition dates for the 2026–2027 school year. Tentative dates and missing details will be updated when confirmed.</p>
+ <div class="comp-list">${events.map(e=>`<article class="comp-event"><div class="comp-date">${esc(e.date)}</div><div><h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p></div>${e.status?`<span class="comp-badge">${esc(e.status)}</span>`:''}</article>`).join('')}</div>
+ <p class="small muted">Dates are based on the current class information provided. Check with your teacher for updates and registration details.</p>`};
+
 const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div>
  <div class="empty"><h3>Coming soon</h3><p>${desc}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`};
@@ -652,10 +676,10 @@ const route=()=>{let h=location.hash.slice(1);let v='home',g=null,tab=null,m;
  $('nav').style.display='';
  if((m=h.match(/^grade-([678])-unit-(\d+)-lesson-(\d+)$/))&&G[m[1]].units[m[2]-1]&&G[m[1]].units[m[2]-1][2][m[3]-1]){v='unit';g=m[1];tab='';lessonPage(g,+m[2],+m[3])}
  else if((m=h.match(/^grade-([678])-unit-(\d+)$/))&&G[m[1]].units[m[2]-1]){v='unit';g=m[1];tab='';unitPage(g,+m[2])}
- else if((m=h.match(/^grade-([678])-([a-z]+)$/))&&(RES[m[2]]||m[2]==='diagnostic'||m[2]==='formulas'||m[2]==='today'||INFO[m[2]])){v='res';g=m[1];tab=m[2];tab==='today'?todayPage(g):tab==='atl'?atlPage():INFO[tab]?infoPage(g,tab):tab==='diagnostic'?quizPage(g):tab==='formulas'?formulaPage(g):resPage(g,tab)}
+ else if((m=h.match(/^grade-([678])-([a-z]+)$/))&&(RES[m[2]]||m[2]==='diagnostic'||m[2]==='formulas'||m[2]==='today'||INFO[m[2]])){v='res';g=m[1];tab=m[2];tab==='today'?todayPage(g):tab==='atl'?atlPage():tab==='calendar'?competitionCalendar():INFO[tab]?infoPage(g,tab):tab==='diagnostic'?quizPage(g):tab==='formulas'?formulaPage(g):resPage(g,tab)}
  else if((m=h.match(/^grade-([678])$/))){v='grade';g=m[1];tab='';gradePage(g)}
  else if((m=h.match(/^hub(?:-([678]))?(?:-unit-(\d+))?$/))){v='res';tab='hub';hubPage(m[1]||'6',m[2]?+m[2]:0)}
- else if(TABS.slice(2).some(t=>t[0]===h)){v='res';tab=h;h==='atl'?atlPage():h==='rubric'?rubricPage():INFO[h]?infoPage(null,h):h==='diagnostic'?quizPage(null):h==='formulas'?formulaPage(null):resPage(null,h)}
+ else if(TABS.slice(2).some(t=>t[0]===h)){v='res';tab=h;h==='atl'?atlPage():h==='rubric'?rubricPage():h==='calendar'?competitionCalendar():INFO[h]?infoPage(null,h):h==='diagnostic'?quizPage(null):h==='formulas'?formulaPage(null):resPage(null,h)}
  ribbon(g,v==='home'?'home':g&&tab&&tab!==''?null:tab);
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  
