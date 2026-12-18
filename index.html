@@ -742,7 +742,16 @@ const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody')
 const topicDetails={
  '6-1-3':`<p>When you interpret a bar chart, you use the information shown by the bars to answer questions and describe what the data tells you.</p>
  <ul><li>Read the title to find out what the chart is about.</li><li>Check the category labels and the scale on the vertical axis.</li><li>Read the value of each bar carefully; the scale may count in steps other than one.</li><li>Compare the values and support your statements with numbers.</li></ul>
- <div class="topic-example"><h3>Example</h3><p>A bar chart about favourite sports shows these results:</p><table><thead><tr><th>Sport</th><th>Students</th></tr></thead><tbody><tr><td>Football</td><td>12</td></tr><tr><td>Basketball</td><td>8</td></tr><tr><td>Tennis</td><td>5</td></tr></tbody></table><p>Football has the highest frequency. <b>4 more students</b> chose football than basketball because 12 − 8 = 4.</p></div>
+ <div class="topic-example"><h3>Example</h3><p>Use this bar chart to compare students’ favourite sports.</p>
+ <svg viewBox="0 0 560 360" role="img" aria-labelledby="sport-chart-title sport-chart-desc" style="display:block;width:100%;max-width:560px;height:auto;background:#fff;border-radius:12px">
+ <title id="sport-chart-title">Favourite sports</title><desc id="sport-chart-desc">A bar chart showing 12 students chose football, 8 chose basketball and 5 chose tennis. The vertical axis counts students in intervals of two.</desc>
+ <text x="300" y="28" text-anchor="middle" font-size="19" font-weight="700" fill="#0f2a4a">Favourite sports</text>
+ <g stroke="#d6e4f0" stroke-width="1"><path d="M85 280H520 M85 246H520 M85 212H520 M85 178H520 M85 144H520 M85 110H520 M85 76H520"/></g>
+ <g fill="#315274" font-size="14" text-anchor="end"><text x="75" y="285">0</text><text x="75" y="251">2</text><text x="75" y="217">4</text><text x="75" y="183">6</text><text x="75" y="149">8</text><text x="75" y="115">10</text><text x="75" y="81">12</text></g>
+ <path d="M85 65V280H520" fill="none" stroke="#0f2a4a" stroke-width="2"/>
+ <g fill="#529fd1"><rect x="120" y="76" width="85" height="204" rx="3"/><rect x="260" y="144" width="85" height="136" rx="3"/><rect x="400" y="195" width="85" height="85" rx="3"/></g>
+ <g fill="#0f2a4a" font-size="15" text-anchor="middle"><text x="162.5" y="303">Football</text><text x="302.5" y="303">Basketball</text><text x="442.5" y="303">Tennis</text><text x="302" y="335" font-weight="600">Sport</text></g>
+ <text x="22" y="175" text-anchor="middle" transform="rotate(-90 22 175)" font-size="15" font-weight="600" fill="#0f2a4a">Number of students</text></svg><p>Football has the highest frequency. <b>4 more students</b> chose football than basketball because 12 − 8 = 4.</p></div>
  <p><b>Common mistake:</b> Check the scale before reading a bar. If each interval represents two students, an interval does not mean one student.</p>`
 };
 const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1],topic=ls[n-1];$('unitBody').style.setProperty('--gc',d.c);
