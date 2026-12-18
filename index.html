@@ -678,14 +678,14 @@ const classroomPage=g=>{const c=classData(g),now=ymd(new Date()),lessons=sorted(
  const summary=(title,entry,empty,kind)=>`<div class="class-card"><div class="class-kicker">${title}</div>${entry?`<h3>${esc(entry.title||'Class update')}</h3><p class="class-meta">${esc(kind==='homework'?(entry.due?'Due '+dateLabel(entry.due):'Due date not posted'):dateLabel(entry.date))}</p>`:`<p class="class-empty">${empty}</p>`}</div>`;
  const due=home.find(x=>!x.due||x.due>=now);
  const folder=safeLink(c.folder);
- return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your latest lessons, homework, assessments and class resources.</p></div>
- <div class="class-grid">${summary('Latest lesson',recent,'No lessons posted yet.','lesson')}${summary('Homework',due,'No current homework posted.','homework')}${summary('Next assessment',future[0],'No assessment date posted yet.','assessment')}</div>
- <nav class="class-jump" aria-label="Grade sections"><a href="#class-lessons" data-section="class-lessons">Lessons</a><a href="#class-homework" data-section="class-homework">Homework</a><a href="#class-assessments" data-section="class-assessments">Assessments</a><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
- <section id="class-lessons" class="class-section"><h2>Recent lessons</h2><p class="muted">Catch up on what you missed and open class materials.</p>${lessons.length?lessons.map(x=>itemBlock(x,'lesson')).join(''):'<div class="class-entry class-empty">No lesson summaries or resources have been posted yet.</div>'}</section>
+ return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your homework, assessments and class resources.</p></div>
+ 
+ <nav class="class-jump" aria-label="Grade sections"><a href="#class-homework" data-section="class-homework">Homework</a><a href="#class-assessments" data-section="class-assessments">Assessments</a><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
+ 
  <section id="class-homework" class="class-section"><h2>Homework</h2>${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<div class="class-entry class-empty">No homework has been posted yet. Check with your teacher.</div>'}</section>
  <section id="class-assessments" class="class-section"><h2>Assessments</h2>${future.length?future.map(x=>itemBlock(x,'assessment')).join(''):'<div class="class-entry class-empty">No assessment date has been posted yet. Check with your teacher.</div>'}</section>
  <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}
- <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div>${(META[g]&&META[g][i])?`<div class="crit">${META[g][i].assess.map(a=>`<span>${esc(a.replace(/^Criteri(on|a) /,''))}</span>`).join('')}</div>`:''}</a>`).join('')}</div></section>`};
+ <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
 
 // ===== Today: add one line per grade per day: ['YYYY-MM-DD', grade, unit number, lesson number] =====
 const TODAY=[
@@ -728,14 +728,14 @@ const gradePage=g=>{const d=G[g];$('gradeBody').style.setProperty('--gc',d.c);$(
 const ovw=(g,u)=>{const m=META[g]&&META[g][u-1];if(!m)return'';const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
  return`<div class="ovw"><div class="ass"><b>Assessments</b>${m.assess.map(a=>`<span>${a}</span>`).join('')}</div>${m.soi?`<p class="soi">${m.soi}</p>`:''}<dl>${row('Key concept',m.kc)}${row('Related concepts',m.rc)}${row('Global context',m.gc)}</dl>${m.atl.cats.length?`<div class="uatl"><h3>ATLs in this unit</h3><div class="cats">${m.atl.cats.map(c=>`<span>${c}</span>`).join('')}</div>${m.atl.skills.length?`<ul class="exl">${m.atl.skills.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}</div>`:''}</div>`};
 const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
- const resources=classData(g).unitResources[u]||[];
+ const resources=(classData(g).unitResources[u]||[]).filter(r=>!r.topic);
  const categories=[['Slides','slides'],['Notes','notes'],['Worksheets','worksheets']];
  const groups=categories.map(([label,key])=>{const links=resources.filter(r=>r&&String(r.type||'').toLowerCase()===key);return `<div class="unit-resource-card"><h3>${label}</h3>${resourceLinks(links)||'<p>No resources posted yet.</p>'}</div>`}).join('');
  const other=resources.filter(r=>r&&!categories.some(([,key])=>key===String(r.type||'').toLowerCase()));
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}">← All Grade ${g} units</a><div class="ghead"><span class="num" style="width:64px;height:64px">${u}</span><h1>${t}</h1></div>
- <section class="unit-overview"><h2>Unit overview</h2>${desc?`<p class="usum">${desc}</p>`:''}${ovw(g,u)}<ol class="lessons" aria-label="Unit topics">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol></section>
- <section class="class-section"><div class="unit-review-box"><div><h2>Unit review quiz</h2><p>Practise this unit with 20 questions.</p></div><a class="unit-review-button" href="#grade-${g}-unit-${u}-review">Start quiz</a></div></section>
+ <section class="unit-overview"><h2>Unit overview</h2><ol class="lessons" aria-label="Unit topics">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>${desc?`<p class="usum" style="margin-top:24px">${desc}</p>`:''}${ovw(g,u)}</section>
  <section class="class-section"><h2>Class resources</h2><p class="muted">Find the materials used in class.</p><div class="unit-resource-grid">${groups}</div>${other.length?`<h3 style="margin-top:18px">Other resources</h3>${resourceLinks(other)}`:''}</section>
+ <section class="class-section"><div class="unit-review-box"><div><h2>Unit review quiz</h2><p>Practise this unit with 20 questions.</p></div><a class="unit-review-button" href="#grade-${g}-unit-${u}-review">Start quiz</a></div></section>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${u>1?`<a href="#grade-${g}-unit-${u-1}">← Unit ${u-1}</a>`:''}${u<d.units.length?`<a href="#grade-${g}-unit-${u+1}" style="margin-left:auto">Unit ${u+1} →</a>`:''}</div>`};
 
 // Topic explanations can be added independently of the unit outline.
