@@ -332,6 +332,19 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .grade-actions strong{display:block;color:var(--lav);font:700 22px Literata,Georgia,serif}.grade-actions span{font-size:14px;color:var(--soft)}
 @media(max-width:480px){.grade-actions a{padding:14px 12px}.grade-actions strong{font-size:18px}}
 
+
+.grade-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px}
+.grade-top .class-hero{margin:0;display:flex;align-items:center}.grade-top .class-hero h1{margin:0}
+.diagnostic-box{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px 24px;border:1px solid #b8d9c3;border-radius:18px;background:#eff9f1;color:#194a2c;text-decoration:none}
+.diagnostic-box strong{font-size:19px}.diagnostic-box span{font-size:14px;color:#345d43}.diagnostic-box:hover{border-color:#72aa81}
+.lesson-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.lesson-action,.lesson-homework{background:#fff;border:1px solid var(--line);border-left:6px solid var(--gc);border-radius:14px}
+.lesson-action,.lesson-homework summary{display:flex;flex-direction:column;gap:5px;padding:18px;text-decoration:none;color:var(--ink);cursor:pointer}
+.lesson-action strong,.lesson-homework strong{color:var(--lav)}.lesson-action span,.lesson-homework span{font-size:14px;color:var(--soft)}
+.lesson-action.is-empty{cursor:default}.lesson-homework summary{list-style:none}.lesson-homework summary::-webkit-details-marker{display:none}
+.homework-panel{padding:0 18px 18px}.homework-panel p{color:var(--soft);margin:0}
+@media(max-width:700px){.grade-top{grid-template-columns:1fr}.lesson-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -731,19 +744,14 @@ const sorted=(a,key,reverse=false)=>[...(a||[])].sort((x,y)=>String(x[key]||'').
 const itemBlock=(item,kind)=>{const date=kind==='lesson'?item.date:kind==='homework'?item.due:item.date;
  const tag=kind==='homework'?(date?'Due '+dateLabel(date):'Due date not posted'):kind==='assessment'?(dateLabel(date)||'Date not posted'):(dateLabel(date)||'Date not posted');
  return `<article class="class-entry"><div class="class-meta">${esc(tag)}${kind==='homework'&&item.assigned?' · Assigned '+esc(dateLabel(item.assigned)):''}</div><h3>${esc(item.title||'Class update')}</h3>${item.criteria?`<p><b>${esc(item.criteria)}</b></p>`:''}${item.summary?`<p>${esc(item.summary)}</p>`:''}${item.details?`<p>${esc(item.details)}</p>`:''}${item.catchUp?`<p><b>If you missed class:</b> ${esc(item.catchUp)}</p>`:''}${resourceLinks(item.resources)}</article>`};
-const classroomPage=g=>{const c=classData(g),now=ymd(new Date()),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),future=sorted(c.assessments,'date').filter(x=>!x.date||x.date>=now),recent=lessons[0];
- const summary=(title,entry,empty,kind)=>`<div class="class-card"><div class="class-kicker">${title}</div>${entry?`<h3>${esc(entry.title||'Class update')}</h3><p class="class-meta">${esc(kind==='homework'?(entry.due?'Due '+dateLabel(entry.due):'Due date not posted'):dateLabel(entry.date))}</p>`:`<p class="class-empty">${empty}</p>`}</div>`;
- const due=home.find(x=>!x.due||x.due>=now);
- const folder=safeLink(c.folder);
- return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your last lesson, homework and class resources.</p></div>
- 
- <div class="grade-actions"><a href="#class-last-lesson" data-section="class-last-lesson"><strong>Last Lesson</strong><span>See what we learned and open the materials</span></a><a href="#class-homework" data-section="class-homework"><strong>Homework</strong><span>See your tasks and due dates</span></a></div><nav class="class-jump" aria-label="Grade sections"><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
- 
- <section id="class-last-lesson" class="class-section"><h2>Last Lesson</h2>${recent?itemBlock(recent,'lesson'):'<div class="class-entry class-empty">No lesson has been posted yet.</div>'}</section>
- <section id="class-homework" class="class-section"><h2>Homework</h2>${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<div class="class-entry class-empty">No homework has been posted yet. Check with your teacher.</div>'}</section>
- 
- <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}
- <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
+const classroomPage=g=>{const c=classData(g),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),recent=lessons[0],folder=safeLink(c.folder);
+ const resources=recent?(recent.resources||[]).filter(r=>r&&safeLink(r.url)):[];
+ const groups=[{title:'View lesson slides',match:/slide|presentation/i},{title:'View practice worksheet',match:/worksheet|practice/i}];
+ const cards=groups.map(({title,match})=>{const r=resources.find(x=>match.test(x.title||''));return r?`<a class="lesson-action" href="${esc(safeLink(r.url))}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>Opens in a new tab</span></a>`:`<div class="lesson-action is-empty"><strong>${title}</strong><span>Not posted yet</span></div>`}).join('');
+ const extras=resources.filter(r=>!groups.some(x=>x.match.test(r.title||'')));
+ return `<div class="grade-top"><div class="class-hero"><h1>Grade ${g} Maths</h1></div><a class="diagnostic-box" href="#grade-${g}-diagnostic"><strong>Diagnostic test</strong><span>${+g===6?'Take this test to review your earlier learning.':'Take this test to review content from last year.'}</span></a></div>
+ <section class="class-section"><h2>Last Lesson</h2>${recent&&recent.title?`<p class="muted">${esc(recent.title)}</p>`:''}<div class="lesson-actions">${cards}<details class="lesson-homework"><summary><strong>View homework</strong><span>See tasks and due dates</span></summary><div class="homework-panel">${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<p>No homework has been posted yet. Check with your teacher.</p>'}</div></details></div>${extras.length?resourceLinks(extras):''}</section>
+ <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}<div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
 
 // ===== Today: add one line per grade per day: ['YYYY-MM-DD', grade, unit number, lesson number] =====
 const TODAY=[
