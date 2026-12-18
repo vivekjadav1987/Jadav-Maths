@@ -318,6 +318,7 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .topic-example{background:var(--card2);border-radius:12px;padding:18px;margin-top:16px}
 .topic-example table{border-collapse:collapse;margin:10px 0;max-width:360px;width:100%}.topic-example th,.topic-example td{text-align:left;border:1px solid var(--line);padding:8px 12px}
 
+.level-help{font:inherit;color:var(--lav);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}.level-help:hover{border-color:var(--lav);text-decoration:underline}.level-help:focus-visible,.seg:focus-visible{outline:3px solid #1a5fb4;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -628,12 +629,53 @@ const zig=()=>{const c=document.querySelector('.circles');if(!c)return;const bs=
  s=(W-d)/3;v=Math.min(H-d,Math.max(Math.sqrt(Math.max(0,(d+g)**2-s*s)),d*.35));
  c.style.height=(d+v)+'px';bs.forEach((b,i)=>{b.style.cssText=`position:absolute;left:${i*s}px;top:${i%2?v:0}px;width:${d}px;height:${d}px;max-width:none;max-height:none;margin:0;--d:${d}px`})};
 addEventListener('resize',()=>{if(location.hash==='#rubric')zig()});
+
+const ATL_FRIENDLY={
+ 'Communication skills': ['Share your thinking clearly and listen carefully to other people. In maths, use words, numbers, pictures and symbols to help someone follow your idea.',['Explain how you got an answer, not just the answer itself.','Listen to a partner and ask a question if something is unclear.','Use maths words, labels and symbols that fit the problem.','Give helpful feedback: say what worked and suggest one next step.','Make notes that will help you remember a method later.']],
+ 'Collaboration skills':['Work with other people so everyone has a chance to contribute and the group can make progress.',['Share jobs fairly and make decisions together.','Invite a quiet group member to share an idea.','Listen respectfully, even when you disagree.','Explain your thinking and ask others about theirs.','If your group gets stuck, work together to find a way forward.']],
+ 'Organization skills':['Get ready for learning and plan your time so you can finish what you need to do.',['Bring the equipment you need.','Write down homework and important dates.','Break a big task into smaller steps.','Keep your notes and files where you can find them.','Set a goal and check how you are getting on.']],
+ 'Affective skills':['Notice how you feel while you learn and practise ways to stay focused, calm and ready to try again.',['Pause and take a breath if you feel frustrated.','Keep going when a question takes time.','Try another method or ask for a hint when you are stuck.','Remind yourself that mistakes can help you learn.','Take a short break and return with a fresh start.']],
+ 'Reflection skills':['Think about how you learned, what worked and what you could do differently next time.',['Look back at a mistake and work out what happened.','Name something you understand well.','Choose one skill you want to practise next.','Ask yourself which strategy helped and why.','Use feedback to improve a piece of work.']],
+ 'Information literacy skills':['Find useful information, check that you can trust it, and use it to answer a question.',['Collect and record data carefully.','Compare information from more than one source.','Check who made the information and whether it is up to date.','Choose the facts that actually help answer your question.','Show data clearly in a table, chart or explanation.']],
+ 'Media literacy skills':['Think carefully about messages in videos, websites, pictures and other media.',['Ask who made a message and why.','Look for facts that support a claim.','Check whether a graph or picture could be misleading.','Compare different viewpoints before making up your mind.','Choose a clear way to share your own message.']],
+ 'Critical thinking skills':['Look closely at information, ask questions and check whether an idea really makes sense.',['Pick out the information that matters.','Look for patterns and possible mistakes.','Give a reason for your answer.','Test a rule with a new example.','Think about whether another answer or explanation is possible.']],
+ 'Creative thinking skills':['Try new ideas and different ways to solve a problem.',['Draw a picture or make a model.','Brainstorm several ideas before choosing one.','Ask “What if I change this?”','Try a different method if your first one does not work.','Use something you already know to invent a new approach.']],
+ 'Transfer skills':['Take something you learned in one situation and use it somewhere new.',['Use a maths strategy in science or another subject.','Spot a familiar pattern in a new problem.','Use an old method with different numbers or shapes.','Connect a classroom idea to a real-life situation.','Explain how the new problem is like one you solved before.']]
+};
+const RUBRIC_HELP={
+ A:{
+ '0':'The work does not yet match a level described in this rubric. Ask for help getting started, then show what you know and try the question.',
+ '1–2':'You can use a method on some simple, familiar questions, especially with support when needed. Show the steps you try, even if you are not sure yet, so your teacher can see what you understand.',
+ '3–4':'You can choose and use maths for some familiar problems, including questions with more steps. Show your method clearly and check your calculations; some answers or methods may still need improvement.',
+ '5–6':'You can choose suitable methods for more challenging familiar problems and usually work through them successfully. Show enough steps to make your approach clear, and check whether your answers fit the question.',
+ '7–8':'You can choose and apply suitable maths to challenging familiar and unfamiliar problems. Show a clear method, work carefully and check your answers; aim for correct solutions across different situations.'},
+ B:{
+ '0':'The work does not yet match a level described in this rubric. Start by recording a few results and asking what you notice.',
+ '1–2':'With help where the rubric allows it, you can find a simple pattern or make a prediction. Record your examples and say what you notice, even if your rule is not complete yet.',
+ '3–4':'You can use a strategy to find a pattern and suggest how it works. Organise your examples and describe the relationship you notice. Your rule or explanation may still need more detail.',
+ '5–6':'You can use a strategy, describe a pattern or general rule, and check it using another example. Show your organised results and explain how the rule matches them.',
+ '7–8':'You can choose an effective strategy, find a correct pattern and describe a general rule. Show organised evidence, test the rule, and explain why it works where the rubric asks for justification.'},
+ C:{
+ '0':'The work does not yet match a level described in this rubric. Start by showing a step and labelling what your numbers or symbols mean.',
+ '1–2':'Your work shows some maths, but another person may find it hard to follow. Try adding a few steps, labels or maths words so the reader can see what you did.',
+ '3–4':'Your work can be understood, but some steps, labels or explanations may be unclear. Use suitable maths words and representations, and put your steps in an order that makes sense.',
+ '5–6':'Your work is usually clear and organised. You usually use suitable maths language and representations, and your steps generally connect. Add any missing labels or explanations so the reader can follow your thinking.',
+ '7–8':'Your work is clear, well organised and easy to follow throughout. Use accurate maths words, symbols and representations consistently, and connect your steps with clear reasoning. Include enough detail without unnecessary repetition.'},
+ D:{
+ '0':'The work does not yet match a level described in this rubric. Begin by identifying a useful piece of information in the situation.',
+ '1–2':'You can pick out some information and try a maths method, although it may not lead to a useful answer yet. Show what you noticed and the steps you attempted.',
+ '3–4':'You can identify relevant information and use maths to reach an answer. Describe whether your answer makes sense in the situation; your choice of method or explanation may need more detail.',
+ '5–6':'You can identify the important information, choose a suitable method and reach a valid answer. Explain your answer in context and discuss how accurate it is, as required by your grade’s rubric.',
+ '7–8':'You can choose relevant information and an appropriate method to reach a correct answer. Explain or justify the accuracy and whether the answer makes sense in the real situation, according to your grade’s rubric.'}
+};
+
 const rubricPage=()=>{const rubY=YEARS.find(x=>x[0]===rubG)[2],cr=RUBRIC[rubY],c=rubK&&cr.find(x=>x.k===rubK);const R=['i','ii','iii','iv','v','vi'];
  $('resBody').innerHTML=`<div class="ghead"><h1>MYP Criteria Rubric</h1><div class="gsel"><span class="gcue">Check your grade criteria here <span aria-hidden="true">&rarr;</span></span>${YEARS.map(([y,n])=>`<a href="#rubric" data-y="${y}" class="${y===rubG?'on':''}" style="--gc:var(--lav)">${n}</a>`).join('')}</div></div>
  <div class="circles">${cr.map(x=>`<button class="circ${x.k===rubK?' on':''}" data-k="${x.k}"><b>${x.k}</b><span>${x.title.replace(/-/g,'&#8209;')}</span></button>`).join('')}</div>
  ${c?`<div class="rub"><h2>Criterion ${c.k}: ${c.title}</h2><p class="muted">Maximum 8. At the end of MYP year ${rubY}, students should be able to:</p><ol class="robj">${c.obj.map(o=>`<li>${o}</li>`).join('')}</ol>
- <div class="scroll"><table class="rtab"><thead><tr><th>Level</th><th>The student is able to:</th></tr></thead><tbody>${c.levels.map(l=>`<tr><td class="lv">${l.band}</td><td>${l.band==='0'?'Does not reach a standard described by any of the descriptors below.':`<ol class="robj">${l.items.map(t=>`<li>${t}</li>`).join('')}</ol>`}</td></tr>`).join('')}</tbody></table></div>${c.note?`<p class="rnote"><b>Note:</b> ${c.note}</p>`:''}</div>`:''}`;
+ <div class="scroll"><table class="rtab"><thead><tr><th>Level</th><th>The student is able to:</th></tr></thead><tbody>${c.levels.map(l=>`<tr><td class="lv"><button class="level-help" type="button" data-band="${l.band}" aria-label="Explain criterion ${c.k} level ${l.band}">${l.band}</button></td><td>${l.band==='0'?'Does not reach a standard described by any of the descriptors below.':`<ol class="robj">${l.items.map(t=>`<li>${t}</li>`).join('')}</ol>`}</td></tr>`).join('')}</tbody></table></div><p class="small muted">Select a level to see a student-friendly explanation.</p><div class="pop" id="rubPop" hidden><div class="popcard fbox" role="dialog" aria-modal="true" aria-labelledby="rubPopTitle"><button class="x" id="rubX" aria-label="Close">×</button><div id="rubInfo"></div></div></div>${c.note?`<p class="rnote"><b>Note:</b> ${c.note}</p>`:''}</div>`:''}`;
  document.querySelectorAll('.gsel a[data-y]').forEach(a=>a.onclick=e=>{e.preventDefault();rubG=a.dataset.y;rubricPage()});
+ if(c){const pop=$('rubPop'),close=$('rubX');let opener=null;const hide=()=>{pop.hidden=true;if(opener)opener.focus()};document.querySelectorAll('.level-help').forEach(btn=>btn.onclick=()=>{opener=btn;const band=btn.dataset.band;$('rubInfo').innerHTML=`<h3 id="rubPopTitle">Criterion ${esc(c.k)} · Level ${esc(band)}</h3><p>${esc(RUBRIC_HELP[c.k][band]||'Ask your teacher to explain this level.')}</p><p class="small muted">This is a student-friendly guide. Use the rubric for your grade when checking your work.</p>`;pop.hidden=false;close.focus()});close.onclick=hide;pop.onclick=e=>{if(e.target===pop)hide()};pop.onkeydown=e=>{if(e.key==='Escape')hide()}}
  requestAnimationFrame(zig);document.querySelectorAll('.circ').forEach(b=>b.onclick=()=>{rubK=rubK===b.dataset.k?null:b.dataset.k;rubricPage();if(rubK)document.querySelector('.rub').scrollIntoView({behavior:'smooth',block:'start'})})};
 const atlPage=()=>{const C=300,P=(r,a)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)];
  const arc=(r1,r2,a1,a2)=>{const g=.6,[x1,y1]=P(r2,a1+g),[x2,y2]=P(r2,a2-g),[x3,y3]=P(r1,a2-g),[x4,y4]=P(r1,a1+g),L=a2-a1>180?1:0;return`M${x1} ${y1}A${r2} ${r2} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${L} 0 ${x4} ${y4}Z`};
@@ -642,14 +684,14 @@ const atlPage=()=>{const C=300,P=(r,a)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.co
  const cs=360/ATL.length;let svg='',defs='';
  ATL.forEach(([cat,cl],ci)=>{const a1=ci*cs,a2=a1+cs,mid=(a1+a2)/2,bot=mid>90&&mid<270,rr=bot?122:134,[sx,sy]=P(rr,bot?a2-2:a1+2),[ex,ey]=P(rr,bot?a1+2:a2-2);
   defs+=`<path id="ap${ci}" d="M${sx} ${sy}A${rr} ${rr} 0 0 ${bot?0:1} ${ex} ${ey}"/>`;
-  svg+=`<g class="seg" data-i="${ci}"><path d="${arc(78,178,a1,a2)}" fill="${tone[ci]}"/><text class="cl"><textPath href="#ap${ci}" startOffset="50%" text-anchor="middle">${cat}</textPath></text>`;
+  svg+=`<g class="seg" data-i="${ci}" role="button" tabindex="0" aria-label="${cat} skills"><path d="${arc(78,178,a1,a2)}" fill="${tone[ci]}"/><text class="cl"><textPath href="#ap${ci}" startOffset="50%" text-anchor="middle">${cat}</textPath></text>`;
   const st=cs/cl.length;cl.forEach(([nm],k)=>{const b1=a1+k*st,b2=b1+st,w=nm.replace(/ skills$/,'').split(' ');svg+=`<path d="${arc(183,292,b1,b2)}" fill="${tint[ci]}"/>${lab(238,(b1+b2)/2,w.length>1?[w.slice(0,-1).join(' '),w[w.length-1]]:w,'ol')}`});
   svg+='</g>'});
  svg=`<defs>${defs}</defs>`+svg;
  $('resBody').innerHTML=`<div class="ghead"><h1>ATLs</h1></div><div class="ring"><div class="ringfig"><svg viewBox="0 0 600 600" role="img" aria-label="Ring of the five ATL categories and their skill clusters">${svg}<circle cx="300" cy="300" r="72" fill="#fff" stroke="#f2c2c7" stroke-width="2"/><text x="300" y="296" text-anchor="middle" class="ctr">ATL</text><text x="300" y="322" text-anchor="middle" class="ctr2">skills</text></svg></div></div><div class="pop" id="atlPop" hidden><div class="popcard fbox red" role="dialog" aria-modal="true"><button class="x" id="atlX" aria-label="Close">×</button><div id="atlInfo"></div></div></div>`;
  const pop=$('atlPop'),close=()=>{pop.hidden=true;document.querySelectorAll('.seg').forEach(g=>g.classList.remove('on'))};
- const show=i=>{const [c,cl]=ATL[i];$('atlInfo').innerHTML=`<h3>${c}</h3>${cl.map(([n,q,sk])=>`<div class="clu"><h4>${n}</h4><p class="q">${q}</p><ul class="exl">${sk.map(k=>`<li>${k}</li>`).join('')}</ul></div>`).join('')}`;document.querySelectorAll('.seg').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));pop.hidden=false};
- document.querySelectorAll('.seg').forEach(g=>{g.onclick=()=>show(+g.dataset.i)});$('atlX').onclick=close;pop.onclick=e=>{if(e.target===pop)close()};document.onkeydown=e=>{if(e.key==='Escape')close()}};
+ const show=i=>{const [c,cl]=ATL[i];$('atlInfo').innerHTML=`<h3>${esc(c)}</h3><p>These skills can help you in maths, other subjects and everyday life.</p>${cl.map(([n])=>{const [explain,tips]=ATL_FRIENDLY[n];return `<div class="clu"><h4>${esc(n)}</h4><p>${esc(explain)}</p><p><b>Try this:</b></p><ul class="exl">${tips.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>`}).join('')}`;document.querySelectorAll('.seg').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));pop.hidden=false};
+ document.querySelectorAll('.seg').forEach(g=>{g.onclick=()=>show(+g.dataset.i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(+g.dataset.i)}}});$('atlX').onclick=close;pop.onclick=e=>{if(e.target===pop)close()};document.onkeydown=e=>{if(e.key==='Escape')close()}};
 const infoPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,intro,cards]=INFO[k];$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div><div class="fgrid${k==='profile'?' two':''}">${cards.map(([n,txt,ex])=>`<div class="fbox red"><h3>${n}</h3><p>${txt}</p><p class="small muted" style="margin:0 0 4px">In maths class:</p><ul class="exl">${ex.map(e=>`<li>${e}</li>`).join('')}</ul></div>`).join('')}</div>`};
 
