@@ -454,6 +454,75 @@ const diagnosticDefinitions = {
 const shuffled=xs=>{let a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const generateDiagnostic=g=>shuffled(diagnosticDefinitions[g].map(make=>{const [question,correct]=make(1+Math.floor(Math.random()*100));const options=shuffled([correct,correct+1,correct-1,correct+2]);return [question,options.map(String),options.indexOf(correct),`The correct answer is ${correct}.`]}));
 
+// Review banks use five distinct skill templates with forty numerical variants each.
+const r6=diagnosticDefinitions[6],r7=diagnosticDefinitions[7],r8=diagnosticDefinitions[8];
+const extra={
+  remainder:n=>[`What is the remainder when ${3*n+2} is divided by 3?`,2],
+  factor:n=>[`Is ${2*n+2} divisible by 2? Enter 1 for yes or 0 for no.`,1],
+  integer:n=>[`What number is 3 less than −${n}?`,-n-3],
+  fraction:n=>[`A bag contains ${2*n+4} counters, half are red. How many are red?`,n+2],
+  decimal:n=>[`Convert ${10*n+10}% to a decimal.`,(n+1)/10],
+  geom:n=>[`A rectangle has perimeter ${2*n+16} cm and width 3 cm. Find its length in cm.`,n+5],
+  probability:n=>[`There are ${n+3} red and 2 blue balls. How many outcomes are possible when one ball is chosen, counting individual balls?`,n+5],
+  mean:n=>[`The sum of 5 numbers is ${5*n+15}. Find their mean.`,n+3],
+  sci:n=>[`Write ${n*1000} as ${n} × 10^k. Find k.`,3],
+  ratio:n=>[`A total of ${3*n+9} is split in the ratio 1:2. Find the smaller share.`,n+3],
+  slope:n=>[`A line passes through (0, ${n}) and (1, ${n+4}). Find its gradient.`,4]
+};
+const unitDefinitions={
+ 6:{
+  1:[r6[20],r6[21],r6[22],r6[23],r6[24]],
+  2:[r6[0],r6[1],r6[2],r6[3],r6[9]],
+  3:[r6[4],r6[5],r6[25],extra.remainder,extra.integer],
+  4:[r6[10],r6[11],r6[12],r6[13],r6[14]],
+  5:[r6[17],r6[18],r6[19],r7[19],extra.geom]
+ },
+ 7:{
+  1:[r7[13],r7[14],r7[15],extra.ratio,r6[12]],
+  2:[r7[26],r7[27],r7[28],extra.probability,extra.fraction],
+  3:[r7[4],r7[5],r7[6],r7[7],r7[8]],
+  4:[r7[18],r7[19],r7[20],r7[21],r7[22]],
+  5:[r7[23],r7[24],r7[25],r7[29],extra.mean]
+ },
+ 8:{
+  1:[r8[0],r8[1],r8[2],r8[3],extra.sci],
+  2:[r8[18],r8[19],r8[20],r8[21],r8[22]],
+  3:[r8[9],r8[10],r8[11],r8[16],r8[17]],
+  4:[r8[26],r8[27],r8[28],extra.mean,extra.slope]
+ }
+};
+const elementaryNumbers=[
+ n=>[`Calculate ${n+12} + ${n+5}.`,2*n+17],
+ n=>[`Calculate ${3*n+35} − ${n+10}.`,2*n+25],
+ n=>[`Calculate ${n+2} × 3.`,3*n+6],
+ n=>[`Calculate ${5*(n+2)} ÷ 5.`,n+2],
+ n=>[`A rectangle has length ${n+3} cm and width 4 cm. What is its area in cm²?`,4*n+12],
+ n=>[`A rectangle has length ${n+3} cm and width 4 cm. What is its perimeter in cm?`,2*n+14],
+ n=>[`What is the value of the digit 3 in ${n+1},3${String(n%10)}0?`,300],
+ n=>[`Round ${100*n+46} to the nearest hundred.`,100*n],
+ n=>[`There are ${n+2} bags with 2 pencils in each. How many pencils altogether?`,2*n+4],
+ n=>[`Calculate ${4*n+20} ÷ 4.`,n+5]
+];
+const elementaryVocabulary=[
+ n=>[`What is the name for the answer to ${n}+2?`,'sum',['sum','difference','product','quotient']],
+ n=>[`What is the name for the answer to ${n+3}−2?`,'difference',['difference','sum','product','quotient']],
+ n=>[`What is the name for the answer to ${n}×2?`,'product',['product','sum','difference','quotient']],
+ n=>[`What is the name for the answer to ${2*n}÷2?`,'quotient',['quotient','sum','difference','product']],
+ n=>[`In ${n}+2, which word describes the operation?`,'addition',['addition','subtraction','multiplication','division']],
+ n=>[`In ${n+3}−2, which word describes the operation?`,'subtraction',['subtraction','addition','multiplication','division']],
+ n=>[`In ${n}×2, which word describes the operation?`,'multiplication',['multiplication','addition','subtraction','division']],
+ n=>[`In ${2*n}÷2, which word describes the operation?`,'division',['division','addition','subtraction','multiplication']],
+ n=>[`A rectangle is ${n+2} cm long. What word describes the distance around it?`,'perimeter',['perimeter','area','volume','mass']],
+ n=>[`A rectangle is ${n+2} cm long. What word describes the space inside it?`,'area',['area','perimeter','length','mass']]
+];
+const makeQuestion=result=>{const [question,correct,provided]=result;const distractors=provided||[correct,correct+1,correct-1,correct+2];const options=shuffled(distractors);return [question,options.map(String),options.indexOf(correct),`The correct answer is ${correct}.`]};
+const generateNewDiagnostic=g=>{
+ if(+g===6){const numeric=elementaryNumbers.flatMap(f=>{const a=1+Math.floor(Math.random()*100),b=1+(a+Math.floor(Math.random()*99))%100;return [f(a),f(b)]});return shuffled([...numeric,...elementaryVocabulary.map(f=>f(1+Math.floor(Math.random()*100)))].map(makeQuestion))}
+ return shuffled(diagnosticDefinitions[+g-1].map(f=>makeQuestion(f(1+Math.floor(Math.random()*100)))));
+};
+const unitQuestionBank=(g,u)=>unitDefinitions[g][u].flatMap(f=>Array.from({length:40},(_,i)=>f(i+1)));
+const generateUnitQuiz=(g,u)=>shuffled(unitDefinitions[g][u].flatMap(f=>shuffled(Array.from({length:40},(_,i)=>i+1)).slice(0,4).map(n=>makeQuestion(f(n)))));
+
 // ===== Diagnostic test questions: edit freely. a = index of the correct option (0 = first). =====
 const QUIZ={
 6:[
@@ -621,14 +690,14 @@ const UPCOMING=[
 const nextHTML=()=>{const now=ymd(new Date());return `<div class="tlist">${[6,7,8].map(x=>{const t=sorted(classData(x).assessments,'date').find(e=>e.date&&e.date>=now);return `<a class="tchip" style="--gc:${G[x].c}" href="#grade-${x}"><span class="tg">Grade ${x}</span><b>${t?esc((t.criteria||t.title||'Assessment')+' · '+dateLabel(t.date)):'No assessment date posted yet'}</b></a>`}).join('')}</div>`};
 const todayPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>Today</h1></div>${todayHTML(g)}`};
-const quizPage=g=>{if(!g){$('resBody').innerHTML=`<div class="ghead"><h1>Diagnostic test</h1></div><div class="grades wide">${[6,7,8].map(x=>`<a class="gcard" href="#grade-${x}-diagnostic" style="--gc:${G[x].c}"><h3>Grade ${x}</h3></a>`).join('')}</div>`;return}const d=(G[g]||{c:'var(--lav)'}),qs=generateDiagnostic(g);$('resBody').style.setProperty('--gc',d.c);
- $('resBody').innerHTML=`<div class="ghead"><h1>Diagnostic test</h1></div>
+const quizPage=(g,u)=>{if(!g){$('resBody').innerHTML=`<div class="ghead"><h1>Diagnostic test</h1></div><div class="grades wide">${[6,7,8].map(x=>`<a class="gcard" href="#grade-${x}-diagnostic" style="--gc:${G[x].c}"><h3>Grade ${x}</h3></a>`).join('')}</div>`;return}const d=(G[g]||{c:'var(--lav)'}),qs=u?generateUnitQuiz(g,u):generateNewDiagnostic(g);$('resBody').style.setProperty('--gc',d.c);
+ $('resBody').innerHTML=`<div class="ghead"><h1>${u?esc(G[g].units[u-1][0])+' · Unit review':'Diagnostic test'}</h1></div><p>${u?'20 questions selected from this unit’s review bank.':'30 questions reviewing prior learning.'}</p>
  <form id="quiz" class="quiz">${qs.map(([q,opts],i)=>`<fieldset class="qz" id="qz${i}"><legend><span class="num">${i+1}</span>${q}</legend><div class="opts">${opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join('')}</div><p class="why" hidden></p></fieldset>`).join('')}
  <div class="qbar"><button type="submit">Check my answers</button><button type="button" class="ghost" id="qreset">Start again</button><span id="qscore" class="qscore" aria-live="polite"></span></div></form>`;
  const f=$('quiz');
  f.onsubmit=e=>{e.preventDefault();let s=0,miss=0;qs.forEach(([,,a,why],i)=>{const fs=$('qz'+i),c=f.querySelector(`input[name=q${i}]:checked`),w=fs.querySelector('.why');fs.classList.remove('right','wrong');fs.querySelectorAll('label').forEach((l,j)=>l.classList.toggle('ans',j===a));if(!c){miss++;w.hidden=false;w.textContent='Not answered. '+why;fs.classList.add('wrong');return}const ok=+c.value===a;if(ok)s++;fs.classList.add(ok?'right':'wrong');w.hidden=false;w.textContent=(ok?'Correct. ':'Not quite. ')+why});
   $('qscore').textContent=`You scored ${s} out of ${qs.length}${miss?` (${miss} not answered)`:''}.`;};
- $('qreset').onclick=()=>{quizPage(g);scrollTo(0,0)}};
+ $('qreset').onclick=()=>{quizPage(g,u);scrollTo(0,0)}};
 const formulaPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>MYP formula booklet</h1></div>
  <div class="fgrid">${FORMULAS.map(([t,rows])=>`<div class="fbox"><h3>${t}</h3><dl>${rows.map(([n,f])=>`<dt>${n}</dt><dd>${f}</dd>`).join('')}</dl></div>`).join('')}</div>`};
@@ -645,7 +714,7 @@ const ovw=(g,u)=>{const m=META[g]&&META[g][u-1];if(!m)return'';const row=(k,v)=>
  return`<div class="ovw"><div class="ass"><b>Assessments</b>${m.assess.map(a=>`<span>${a}</span>`).join('')}</div>${m.soi?`<p class="soi">${m.soi}</p>`:''}<dl>${row('Key concept',m.kc)}${row('Related concepts',m.rc)}${row('Global context',m.gc)}</dl>${m.atl.cats.length?`<div class="uatl"><h3>ATLs in this unit</h3><div class="cats">${m.atl.cats.map(c=>`<span>${c}</span>`).join('')}</div>${m.atl.skills.length?`<ul class="exl">${m.atl.skills.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}</div>`:''}</div>`};
 const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}">← All Grade ${g} units</a><div class="ghead"><span class="num" style="width:64px;height:64px">${u}</span><h1>${t}</h1></div>
- ${desc?`<p class="usum">${desc}</p>`:''}${ovw(g,u)}<section class="class-section"><h2>Class resources</h2>${resourceLinks(classData(g).unitResources[u])||'<div class="class-entry class-empty">No resources have been posted for this unit yet.</div>'}</section><h2>What to study</h2><ol class="lessons">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>
+ ${desc?`<p class="usum">${desc}</p>`:''}${ovw(g,u)}<div class="class-links"><a href="#grade-${g}-unit-${u}-review">Start unit review quiz</a></div><section class="class-section"><h2>Class resources</h2>${resourceLinks(classData(g).unitResources[u])||'<div class="class-entry class-empty">No resources have been posted for this unit yet.</div>'}</section><h2>What to study</h2><ol class="lessons">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${u>1?`<a href="#grade-${g}-unit-${u-1}">← Unit ${u-1}</a>`:''}${u<d.units.length?`<a href="#grade-${g}-unit-${u+1}" style="margin-left:auto">Unit ${u+1} →</a>`:''}</div>`};
 
 const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
@@ -655,12 +724,12 @@ const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1];$('unitBody').style
 
 const competitionCalendar=()=>{$('resBody').style.setProperty('--gc','var(--lav)');
  const events=[
- {date:'16 Nov 2026',title:'ASMA Contest 1',detail:'Canadian Academy date: Monday, 16 November 2026.'},
- {date:'Date to confirm',title:'ASMA Contest 2',detail:'The suggested date was 10 December 2026. The Canadian Academy date was not listed.',status:'Date to confirm'},
- {date:'14 Jan 2027',title:'ASMA Contest 3',detail:'Thursday, 14 January 2027.'},
+ {date:'16 Nov 2026',title:'ASMA Contest 1',detail:'Canadian Academy date: Monday, 16 November 2026.',status:'Tentative'},
+ {date:'Date to confirm',title:'ASMA Contest 2',detail:'The suggested date was 10 December 2026. The Canadian Academy date was not listed.',status:'Tentative'},
+ {date:'14 Jan 2027',title:'ASMA Contest 3',detail:'Thursday, 14 January 2027.',status:'Tentative'},
  {date:'25 Jan 2027',title:'AMC 8',detail:'Monday, 25 January 2027 · 3:40–4:20 p.m. · Rooms W308 and W309.'},
  {date:'18 Feb 2027',title:'ASMA Contest 4',detail:'Proposed Canadian Academy date: Thursday, 18 February 2027. The suggested date was 11 February.',status:'Tentative'},
- {date:'11 Mar 2027',title:'ASMA Contest 5',detail:'Thursday, 11 March 2027.'},
+ {date:'11 Mar 2027',title:'ASMA Contest 5',detail:'Thursday, 11 March 2027.',status:'Tentative'},
  {date:'12 Apr 2027',title:'ASMA Contest 6',detail:'Proposed Canadian Academy date: Monday, 12 April 2027. The suggested date was 8 April.',status:'Tentative'}
  ];
  $('resBody').innerHTML=`<div class="ghead"><h1>Math Competition Calendar</h1></div>
@@ -674,7 +743,8 @@ const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('
 
 const route=()=>{let h=location.hash.slice(1);let v='home',g=null,tab=null,m;
  $('nav').style.display='';
- if((m=h.match(/^grade-([678])-unit-(\d+)-lesson-(\d+)$/))&&G[m[1]].units[m[2]-1]&&G[m[1]].units[m[2]-1][2][m[3]-1]){v='unit';g=m[1];tab='';lessonPage(g,+m[2],+m[3])}
+ if((m=h.match(/^grade-([678])-unit-(\d+)-review$/))&&G[m[1]].units[m[2]-1]){v='res';g=m[1];tab='';quizPage(g,+m[2])}
+ else if((m=h.match(/^grade-([678])-unit-(\d+)-lesson-(\d+)$/))&&G[m[1]].units[m[2]-1]&&G[m[1]].units[m[2]-1][2][m[3]-1]){v='unit';g=m[1];tab='';lessonPage(g,+m[2],+m[3])}
  else if((m=h.match(/^grade-([678])-unit-(\d+)$/))&&G[m[1]].units[m[2]-1]){v='unit';g=m[1];tab='';unitPage(g,+m[2])}
  else if((m=h.match(/^grade-([678])-([a-z]+)$/))&&(RES[m[2]]||m[2]==='diagnostic'||m[2]==='formulas'||m[2]==='today'||INFO[m[2]])){v='res';g=m[1];tab=m[2];tab==='today'?todayPage(g):tab==='atl'?atlPage():tab==='calendar'?competitionCalendar():INFO[tab]?infoPage(g,tab):tab==='diagnostic'?quizPage(g):tab==='formulas'?formulaPage(g):resPage(g,tab)}
  else if((m=h.match(/^grade-([678])$/))){v='grade';g=m[1];tab='';gradePage(g)}
