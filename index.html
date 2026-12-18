@@ -325,6 +325,13 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 #rubPop .popcard p{max-width:60ch}
 @media(max-width:600px){#rubPop .popcard{padding:24px 60px 24px 20px}}
 .rub-example{background:#eef6fd;border-left:4px solid #1a5fb4;border-radius:8px;padding:14px 16px;margin:16px 0}.rub-example h4{color:#1a5fb4;margin:0 0 6px;font-size:16px}.rub-example p{margin:0}
+
+.grade-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 24px}
+.grade-actions a{display:block;background:#fff;border:1px solid var(--line);border-left:7px solid var(--gc);border-radius:14px;padding:18px 20px;color:var(--ink);text-decoration:none}
+.grade-actions a:hover{border-color:var(--gc);box-shadow:0 6px 18px rgba(15,42,74,.1)}
+.grade-actions strong{display:block;color:var(--lav);font:700 22px Literata,Georgia,serif}.grade-actions span{font-size:14px;color:var(--soft)}
+@media(max-width:480px){.grade-actions a{padding:14px 12px}.grade-actions strong{font-size:18px}}
+
 </style>
 </head>
 <body>
@@ -728,12 +735,13 @@ const classroomPage=g=>{const c=classData(g),now=ymd(new Date()),lessons=sorted(
  const summary=(title,entry,empty,kind)=>`<div class="class-card"><div class="class-kicker">${title}</div>${entry?`<h3>${esc(entry.title||'Class update')}</h3><p class="class-meta">${esc(kind==='homework'?(entry.due?'Due '+dateLabel(entry.due):'Due date not posted'):dateLabel(entry.date))}</p>`:`<p class="class-empty">${empty}</p>`}</div>`;
  const due=home.find(x=>!x.due||x.due>=now);
  const folder=safeLink(c.folder);
- return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your homework, assessments and class resources.</p></div>
+ return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your last lesson, homework and class resources.</p></div>
  
- <nav class="class-jump" aria-label="Grade sections"><a href="#class-homework" data-section="class-homework">Homework</a><a href="#class-assessments" data-section="class-assessments">Assessments</a><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
+ <div class="grade-actions"><a href="#class-last-lesson" data-section="class-last-lesson"><strong>Last Lesson</strong><span>See what we learned and open the materials</span></a><a href="#class-homework" data-section="class-homework"><strong>Homework</strong><span>See your tasks and due dates</span></a></div><nav class="class-jump" aria-label="Grade sections"><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
  
+ <section id="class-last-lesson" class="class-section"><h2>Last Lesson</h2>${recent?itemBlock(recent,'lesson'):'<div class="class-entry class-empty">No lesson has been posted yet.</div>'}</section>
  <section id="class-homework" class="class-section"><h2>Homework</h2>${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<div class="class-entry class-empty">No homework has been posted yet. Check with your teacher.</div>'}</section>
- <section id="class-assessments" class="class-section"><h2>Assessments</h2>${future.length?future.map(x=>itemBlock(x,'assessment')).join(''):'<div class="class-entry class-empty">No assessment date has been posted yet. Check with your teacher.</div>'}</section>
+ 
  <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}
  <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
 
