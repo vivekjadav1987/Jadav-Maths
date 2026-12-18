@@ -276,6 +276,25 @@ body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 .class-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.class-jump a{padding:8px 13px;border:1px solid var(--line);background:white;border-radius:9px;text-decoration:none;font-size:14px;font-weight:500}
 @media(max-width:800px){.class-grid{grid-template-columns:1fr}.class-hero{padding:22px}.class-jump{gap:6px}}
 
+
+/* Homepage and announcements */
+.newsbar{display:flex;align-items:stretch;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:42px}
+.newslabel{flex:none;padding:9px 18px 9px max(5vw,16px);font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#fff;background:#1a5fb4}
+.newswind{overflow:hidden;flex:1;display:flex;align-items:center}
+.newstrack{display:block;white-space:nowrap;padding-left:100%;animation:news-scroll 23s linear infinite;font-size:14px;color:var(--ink)}
+.newsbar:hover .newstrack,.newsbar:focus-within .newstrack{animation-play-state:paused}
+@keyframes news-scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.newstrack{animation:none;padding-left:16px;white-space:normal}}
+body.home{height:auto;min-height:100vh;overflow:visible}
+#v-home>.band{display:block;padding-block:clamp(30px,5vw,60px)}
+#v-home .wrap{max-width:940px;margin:auto;display:block}
+#v-home h1{margin-bottom:8px}
+#v-home .home-intro{color:var(--soft);margin:0 0 24px}
+#v-home .grades{display:grid;grid-template-columns:1fr;gap:14px}
+#v-home .gcard{min-height:130px;aspect-ratio:auto;justify-content:flex-start;text-align:left;padding:22px 32px;border-top:2px solid var(--line);border-left:10px solid var(--gc);background:#fff}
+#v-home .gcard h3{font-size:clamp(28px,4vw,42px);margin:0}
+@media(max-width:600px){#v-home .gcard{min-height:100px;padding:18px 24px}.newslabel{padding-left:16px}}
+
 </style>
 </head>
 <body>
@@ -285,16 +304,14 @@ body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 <nav id="nav"></nav>
 </div>
 <div class="ribbon" id="ribbon" hidden></div>
+<div class="newsbar" aria-label="School news"><span class="newslabel">News</span><div class="newswind"><span class="newstrack">Class announcements and upcoming assessment dates will appear here.</span></div></div>
 </header>
 
 <main>
 <section class="view" id="v-home">
 <div class="band"><div class="wrap">
-<h2>What did you study today?</h2>
-<div id="homeToday" style="margin-bottom:36px"></div>
-<h2>Next Assessment</h2>
-<div id="homeNext" class="hsec"></div>
-<h2>Which Grade are you?</h2>
+<h1>Which grade are you in?</h1>
+<p class="home-intro">Choose your grade to find your lessons and class resources.</p>
 <div class="grades" id="grades"></div>
 </div></div>
 </section>
@@ -529,7 +546,7 @@ const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('
  <div class="empty"><h3>Coming soon</h3><p>${desc}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`};
 
 const route=()=>{let h=location.hash.slice(1);let v='home',g=null,tab=null,m;
- $('nav').style.display='';$('homeToday').innerHTML=todayHTML(null);$('homeNext').innerHTML=nextHTML();
+ $('nav').style.display='';
  if((m=h.match(/^grade-([678])-unit-(\d+)-lesson-(\d+)$/))&&G[m[1]].units[m[2]-1]&&G[m[1]].units[m[2]-1][2][m[3]-1]){v='unit';g=m[1];tab='';lessonPage(g,+m[2],+m[3])}
  else if((m=h.match(/^grade-([678])-unit-(\d+)$/))&&G[m[1]].units[m[2]-1]){v='unit';g=m[1];tab='';unitPage(g,+m[2])}
  else if((m=h.match(/^grade-([678])-([a-z]+)$/))&&(RES[m[2]]||m[2]==='diagnostic'||m[2]==='formulas'||m[2]==='today'||INFO[m[2]])){v='res';g=m[1];tab=m[2];tab==='today'?todayPage(g):tab==='atl'?atlPage():INFO[tab]?infoPage(g,tab):tab==='diagnostic'?quizPage(g):tab==='formulas'?formulaPage(g):resPage(g,tab)}
