@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadav Maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and studious, a bright classroom
+   IDEA a set of class binders on a dark shelf: each grade its own coloured binder, each unit a numbered tab
+   PICTURE the grade cards themselves, each with a coloured spine along its top edge and its own symbol
+   COLOUR light sky-blue ground, white cards, deep blue titles, one colour per grade: amber, coral, mint
+   TYPE Literata 700 display + Lexend text
+   LAYOUT home: short intro then three grade cards in a row (stack on phones); grade page: ribbon, title, unit grid */
+:root{color-scheme:light;--bg:#e4f1fc;--card:#ffffff;--card2:#eef6fd;--line:#bcd6ee;--ink:#0f2a4a;--soft:#4a6584;--lav:#1a5fb4;--g6:#f2b632;--g7:#f07a68;--g8:#3fb57f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--lav)}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:700;color:var(--lav);line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:clamp(22px,2.4vw,28px)}
+p{margin:0 0 1em;max-width:66ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+a:focus-visible{outline:3px solid var(--lav);outline-offset:3px;border-radius:6px}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px Literata,Georgia,serif;color:var(--lav);text-decoration:none;margin-right:auto}
+.logo svg{width:34px;height:34px;flex:none}
+.top nav{display:flex;flex-wrap:wrap;gap:2px}
+.top nav a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none}
+.top nav a:hover{background:var(--card2)}
+.top nav a.on{background:var(--card2);color:var(--lav)}
+.ribbon{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);border-top:1px solid var(--line);scrollbar-width:none}
+.ribbon a{flex:none;padding:12px 9px;font-size:15px;text-decoration:none;color:var(--soft);border-bottom:3px solid transparent;white-space:nowrap}
+.ribbon a:hover{color:var(--ink)}
+.ribbon a.on{color:var(--ink);border-bottom-color:var(--gc,var(--lav));font-weight:500}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.shelf{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,22px);height:clamp(200px,26vw,300px);padding-bottom:14px;border-bottom:6px solid var(--card2)}
+.book{width:clamp(70px,9vw,110px);border-radius:10px 10px 4px 4px;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:18px;color:#14112a;font:700 clamp(26px,3vw,38px) Literata,serif;box-shadow:inset -10px 0 0 rgba(0,0,0,.1),inset 0 6px 0 rgba(255,255,255,.25);text-decoration:none;transition:transform .25s}
+.book:hover{transform:translateY(-8px)}
+.book small{font:500 13px Lexend,sans-serif;margin-top:6px}
+.book i{position:absolute;left:14%;right:14%;bottom:20px;height:3px;background:rgba(20,17,42,.35);border-radius:2px;box-shadow:0 -8px 0 rgba(20,17,42,.2)}
+.grades{display:grid;grid-template-columns:repeat(3,minmax(0,200px));gap:clamp(12px,2vw,24px)}
+.gcard{aspect-ratio:1;background:var(--card);border:2px solid var(--line);border-top:10px solid var(--gc);border-radius:22px;padding:12px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s}
+.gcard:hover{transform:translateY(-4px);border-color:var(--gc);box-shadow:0 10px 24px rgba(26,95,180,.12)}
+.gicon{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--gc) 18%,var(--card));color:color-mix(in srgb,var(--gc) 70%,#0f2a4a);font:700 28px Literata,serif;flex:none}
+.gcard h3{margin:0}
+.pill{display:inline-block;background:var(--gc);color:#14112a;font-weight:500;font-size:14px;padding:4px 14px;border-radius:999px;margin-bottom:12px}
+.gcard h3{margin-bottom:10px}
+.gcard p{color:var(--soft);flex:1}
+.go{color:var(--ink);font-weight:500}
+.gcard:hover .go{color:var(--lav)}
+.ghead{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-bottom:28px}
+.ghead .gicon{margin:0}
+.ghead h1{margin:0}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px}
+.unit{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:border-color .2s}
+.unit:hover{border-color:var(--gc)}
+.uh{display:flex;gap:16px;align-items:center}
+.num{flex:none;width:58px;height:58px;border-radius:14px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font:700 26px Literata,serif;color:color-mix(in srgb,var(--gc) 70%,#0f2a4a)}
+.unit h3{margin:0}
+.unit p{flex:1;margin-bottom:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:14px;margin-bottom:18px}
+.open{font-weight:500;color:var(--lav)}
+.unit:hover .open{text-decoration:underline}
+.back{display:inline-block;margin-bottom:16px;text-decoration:none}
+.lessons{list-style:none;padding:0;margin:0;display:grid;gap:12px;max-width:820px}
+.lessons a{display:flex;gap:16px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px;text-decoration:none;color:var(--ink)}
+.lessons a:hover{border-color:var(--gc)}
+.lessons .num{width:44px;height:44px;font-size:20px;border-radius:12px}
+.lessons b{font-weight:500}
+.tag{margin-left:auto;font-size:13px;color:var(--soft);white-space:nowrap}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:22px;padding:clamp(24px,4vw,44px);max-width:820px}
+.empty ul{color:var(--soft);padding-left:1.2em;margin:0}
+.quiz{display:grid;gap:16px;max-width:860px}
+.qz{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin:0}
+.qz legend{display:flex;gap:14px;align-items:center;float:left;width:100%;font-size:18px;font-weight:500;margin-bottom:14px}
+.qz legend .num{width:42px;height:42px;font-size:19px;border-radius:12px}
+.opts{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card2)}
+.opts label:hover{border-color:var(--gc)}
+.opts input{width:20px;height:20px;accent-color:var(--lav);margin:0;flex:none}
+.opts label:has(input:checked){border-color:var(--lav)}
+.qz.right{border-color:var(--g8)}
+.qz.wrong{border-color:var(--g7)}
+.qz.right .ans,.qz.wrong .ans{border-color:var(--g8);background:color-mix(in srgb,var(--g8) 18%,#fff)}
+.why{margin:12px 0 0;color:var(--soft)}
+.qbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:14px 0}
+.qbar button{font:500 16px Lexend,sans-serif;min-height:46px;padding:10px 22px;border-radius:12px;border:2px solid var(--lav);background:var(--lav);color:#fff;cursor:pointer}
+.qbar .ghost{background:transparent;color:var(--lav)}
+.qbar button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.qscore{font-family:Literata,serif;font-size:22px;font-weight:700;color:var(--lav)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.fbox{background:var(--card);border:2px solid var(--line);border-top:6px solid var(--gc);border-radius:18px;padding:22px}
+.fbox h3{font-size:22px}
+.fbox dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0}
+.fbox dt{color:var(--soft)}
+.fbox dd{margin:0;font-family:Literata,serif;font-size:18px;font-weight:600}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.fbox dl{grid-template-columns:minmax(0,1fr);gap:2px}.fbox dd{margin-bottom:10px}}
+#auth{display:flex;align-items:center;gap:10px}
+.who{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font-size:14px}
+.signbtn,.lcard button{font:500 16px Lexend,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--lav);background:var(--lav);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.signbtn.ghost{background:transparent;color:var(--lav)}
+.login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(24px,5vw,72px);align-items:center;justify-content:center;min-height:60vh}
+@media(max-width:800px){.login{grid-template-columns:minmax(0,1fr);justify-items:center}.lshelf{height:150px;width:100%}}
+.lcard{background:var(--card);border:2px solid var(--line);border-top:10px solid var(--lav);border-radius:22px;padding:clamp(24px,4vw,40px);width:min(100%,460px)}
+.lcard h1{font-size:clamp(28px,4vw,36px);margin-top:14px}
+.lcard form{display:grid;gap:8px}
+.lcard label{font-weight:500;margin-top:6px}
+.lcard input{font:16px Lexend,sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink)}
+.lcard input:focus-visible,.lcard button:focus-visible,.signbtn:focus-visible{outline:3px solid var(--g6);outline-offset:2px}
+.lcard button{justify-content:center;margin-top:8px}
+.err{color:#b3261e;min-height:1.4em;margin:4px 0 0}
+.ok{color:#1d6b46}
+.umeta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--soft)}
+.exl{margin:0;padding-left:1.2em}.exl li{margin-bottom:4px}
+.tlist{display:flex;flex-wrap:wrap;gap:12px}
+.tchip{display:flex;flex-direction:column;gap:2px;min-width:200px;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--gc);border-radius:12px;padding:10px 16px;text-decoration:none;color:var(--ink)}
+a.tchip:hover{border-color:var(--gc)}
+.tg{font-size:13px;color:var(--soft)}
+.tchip b{font-weight:500}
+[hidden]{display:none!important}
+@media(max-width:600px){.tchip{flex:1 1 100%}}
+.fbox.red{--gc:#c8102e;background:#fff4f4;border-color:#f2c2c7;border-top-color:#c8102e}
+.fbox.red h3{color:#a30d25}
+.view{display:none}.view.on{display:block}
+body:has(#v-login.on) footer nav{display:none}
+footer{border-top:1px solid var(--line);color:var(--soft)}
+.fcols{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}
+footer a{color:var(--soft)}
+.draft{font-size:14px;color:var(--soft);margin-top:24px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.shelf{order:-1}}
+@media(max-width:600px){.logo{font-size:19px}.top nav a{padding:8px 9px}.gcard,.unit{padding:20px}.tag{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* spacing pass */
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+.band{padding-block:clamp(20px,3vw,36px)}
+h1{font-size:clamp(30px,4vw,42px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:12px}
+.ghead{margin-bottom:18px}
+.top{padding-block:10px}
+.gcard,.fbox{border-top-width:2px;background:linear-gradient(var(--gc) 0 8px,var(--card) 8px)}
+.fbox{background:linear-gradient(var(--gc) 0 6px,var(--card) 6px);padding-top:24px}
+.fbox.red{background:linear-gradient(#c8102e 0 6px,#fff4f4 6px);border-top-color:#f2c2c7}
+.fbox p{margin-bottom:10px}
+.tlist,.grades{display:grid;grid-template-columns:repeat(3,minmax(0,210px));gap:16px}
+.tchip{min-width:0;height:100%}
+#homeToday{margin-bottom:20px!important}
+#homeNext{margin-bottom:20px}
+footer.band{padding-block:18px}
+.lcard{border-top-width:2px;background:linear-gradient(var(--lav) 0 8px,var(--card) 8px)}
+.login{min-height:0}
+@media(max-width:600px){.tlist{grid-template-columns:minmax(0,1fr)}.grades{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tchip{flex:none}}
+#v-home .tlist,#v-home .grades{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.home{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.home footer{display:none}
+body.home main{display:flex;flex-direction:column;min-height:0}
+body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
+#v-home>.band{flex:1;display:flex;min-height:0}
+#v-home .wrap{max-width:none;width:100%;display:flex;flex-direction:column;min-height:0}
+#v-home .grades{flex:1;min-height:0}
+#v-home .gcard{aspect-ratio:auto;min-height:0}
+#v-home .gcard h3{font-size:clamp(26px,4.5vw,60px)}
+#v-home .tchip{padding:12px 18px}
+#v-home .tchip b{font-size:18px}
+.err:empty{display:none}
+.lcard button{margin-top:16px}
+@media(max-width:600px){#v-home .tlist{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;scrollbar-width:none}#v-home .tchip{flex:0 0 78%;scroll-snap-align:start;padding:8px 14px}#v-home .tchip b{font-size:15px}#v-home h2{font-size:21px;margin-bottom:8px}#homeToday,#homeNext{margin-bottom:14px!important}}
+.usum{font-size:17px;max-width:80ch;margin-bottom:22px}
+.lessons{max-width:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:10px}
+.lessons a{padding:8px 14px;height:100%}
+.lessons .num{width:36px;height:36px;font-size:17px;border-radius:10px}
+.crit{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-left:74px}
+.crit span,.ass span,.cats span{font-size:13px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--lav)}
+.ovw{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:24px}
+.ass{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ass b{margin-right:4px}
+.soi{font-family:Literata,serif;font-size:18px;font-style:italic;margin:0 0 12px;max-width:none}
+.ovw dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 20px;margin:0}
+.ovw dt{font-size:13px;color:var(--soft)}
+.ovw dd{margin:0;font-weight:500}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.cats span{color:#a30d25;background:#fff;border-color:#f2c2c7}
+.fbox dl.atl{display:block;margin:0}.fbox .atl dt{font-weight:600;color:#a30d25;margin-top:12px}.fbox .atl dd{margin:2px 0 0;color:var(--ink);font:400 16px/1.5 Lexend,sans-serif}
+.uatl{margin-top:14px;background:#fff4f4;border:1px solid #f2c2c7;border-left:6px solid #c8102e;border-radius:12px;padding:12px 16px}
+.uatl h3{font-size:18px;color:#a30d25;margin:0 0 8px}
+.atlgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}.atlgrid .fbox{padding:20px 18px}
+.ghead .gsel{margin-left:auto}
+.gsel{display:flex;gap:8px;flex-wrap:wrap}
+.gsel a{padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:500}
+.gsel a.on{background:var(--gc);border-color:var(--gc);color:#0f2a4a}
+.lessons a:not([href]){cursor:default}
+#v-home h2{font-size:clamp(20px,min(2.6vw,4.2vh),30px);margin-bottom:8px}
+#v-home .tchip{padding:8px 16px}
+#v-home .tchip b{font-size:16px;line-height:1.35}
+#homeToday,#homeNext{margin-bottom:clamp(10px,2vh,20px)!important}
+#v-home>.band{padding-block:clamp(14px,2.5vh,32px)}
+#v-home .gcard{min-height:110px}
+#v-home .gcard h3{font-size:clamp(24px,min(4.5vw,7vh),60px)}
+.ring{display:flex;justify-content:center}.ringfig{width:min(100%,640px)}
+.ringfig svg{width:100%;max-height:calc(100vh - 230px);display:block;margin:0 auto}
+.seg{cursor:pointer;transition:opacity .2s}
+.ring svg:hover .seg:not(:hover){opacity:.55}
+.seg.on path{stroke:#0f2a4a;stroke-width:0}
+.ring text{pointer-events:none;font-family:Lexend,sans-serif}
+.ring .cl{fill:#fff;font-size:16px;font-weight:600}
+.ring .ol{fill:#6e0a1a;font-size:14px;font-weight:500}
+.ring .ctr{font:700 30px Literata,serif;fill:#a30d25}
+.ring .ctr2{font:500 16px Lexend,sans-serif;fill:#a30d25}
+#atlInfo{align-self:center}
+@media(max-width:800px){.ring{grid-template-columns:minmax(0,1fr)}}
+.grades.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grades.wide .gcard{aspect-ratio:auto;min-height:clamp(140px,40vh,340px)}
+.grades.wide .gcard h3{font-size:clamp(24px,4vw,52px)}
+.pop{position:fixed;inset:0;z-index:20;background:rgba(15,42,74,.35);display:grid;place-items:center;padding:16px}
+.popcard{position:relative;width:min(100%,720px);max-height:85vh;overflow:auto;box-shadow:0 20px 50px rgba(15,42,74,.25)}
+.popcard .x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:none;font-size:30px;color:#a30d25;cursor:pointer}
+.clu{margin-top:14px}.clu h4{margin:0;color:#a30d25;font-size:17px}.clu .q{font-style:italic;color:var(--soft);margin:2px 0 6px}
+.circles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3vw,40px);margin:10px 0 28px}
+.circ{aspect-ratio:1;border-radius:50%;border:4px solid transparent;background:var(--lav);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:12%;text-align:center;font-family:Lexend,sans-serif;transition:transform .2s,box-shadow .2s;max-height:calc(100vh - 300px);margin:0 auto;width:100%;max-width:240px}
+.circ b{font:700 clamp(40px,7vw,84px)/1 Literata,serif}
+.circ span{font-size:clamp(12px,1.3vw,16px);line-height:1.25}
+.circ:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(26,95,180,.25)}
+.circ.on{border-color:#0f2a4a;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--lav)}
+.circ:focus-visible{outline:3px solid #0f2a4a;outline-offset:4px}
+.rub h2{margin-top:0}
+.robj{list-style:lower-roman;margin:0 0 14px;padding-left:1.6em}.robj li{margin-bottom:4px}
+.rtab{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.rtab th{background:var(--lav);color:#fff;text-align:left;padding:10px 16px;font-weight:500}
+.rtab td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+.rtab td.lv{font:700 22px Literata,serif;color:var(--lav);white-space:nowrap;width:90px;text-align:center}
+.rtab td .robj{margin:0}
+.rtab tr:nth-child(even) td{background:var(--card2)}
+.rnote{margin-top:14px;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--lav);border-radius:12px;padding:12px 16px;max-width:none}
+@media(max-width:600px){.circles{gap:8px}.circ span{display:none}.rtab td{padding:10px}.rtab td.lv{width:56px;font-size:18px}}
+.gsel a[data-y].on{color:#fff!important}.gsel{align-items:center}.gcue{font-weight:600;color:var(--ink,#1b3a5c);margin-right:4px;white-space:nowrap}.gcue span{font-size:1.3em;vertical-align:-2px}
+.fgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:640px){.fgrid.two{grid-template-columns:1fr}}
+.circles{gap:clamp(16px,2.5vw,36px);margin:16px 0 28px}
+.circ{max-width:none;max-height:none;width:min(100%,calc(100vh - 270px));padding:10%}
+.circ b{font-size:clamp(44px,8vw,120px)}
+.circ span{font-size:clamp(13px,1.5vw,20px)}
+@media(max-width:640px){.circles{gap:10px}.circ{width:100%}}
+#resBody:has(.circles){max-width:min(100%,1800px)}
+.circles{align-items:center;min-height:calc(100vh - 350px)}
+.circles:has(.circ.on){min-height:0}
+@media(max-width:640px){.circles{min-height:0}}
+.circles.zig{display:block;position:relative;min-height:0;margin:8px 0 28px}
+.circles.zig .circ b{font-size:clamp(44px,calc(var(--d,300px)*.3),130px)}
+.circ{background:var(--lav);border:4px solid transparent;box-shadow:none;gap:4px}
+.circ b{font-style:normal;font-weight:800}
+.circles.zig .circ b{font-size:calc(var(--d,240px)*.42)}
+.circ span{font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance;width:100%;overflow-wrap:normal;hyphens:none}
+.circles.zig .circ span{font-size:clamp(12px,calc(var(--d,240px)*.06),26px)}.circles.zig .circ{padding:calc(var(--d,240px)*.13);box-sizing:border-box}.circ span{text-align:center}
+.circ{justify-content:center;align-items:center;text-align:center}.circ b,.circ span{display:block;width:100%;margin:0 auto;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<div class="top">
+<a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
+<nav id="nav"></nav>
+<div id="auth"></div>
+</div>
+<div class="ribbon" id="ribbon" hidden></div>
+</header>
+
+<main>
+<section class="view" id="v-home">
+<div class="band"><div class="wrap">
+<h2>What did you study today?</h2>
+<div id="homeToday" style="margin-bottom:36px"></div>
+<h2>Next Assessment</h2>
+<div id="homeNext" class="hsec"></div>
+<h2>Which Grade are you?</h2>
+<div class="grades" id="grades"></div>
+</div></div>
+</section>
+
+<section class="view band" id="v-grade"><div class="wrap" id="gradeBody"></div></section>
+<section class="view band" id="v-unit"><div class="wrap" id="unitBody"></div></section>
+<section class="view band" id="v-login"><div class="wrap" id="loginBody"></div></section>
+<section class="view band" id="v-res"><div class="wrap" id="resBody"></div></section>
+</main>
+
+<footer class="band"><div class="wrap fcols">
+<a class="logo" href="#home" style="margin:0;font-size:19px">Jadav Maths</a>
+<nav><a href="#grade-6">Grade 6</a><a href="#grade-7">Grade 7</a><a href="#grade-8">Grade 8</a></nav>
+</div></footer>
+
+<script>
+{
+const G={
+6:{c:'var(--g6)',icon:'½',year:'MYP Year 1',title:'Grade 6 Maths',blurb:'Number sense, ratio and percent, integers, first steps in algebra, measurement and data handling.',units:[["Data Management - Statistics", "", ["Collecting data", "Organizing data using bar charts", "Interpreting bar charts", "Calculating mean"]], ["Numbers and Operations", "", ["Adding", "Subtracting", "Multiplying", "Dividing", "Rounding; Estimating", "Metric system conversion (length, capacity, time)"]], ["Number Properties - How can we describe a number?", "", ["Order of Operations", "Prime numbers and factors", "Greatest Common Factor; Lowest Common Multiple", "Divisibility rules", "Positive and negative numbers"]], ["Fractions, Decimals and Percent - Parts of a Whole", "", ["Fractions - Numerators and Denominators", "Equivalent fractions; Simplest Form", "Converting to decimals, fractions, percent", "Adding, subtracting, multiplying and dividing Fractions and Decimals", "Percent of a quantity", "Percent increase or decrease", "Reverse percentages (Original Price)", "Problem Solving in real-life contexts (use multiplier for increase/ decrease of %)"]], ["Geometry", "", ["Basic 2D shapes (trapezoid, parallelogram)", "Properties of 2D shapes (internal and external angles)", "Geometric constructions (bisectors, circles)", "Measuring angles using protractors"]]]},
+7:{c:'var(--g7)',icon:'±',year:'MYP Year 2',title:'Grade 7 Maths',blurb:'Rational numbers, proportional reasoning, equations, geometry, patterns, and probability.',units:[["Ratio and Proportion", "Students learn how ratios compare quantities and how equivalent ratios describe the same relationship. They simplify ratios, calculate rates, represent proportional relationships using tables and graphs, solve proportions, recognize direct variation, and divide quantities in a given ratio. These skills are applied to prices, measurements, scaling and sharing.", ["Understanding ratios, including part-to-part and part-to-whole comparisons", "Writing ratios using words, colon notation and fractions", "Simplifying ratios and finding equivalent ratios", "Finding missing values in equivalent-ratio tables", "Understanding the difference between ratios, rates and unit rates", "Calculating and comparing unit rates", "Representing proportional relationships with tables, coordinates and graphs", "Recognizing direct variation and finding the constant of proportionality", "Solving proportions using scaling or equivalent fractions", "Dividing an amount in a given ratio", "Solving real-world ratio, rate and proportion problems"]], ["Probability", "Students investigate how likely events are to occur. They describe probability using numbers and words, construct sample spaces, list possible outcomes, and use tables and tree diagrams. They calculate probabilities for simple, compound, independent and dependent events and compare experimental probability with theoretical probability.", ["Using probability vocabulary from impossible to certain", "Representing probability as a fraction, decimal or percentage", "Placing events on a probability scale from 0 to 1", "Understanding experiments, trials, outcomes and events", "Listing outcomes and constructing complete sample spaces", "Using organized lists, tables and tree diagrams to show possible outcomes", "Applying the fundamental counting principle", "Calculating the probability of simple events", "Using complementary probability to find the chance of an event not occurring", "Calculating the probability of compound events", "Understanding independent and dependent events", "Calculating probabilities with and without replacement", "Comparing experimental and theoretical probability", "Using probability to decide whether a game is fair", "Solving probability problems involving dice, cards, coins and spinners"]], ["Algebra", "Students develop algebraic fluency by working with integers, variables, expressions and equations. They simplify expressions by collecting like terms, multiply and divide algebraic terms, and apply the distributive property. They then write and solve one-step, two-step and multi-step equations, including equations formed from real-world problems.", ["Adding, subtracting, multiplying and dividing negative integers", "Applying the order of operations with positive and negative numbers", "Understanding variables, constants, coefficients, terms and factors", "Recognizing the difference between expressions and equations", "Translating words into algebraic expressions", "Substituting values into algebraic expressions", "Identifying and collecting like terms", "Simplifying algebraic expressions", "Multiplying and dividing algebraic terms", "Using the distributive property to expand brackets", "Simplifying expressions after expanding brackets", "Solving one-step, two-step and multi-step linear equations", "Solving equations containing brackets", "Solving equations with the variable on both sides", "Using algebra tiles or balance models to understand equations", "Checking solutions by substitution", "Writing equations from word problems", "Solving real-world problems using linear equations"]], ["Geometry", "Students explore two- and three-dimensional geometry. They measure, construct and calculate angles, including angles involving triangles and parallel lines. They find the perimeter and area of shapes, investigate circles, and calculate circumference, arc length and sector area. They also study nets, surface area and volume of prisms.", ["Understanding points, lines, rays and line segments", "Identifying parallel, perpendicular and intersecting lines", "Recognizing acute, right, obtuse, straight and reflex angles", "Estimating, measuring and constructing angles with a protractor", "Calculating angles on a straight line and around a point", "Finding vertically opposite, complementary and supplementary angles", "Classifying triangles by their sides and angles", "Using the angle sum of a triangle to find missing angles", "Understanding the properties of quadrilaterals and other polygons", "Finding corresponding, alternate and co-interior angles in parallel lines", "Forming and solving equations involving unknown angles", "Calculating the perimeter and area of rectangles, triangles and composite shapes", "Identifying the radius, diameter, circumference, chord, arc and sector of a circle", "Understanding pi and the relationship between radius and diameter", "Calculating the circumference and area of a circle", "Calculating arc lengths and areas of sectors", "Identifying faces, edges and vertices of three-dimensional shapes", "Recognizing and drawing nets of prisms", "Calculating the surface area of prisms", "Calculating the volume of prisms", "Choosing the correct units for length, area, surface area and volume"]], ["Statistics", "Students learn how to collect, organize, represent and interpret data. They calculate mean, median, mode and range, examine the influence of outliers, and construct frequency tables, grouped tables, bar charts and stem-and-leaf diagrams. They also use Google Sheets to calculate statistics, create charts and communicate evidence-based conclusions.", ["Understanding categorical, numerical, discrete and continuous data", "Writing clear statistical questions", "Understanding primary and secondary data", "Distinguishing between a population and a sample", "Choosing appropriate methods for collecting data", "Recognizing biased questions, samples and data-collection methods", "Organizing raw data using tally charts and frequency tables", "Constructing grouped frequency tables using class intervals", "Calculating mean, median, mode and range", "Choosing the most appropriate average for a situation", "Understanding how outliers affect mean, median and range", "Finding a missing value when the mean is known", "Constructing and interpreting bar charts", "Constructing and interpreting stem-and-leaf diagrams", "Comparing data sets using averages and range", "Identifying patterns, gaps, clusters and outliers in data", "Drawing conclusions that are supported by data", "Recognizing limitations in data and statistical conclusions", "Calculating statistics using Google Sheets formulas", "Creating appropriate charts in Google Sheets", "Writing a clear statistical report based on collected data"]]]},
+8:{c:'var(--g8)',icon:'√',year:'MYP Year 3',title:'Grade 8 Maths',blurb:'Powers and roots, linear equations and functions, Pythagoras, transformations and bivariate data.',units:[["What’s in a Number?", "Students extend their understanding of number systems, powers and algebra. They use index laws, scientific notation, rational and irrational numbers, radicals and recurring decimals. They also represent, solve and graph inequalities. The unit connects different numerical forms and develops efficient methods for working with very large, very small and non-rational quantities.", ["Understanding powers, bases, exponents and index notation", "Applying the multiplication and division laws of indices", "Applying the power-of-a-power, zero-index and negative-index laws", "Working with fractional indices", "Writing ordinary numbers in scientific notation or standard form", "Converting numbers from scientific notation into ordinary form", "Adding, subtracting, multiplying and dividing numbers in scientific notation", "Classifying natural, whole, integer, rational and irrational numbers", "Understanding terminating and recurring decimals", "Converting recurring decimals into fractions", "Understanding square roots, radicals and surds", "Simplifying radicals and surds", "Adding and subtracting like surds", "Multiplying expressions containing surds", "Rationalizing a denominator as an extension topic", "Understanding inequality symbols and inequality notation", "Representing inequalities on a number line", "Forming inequalities from written situations", "Solving one-step and multi-step linear inequalities", "Understanding when an inequality sign reverses", "Graphing linear inequalities on a coordinate plane", "Interpreting the solution region of a graphed inequality"]], ["Geometry", "Students investigate right triangles, transformations, trigonometry and three-dimensional measurement. They apply the Pythagorean theorem, describe transformations on coordinate grids, and use sine, cosine and tangent to solve right triangles. They also calculate the surface area and volume of prisms, cylinders, pyramids, cones, spheres and composite solids.", ["Reviewing square numbers and square roots", "Classifying triangles by their sides and angles", "Understanding and applying the Pythagorean theorem", "Finding a missing side in a right-angled triangle", "Applying Pythagoras to word problems and coordinate geometry", "Using the converse of the Pythagorean theorem", "Determining whether a triangle is right-angled", "Applying Pythagoras in three-dimensional shapes", "Translating shapes using vectors on a coordinate grid", "Reflecting shapes in horizontal, vertical and diagonal lines", "Rotating shapes around a given centre", "Enlarging and reducing shapes using a scale factor and centre of enlargement", "Describing translations, reflections, rotations and dilations accurately", "Performing and describing combinations of transformations", "Labelling the opposite, adjacent and hypotenuse sides of a right triangle", "Choosing between sine, cosine and tangent", "Using trigonometry to calculate missing side lengths", "Using inverse trigonometric functions to calculate missing angles", "Solving practical right-triangle trigonometry problems", "Recognizing and interpreting nets of three-dimensional shapes", "Calculating the surface area of prisms and pyramids", "Calculating the curved and total surface area of cylinders", "Calculating the surface area of cones and spheres", "Calculating the volume of prisms and cylinders", "Calculating the volume of pyramids and cones", "Calculating the volume and surface area of spheres", "Calculating the surface area and volume of composite solids", "Selecting and using correct units for area, surface area and volume"]], ["Linear Relationships", "Students study how straight-line relationships can be represented using equations, tables and graphs. They calculate slope and intercepts, determine equations of lines, and compare parallel and perpendicular lines. They then solve systems of linear equations graphically and algebraically using substitution and elimination, interpreting solutions as points of intersection.", ["Plotting coordinates and graphing straight lines", "Creating tables of values from linear equations", "Understanding slope or gradient as a rate of change", "Calculating slope from two points on a line", "Identifying positive, negative, zero and undefined slopes", "Understanding the meaning of the y-intercept", "Using the slope-intercept form y = mx + c", "Identifying slope and intercept directly from an equation", "Writing the equation of a line from its graph", "Calculating the equation of a line from its slope and a point", "Calculating the equation of a line from two points", "Converting equations between slope-intercept, standard and general forms", "Using the distributive property when rearranging linear equations", "Rearranging an equation to make a chosen variable the subject", "Recognizing and finding equations of parallel lines", "Understanding the slopes of perpendicular lines", "Finding equations of perpendicular lines", "Understanding a system of two linear equations", "Solving systems of equations by graphing", "Interpreting the point of intersection as the shared solution", "Solving systems of equations using substitution", "Solving systems of equations using elimination", "Checking a solution in both original equations", "Using a graphing calculator to graph lines and find intersections", "Recognizing systems with one solution, no solution or infinitely many solutions", "Forming and solving systems of equations from real-world situations"]], ["Statistics", "Students analyze both single-variable and paired-variable data. They organize information using frequency tables and summary statistics before focusing on scatter plots, correlation and lines of best fit. They use graphs, equations and technology to model relationships between variables, make predictions and evaluate how reliably a statistical model represents the data.", ["Understanding univariate and bivariate data", "Distinguishing between categorical, discrete and continuous data", "Organizing raw data using tally charts and frequency tables", "Constructing grouped frequency tables using suitable class intervals", "Calculating and interpreting mean, median, mode and range", "Selecting an appropriate measure of central tendency", "Plotting paired data on a scatter graph", "Choosing suitable scales and labelling scatter-plot axes correctly", "Identifying positive, negative and no correlation", "Describing correlation as weak, moderate or strong", "Understanding that correlation does not necessarily mean causation", "Identifying outliers on a scatter plot", "Explaining how outliers affect an apparent relationship", "Drawing a reasonable line of best fit", "Using the mean point to help position a line of best fit", "Estimating values by interpolation", "Recognizing the limitations of extrapolation", "Calculating or estimating the equation of a line of best fit", "Interpreting the slope and intercept of a statistical model", "Using the equation of a line of best fit to make predictions", "Creating scatter plots with a graphing calculator", "Using a graphing calculator to perform linear regression", "Interpreting a linear-regression equation in context", "Evaluating whether a line of best fit provides a reliable model", "Writing evidence-based conclusions about the relationship between two variables"]]]}
+};
+// ===== Unit overview from the Subject Group Overview (SGO.xlsx): statement of inquiry, concepts, assessments, ATLs. Same order as the units. =====
+const META={"6": [{"soi": "Being able to represent relationships effectively can help justify characteristics and trends uncovered in communities.", "kc": "Relationships", "rc": "Representation, Validity", "gc": "Identities and relationships/Identity formation", "assess": ["Criterion A"], "atl": {"cats": ["Research", "Social"], "skills": ["Collect, record and verify data", "Present information in a variety of formats and platforms"]}}, {"soi": "The form and representation of quantities frames understandings of the current world.", "kc": "Form", "rc": "Quantity, Representation", "gc": "Orientation in space and time/ exchange and interaction", "assess": ["Criterion A", "Criteria C/D"], "atl": {"cats": ["Self-management"], "skills": ["Keep and use a weekly planner for assignments", "Bring necessary equipment to class", "Keep an organized and logical system of information files/notebooks"]}}, {"soi": "Relationships between numbers help us to identify patterns and the representation of values.", "kc": "Relationships", "rc": "Patterns, Representation", "gc": "Identities and relationships/Identity formation", "assess": ["Criterion A", "Criterion B"], "atl": {"cats": ["Communication", "Social"], "skills": ["Encourage others to contribute", "Give and receive meaningful feedback", "Understand and use mathematical expressions", "Take effective notes in class"]}}, {"soi": "Percentages, fractions and decimals are equivalent forms that can help us understand different ways that objects relate to each other.", "kc": "Logic", "rc": "Equivalence, Quantity", "gc": "Identities and relationships/Identity formation", "assess": ["Criterion A", "Criteria B/C", "Criteria C/D"], "atl": {"cats": ["Thinking"], "skills": ["Practice observing carefully in order to recognize problems"]}}, {"soi": "", "kc": "", "rc": "", "gc": "", "assess": ["Criterion A"], "atl": {"cats": [], "skills": []}}], "7": [{"soi": "Using a logical process to simplify quantities and establish equivalence can help analyze competition and cooperation.", "kc": "Logic", "rc": "Equivalence, Quantity, Simplification", "gc": "Identities and Relationships", "assess": ["Criterion A"], "atl": {"cats": ["Self-management"], "skills": ["Keep an organized and logical system of information files/notebooks"]}}, {"soi": "A logical system of representation can help explore and analyse games that humans play.", "kc": "Logic", "rc": "Representation, Systems and Validity", "gc": "Personal and Cultural Expressions", "assess": ["Criterion A", "Criterion B"], "atl": {"cats": ["Thinking"], "skills": ["Practice observing carefully in order to recognise problems"]}}, {"soi": "Producing equivalent forms through simplification can help to clarify, solve and create puzzles and tricks.", "kc": "Form", "rc": "Simplification and Equivalence", "gc": "Scientific and technical innovation", "assess": ["Criterion A", "Criteria C/D"], "atl": {"cats": ["Social"], "skills": ["Working effectively with others", "Delegate and share responsibility", "Encourage others to contribute"]}}, {"soi": "Generalizing relationships between quantities can help explore the formation of human and natural landscapes.", "kc": "Relationships", "rc": "Generalization and Quantity", "gc": "Orientation in Space and Time", "assess": ["Criterion A", "Criterion B", "Criteria C/D"], "atl": {"cats": ["Communication"], "skills": ["Understand and use mathematical notations"]}}, {"soi": "Different forms of representation can help justify conclusions regarding access to equal opportunities.", "kc": "Form", "rc": "Representation and Validity", "gc": "Fairness and development", "assess": ["Criterion A", "Criterion B"], "atl": {"cats": ["Research"], "skills": ["Finding, interpreting, judging and creating information"]}}], "8": [{"soi": "Understanding why we must develop strong passwords requires us to recognise the weaknesses and strengths of technology and recognise using different number forms why some passwords are more secure than others.", "kc": "Form", "rc": "Generalization, Patterns", "gc": "Scientific and technical innovation", "assess": ["Criterion A", "Criterion B (formative)"], "atl": {"cats": ["Thinking"], "skills": ["Apply existing knowledge to generate new ideas, products or processes"]}}, {"soi": "Does the representation of problems in different forms reveal patterns that we can generalise and create rules to find or confirm unknowns.", "kc": "Form", "rc": "Representation, Space", "gc": "Orientation in space and time", "assess": ["Criterion A", "Criteria B/C", "Criteria C/D"], "atl": {"cats": ["Thinking"], "skills": ["Analysing and evaluating issues and ideas", "Practise observing carefully in order to recognise problems", "Draw reasonable conclusions and generalizations", "Test generalizations and conclusions"]}}, {"soi": "Mathematics can be used to construct equations to model real-life problems. Representing these ideas in different ways can help us understand technical limitations and predict future outcomes.", "kc": "Relationships", "rc": "Equivalence, Representation", "gc": "Scientific and technical innovation", "assess": ["Criterion A", "Criterion B"], "atl": {"cats": ["Communication", "Self-management", "Social"], "skills": ["Exchanging thoughts, give and receive meaningful feedback", "Organizing time and tasks effectively"]}}, {"soi": "Modelling the relationship between quantities can highlight what it means to be human.", "kc": "Relationships", "rc": "Models, Quantity", "gc": "Identities and Relationships", "assess": ["Criterion A", "Criteria C/D"], "atl": {"cats": ["Research"], "skills": ["Present information in a variety of formats and platforms", "Collect and analyse data to identify solutions and make informed decisions"]}}]};
+// ribbon tabs on every grade page; add a new resource by adding a line here
+const RES={
+rubric:['MYP Criteria Rubric','Assessment criteria and what each achievement level looks like for this grade.',['Criterion A: Knowing and understanding','Criterion B: Investigating patterns','Criterion C: Communicating','Criterion D: Applying mathematics in real-life contexts']],
+asma:['ASMA Resources','Resources and materials from ASMA for this grade.',['Resource links and files will be listed here']],
+calendar:['Math Competition Calendar','Upcoming maths competitions, with dates, registration deadlines and who can enter.',['Competition dates will be listed here']]
+};
+const TABS=[['today','Today'],['','Units'],['hub','Math Hub'],['diagnostic','Diagnostic Test'],['rubric','MYP Criteria Rubric'],['formulas','MYP Formula Booklet'],['profile','Learner Profile'],['atl','ATLs'],['asma','ASMA Resources'],['calendar','Math Competition Calendar']];
+const $=id=>document.getElementById(id);
+// ===== Sign-in (preview only: this checks the address in the browser, it is not real security) =====
+const SCHOOL_DOMAIN='canacad.ac.jp';
+let user=null;try{user=localStorage.getItem('jm-user')}catch(e){}
+const authUI=()=>{const a=$('auth');a.innerHTML=user?`<span class="who" title="${user}">${user.split('@')[0]}</span><a href="#signout" class="signbtn ghost">Sign out</a>`:``};
+const loginPage=()=>{$('loginBody').innerHTML=`<div class="login"><div class="shelf lshelf" aria-hidden="true">${[6,7,8].map((g,i)=>`<span class="book" style="background:${G[g].c};height:${70+i*13}%">${g}<small>Grade</small><i></i></span>`).join('')}</div><div class="lcard"><svg viewBox="0 0 34 34" width="52" height="52" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+ <h1>Jadav Maths</h1><p class="muted">Sign in with your Canadian Academy email.</p>
+ ${user?`<p class="ok">You are signed in as <b>${user}</b>.</p><a class="signbtn" href="#home">Go to my grades</a>`:`<form id="lf" novalidate><label for="le">School email</label><input id="le" type="email" autocomplete="email" placeholder="name@${SCHOOL_DOMAIN}"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><p id="lerr" class="err" role="alert"></p><button type="submit">Sign in</button></form>`}</div></div>`;
+ const f=$('lf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const em=$('le').value.trim().toLowerCase(),err=$('lerr');
+  if(!/^[^@\s]+@[^@\s]+$/.test(em)){err.textContent='Enter your full school email address.';return}
+  if(!em.endsWith('@'+SCHOOL_DOMAIN)){err.textContent=`Only Canadian Academy emails ending in @${SCHOOL_DOMAIN} can sign in.`;return}
+  if(!$('lp').value){err.textContent='Enter your password.';return}
+  user=em;try{localStorage.setItem('jm-user',em)}catch(x){}authUI();if(location.hash==='#home'||location.hash==='#login'||!location.hash){location.hash='home';route()}else route()}};
+
+// ===== Diagnostic test questions: edit freely. a = index of the correct option (0 = first). =====
+const QUIZ={
+6:[
+['What is 3/4 ÷ 1/2?',['3/8','1 1/2','2/3','6'],1,'Multiply by the reciprocal: 3/4 × 2/1 = 6/4 = 1 1/2.'],
+['A pack of 5 pens costs $3.50. What is the cost of one pen?',['$0.50','$0.70','$0.75','$1.75'],1,'3.50 ÷ 5 = 0.70.'],
+['What is 20% of 85?',['17','15','8.5','20'],0,'10% of 85 is 8.5, so 20% is 17.'],
+['Which number is the greatest?',['−8','−3','−12','−5'],1,'On a number line, −3 is furthest to the right.'],
+['Evaluate 2x + 5 when x = 4.',['11','13','21','10'],1,'2 × 4 + 5 = 13.'],
+['A triangle has base 10 cm and height 6 cm. What is its area?',['60 cm²','16 cm²','30 cm²','36 cm²'],2,'½ × 10 × 6 = 30 cm².'],
+['What is the mean of 4, 7, 9 and 12?',['8','9','7','32'],0,'(4 + 7 + 9 + 12) ÷ 4 = 32 ÷ 4 = 8.']],
+7:[
+['What is −7 + 12?',['−19','5','−5','19'],1,'Start at −7 and move 12 to the right: 5.'],
+['What is (−6) × (−4)?',['−24','24','−10','10'],1,'A negative times a negative is positive: 24.'],
+['Solve 3x − 5 = 16.',['x = 7','x = 3','x = 11','x = 21'],0,'Add 5: 3x = 21. Divide by 3: x = 7.'],
+['Expand 4(2x − 3).',['8x − 3','6x − 7','8x − 12','8x + 12'],2,'4 × 2x = 8x and 4 × (−3) = −12.'],
+['A $60 jacket is on sale for 25% off. What is the sale price?',['$35','$45','$15','$75'],1,'25% of 60 is 15, and 60 − 15 = 45.'],
+['y is proportional to x, and y = 15 when x = 3. What is the constant of proportionality?',['3','45','5','12'],2,'k = y ÷ x = 15 ÷ 3 = 5.'],
+['A fair dice is rolled. What is the probability of rolling an even number?',['1/6','1/3','1/2','2/3'],2,'3 of the 6 outcomes are even: 3/6 = 1/2.']],
+8:[
+['Simplify 2³ × 2⁴.',['2⁷','2¹²','4⁷','2¹'],0,'Same base, so add the exponents: 3 + 4 = 7.'],
+['Write 0.00052 in scientific notation.',['5.2 × 10⁴','5.2 × 10⁻⁴','52 × 10⁻⁵','0.52 × 10⁻³'],1,'Move the point 4 places right to get 5.2, so the exponent is −4.'],
+['Which number is irrational?',['√49','0.25','√2','2/3'],2,'√2 cannot be written as a fraction of two integers.'],
+['What is the slope of the line through (1, 2) and (3, 8)?',['2','3','6','1/3'],1,'(8 − 2) ÷ (3 − 1) = 6 ÷ 2 = 3.'],
+['Solve 5x + 3 = 2x + 18.',['x = 3','x = 7','x = 5','x = 15'],2,'Subtract 2x: 3x + 3 = 18. So 3x = 15 and x = 5.'],
+['A right triangle has legs 6 cm and 8 cm. How long is the hypotenuse?',['10 cm','14 cm','12 cm','48 cm'],0,'6² + 8² = 36 + 64 = 100, and √100 = 10.'],
+['What is the volume of a cylinder with radius 3 cm and height 10 cm? (Use π ≈ 3.14)',['94.2 cm³','282.6 cm³','188.4 cm³','90 cm³'],1,'π × 3² × 10 = 90π ≈ 282.6 cm³.']]
+};
+// ===== Formula booklet: edit freely. Each section: [title, [[name, formula], ...]] =====
+const FORMULAS=[
+['Area',[['Rectangle','A = l × w'],['Parallelogram','A = b × h'],['Triangle','A = ½ × b × h'],['Trapezium','A = ½ (a + b) h'],['Circle','A = πr²']]],
+['Perimeter and circles',[['Rectangle perimeter','P = 2l + 2w'],['Circumference','C = 2πr = πd']]],
+['Volume and surface area',[['Rectangular prism','V = l × w × h'],['Any prism','V = area of base × h'],['Cylinder','V = πr²h'],['Cone','V = ⅓ πr²h'],['Sphere','V = ⁴⁄₃ πr³'],['Surface area of a cube','SA = 6s²']]],
+['Number and algebra',[['Percent change','change ÷ original × 100%'],['Simple interest','I = P × r × t'],['Slope','m = (y₂ − y₁) ÷ (x₂ − x₁)'],['Straight-line graph','y = mx + c'],['Laws of exponents','aᵐ × aⁿ = aᵐ⁺ⁿ,  aᵐ ÷ aⁿ = aᵐ⁻ⁿ']]],
+['Geometry and statistics',[['Pythagorean theorem','a² + b² = c²'],['Angles in a triangle','sum = 180°'],['Mean','sum of values ÷ number of values'],['Probability','P = favourable outcomes ÷ total outcomes']]]
+];
+// ===== Card pages (Learner Profile, ATLs): edit freely. Each card: [title, text, [examples in maths]] =====
+const INFO={
+profile:['Learner profile','The ten IB learner profile attributes, and what each one looks like in a maths classroom.',[
+['Inquirers','Curious about why methods work, not only how to use them.',['Ask “will this always work?”','Test a pattern with new numbers']],
+['Knowledgeable','Understand key ideas deeply and connect them across topics.',['Link fractions, decimals and percents','Explain a rule in your own words']],
+['Thinkers','Use logic and creativity to solve unfamiliar problems.',['Try more than one strategy','Check that an answer is reasonable']],
+['Communicators','Explain mathematical thinking clearly with words, symbols and diagrams.',['Show every step of working','Label graphs and units correctly']],
+['Principled','Act honestly and take responsibility for your own work.',['Do your own work on assessments','Credit sources in investigations']],
+['Open-minded','Value other people’s methods and points of view.',['Compare a classmate’s method with yours','Learn how maths is used in other cultures']],
+['Caring','Help others and use maths to make a positive difference.',['Help a partner understand without giving the answer','Use data to explore a fairness issue']],
+['Risk-takers','Have a go at hard problems and learn from mistakes.',['Attempt the challenge question','Share an answer you are unsure about']],
+['Balanced','Look after your wellbeing and manage your workload.',['Plan revision over several days','Take breaks during long tasks']],
+['Reflective','Think about your learning and how to improve it.',['Review mistakes on a returned test','Set one target for the next unit']]]],
+atl:['Approaches to learning','The five MYP ATL skill categories, with examples of how they show up in maths.',[
+['Communication','Exchanging ideas through reading, writing, speaking and using mathematical language.',['Use correct notation and vocabulary','Present findings in a clear report']],
+['Social','Working well with others and collaborating to solve problems.',['Share roles in a group investigation','Give and take helpful feedback']],
+['Self-management','Organising time and materials, and managing your own emotions and focus.',['Keep an organised maths notebook','Meet deadlines for investigations','Stay calm on challenging problems']],
+['Research','Finding, checking and using information and data.',['Collect data for a statistics project','Check information with more than one source']],
+['Thinking','Critical, creative and transfer thinking.',['Spot and generalise patterns','Use a method from one topic in another','Justify why an answer is correct']]]]
+};
+// ===== ATL framework: 5 categories and their skill clusters =====
+const ATL=[
+['Communication',[['Communication skills','How can students communicate through interaction and through language?',['Give and receive meaningful feedback','Use a variety of speaking techniques to communicate with different audiences','Read critically and for comprehension','Take effective notes in class','Understand and use mathematical notation','Organize and depict information logically']]]],
+['Social',[['Collaboration skills','How can students collaborate?',['Work effectively with others','Delegate and share responsibility for decision-making','Encourage others to contribute','Listen actively to other perspectives and ideas','Manage and resolve conflict','Help others to succeed']]]],
+['Self-management',[['Organization skills','How can students demonstrate organization skills?',['Plan short- and long-term assignments and meet deadlines','Keep and use a weekly planner for assignments','Set goals that are challenging and realistic','Bring necessary equipment and supplies to class','Keep an organized and logical system of files and notebooks']],
+ ['Affective skills','How can students manage their own state of mind?',['Mindfulness: practise focus and concentration','Perseverance: keep going when work is hard','Emotional management: manage anxiety and stress','Self-motivation: practise positive thinking','Resilience: learn from mistakes and failure']],
+ ['Reflection skills','How can students be reflective?',['Develop new skills, techniques and strategies for learning','Identify strengths and weaknesses of your learning strategies','Consider what you learned today and what you still need to learn','Keep a journal to record reflections']]]],
+['Research',[['Information literacy skills','How can students demonstrate information literacy?',['Collect, record and verify data','Access information to be informed and inform others','Make connections between various sources of information','Evaluate and select information sources','Present information in a variety of formats and platforms','Collect and analyse data to identify solutions and make informed decisions']],
+ ['Media literacy skills','How can students demonstrate media literacy?',['Locate, organize and evaluate information from a variety of media','Seek a range of perspectives from varied sources','Communicate ideas effectively to different audiences using a variety of media']]]],
+['Thinking',[['Critical thinking skills','How can students think critically?',['Practise observing carefully in order to recognize problems','Gather and organize relevant information to form an argument','Analyse and evaluate issues and ideas','Draw reasonable conclusions and generalizations','Test generalizations and conclusions']],
+ ['Creative thinking skills','How can students be creative?',['Use brainstorming and visual diagrams to generate new ideas','Consider multiple alternatives, including unlikely ones','Ask “what if” questions and make testable guesses','Apply existing knowledge to generate new ideas, products or processes']],
+ ['Transfer skills','How can students transfer skills and knowledge across disciplines?',['Use effective learning strategies in different subjects','Apply skills and knowledge in unfamiliar situations','Combine knowledge from different subjects to solve problems','Change the context of an inquiry to gain different perspectives']]]]
+];
+// ===== Math Hub resources: key is 'grade-unit', each resource is [title, link]. Leave the link '' if there is none yet. =====
+const HUB={
+'7-1':[['Ratio warm-up questions',''],['Proportion word problems',''],['Worked examples video','']],
+'8-3':[['Slope practice set',''],['Simultaneous equations challenge','']]
+};
+const hubPage=(g,u)=>{const d=G[g];$('resBody').style.setProperty('--gc',d.c);
+ const tabs=`<div class="gsel">${[6,7,8].map(x=>`<a href="#hub-${x}" class="${x==g?'on':''}" style="--gc:${G[x].c}">Grade ${x}</a>`).join('')}</div>`;
+ if(!u){$('resBody').innerHTML=`<div class="ghead"><h1>Math Hub</h1>${tabs}</div><div class="units">${d.units.map((un,i)=>{const n=(HUB[g+'-'+(i+1)]||[]).length;return`<a class="unit" href="#hub-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${un[0]}</h3></div><div class="crit"><span>${n?n+' resource'+(n>1?'s':''):'No resources yet'}</span></div></a>`}).join('')}</div>`;return}
+ const list=HUB[g+'-'+u]||[];
+ $('resBody').innerHTML=`<a class="back" href="#hub-${g}">← Math Hub · Grade ${g}</a><div class="ghead"><span class="num" style="width:64px;height:64px">${u}</span><h1>${d.units[u-1][0]}</h1></div>
+ ${list.length?`<ol class="lessons">${list.map(([t,l],i)=>`<li>${l?`<a href="${l}" target="_blank" rel="noopener">`:'<a>'}<span class="num">${i+1}</span><b>${t}</b>${l?'':'<span class="tag">Link to come</span>'}</a></li>`).join('')}</ol>`:`<div class="empty"><p class="muted" style="margin:0">No Math Hub resources for this unit yet.</p></div>`}`};
+// ===== MYP mathematics assessment criteria (from the MYP Mathematics guide, years 1, 3 and 5) =====
+const RUBRIC={"1": [{"k": "A", "title": "Knowing and understanding", "obj": ["select appropriate mathematics when solving problems in both familiar and unfamiliar situations", "apply the selected mathematics successfully when solving problems", "solve problems correctly in a variety of contexts."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["select appropriate mathematics when solving simple problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "3–4", "text": "", "items": ["select appropriate mathematics when solving more complex problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "5–6", "text": "", "items": ["select appropriate mathematics when solving challenging problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "7–8", "text": "", "items": ["select appropriate mathematics when solving challenging problems in both familiar and unfamiliar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}], "note": ""}, {"k": "B", "title": "Investigating patterns", "obj": ["apply mathematical problem-solving techniques to recognize patterns", "describe patterns as relationships or general rules consistent with correct findings", "verify whether the pattern works for other examples."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["apply, with teacher support, mathematical problem-solving techniques to recognize simple patterns", "state predictions consistent with simple patterns."]}, {"band": "3–4", "text": "", "items": ["apply mathematical problem-solving techniques to recognize patterns", "suggest how these patterns work."]}, {"band": "5–6", "text": "", "items": ["apply mathematical problem-solving techniques to recognize patterns", "suggest relationships or general rules consistent with findings", "verify whether patterns work for another example."]}, {"band": "7–8", "text": "", "items": ["select and apply mathematical problem-solving techniques to recognize correct patterns", "describe patterns as relationships or general rules consistent with correct findings", "verify whether patterns work for other examples."]}], "note": "A task that does not allow students to select a problem-solving technique is too guided and should result in students earning a maximum achievement level of 6 (for years 1 and 2)."}, {"k": "C", "title": "Communicating", "obj": ["use appropriate mathematical language (notation, symbols and terminology) in both oral and written statements", "use appropriate forms of mathematical representation to present information", "communicate coherent mathematical lines of reasoning", "organize information using a logical structure."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["use limited mathematical language", "use limited forms of mathematical representation to present information", "communicate through lines of reasoning that are difficult to understand"]}, {"band": "3–4", "text": "", "items": ["use some appropriate mathematical language", "use appropriate forms of mathematical representation to present information adequately", "communicate through lines of reasoning that are able to be understood, although these are not always coherent", "adequately organize information using a logical structure."]}, {"band": "5–6", "text": "", "items": ["usually use appropriate mathematical language", "usually use appropriate forms of mathematical representation to present information correctly", "communicate through lines of reasoning that are usually coherent", "present work that is usually organized using a logical structure."]}, {"band": "7–8", "text": "", "items": ["consistently use appropriate mathematical language", "consistently use appropriate forms of mathematical representation to present information correctly", "communicate clearly through coherent lines of reasoning", "present work that is consistently organized using a logical structure."]}], "note": ""}, {"k": "D", "title": "Applying mathematics in real-life contexts", "obj": ["identify relevant elements of authentic real-life situations", "select appropriate mathematical strategies when solving authentic real-life situations", "apply the selected mathematical strategies successfully to reach a solution", "explain the degree of accuracy of a solution", "describe whether a solution makes sense in the context of the authentic real-life situation."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["identify some of the elements of the authentic real-life situation", "apply mathematical strategies to find a solution to the authentic real-life situation, with limited success."]}, {"band": "3–4", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "apply mathematical strategies to reach a solution to the authentic real-life situation", "state, but not always correctly, whether the solution makes sense in the context of the authentic real-life situation."]}, {"band": "5–6", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select adequate mathematical strategies to model the authentic real-life situation", "apply the selected mathematical strategies to reach a valid solution to the authentic real-life situation", "describe the degree of accuracy of the solution", "state correctly whether the solution makes sense in the context of the authentic real-life situation."]}, {"band": "7–8", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select adequate mathematical strategies to model the authentic real-life situation", "apply the selected mathematical strategies to reach a correct solution to the authentic real-life situation", "explain the degree of accuracy of the solution", "describe correctly whether the solution makes sense in the context of the authentic real-life situation."]}], "note": ""}], "3": [{"k": "A", "title": "Knowing and understanding", "obj": ["select appropriate mathematics when solving problems in both familiar and unfamiliar situations", "apply the selected mathematics successfully when solving problems", "solve problems correctly in a variety of contexts."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["select appropriate mathematics when solving simple problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "3–4", "text": "", "items": ["select appropriate mathematics when solving more complex problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "5–6", "text": "", "items": ["select appropriate mathematics when solving challenging problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "7–8", "text": "", "items": ["select appropriate mathematics when solving challenging problems in both familiar and unfamiliar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}], "note": ""}, {"k": "B", "title": "Investigating patterns", "obj": ["select and apply mathematical problem-solving techniques to discover complex patterns", "describe patterns as relationships and/or general rules consistent with findings", "verify and justify relationships and/or general rules."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["apply, with teacher support, mathematical problem-solving techniques to discover simple patterns", "state predictions consistent with patterns."]}, {"band": "3–4", "text": "", "items": ["apply mathematical problem-solving techniques to discover simple patterns", "suggest relationships and/or general rules consistent with findings."]}, {"band": "5–6", "text": "", "items": ["select and apply mathematical problem-solving techniques to discover complex patterns", "describe patterns as relationships and/or general rules consistent with findings", "verify these relationships and/or general rules."]}, {"band": "7–8", "text": "", "items": ["select and apply mathematical problem-solving techniques to discover complex patterns", "describe patterns as relationships and/or general rules consistent with correct findings", "verify and justify these relationships and/or general rules."]}], "note": "A task that does not allow students to select a problem-solving technique is too guided and should result in students earning a maximum achievement level of 4 (year 3 and higher). However, teachers should give enough direction to ensure that all students can begin the investigation. For year 3 and higher, a student who describes a general rule consistent with incorrect findings will be able to achieve a maximum achievement level of 6, provided that the rule is of an equivalent level of complexity."}, {"k": "C", "title": "Communicating", "obj": ["use appropriate mathematical language (notation, symbols and terminology) in both oral and written explanations", "use appropriate forms of mathematical representation to present information", "move between different forms of mathematical representation", "communicate complete and coherent mathematical lines of reasoning", "organize information using a logical structure."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["use limited mathematical language", "use limited forms of mathematical representation to present information", "communicate through lines of reasoning that are difficult to interpret."]}, {"band": "3–4", "text": "", "items": ["use some appropriate mathematical language", "use appropriate forms of mathematical representation to present information adequately", "communicate through lines of reasoning that are able to be understood, although these are not always clear", "adequately organize information using a logical structure."]}, {"band": "5–6", "text": "", "items": ["usually use appropriate mathematical language", "usually use appropriate forms of mathematical representation to present information correctly", "move between different forms of mathematical representation with some success", "communicate through lines of reasoning that are clear although not always coherent or complete", "present work that is usually organized using a logical structure."]}, {"band": "7–8", "text": "", "items": ["consistently use appropriate mathematical language", "use appropriate forms of mathematical representation to consistently present information correctly", "move effectively between different forms of mathematical representation", "communicate through lines of reasoning that are complete and coherent", "present work that is consistently organized using a logical structure."]}], "note": ""}, {"k": "D", "title": "Applying mathematics in real-life contexts", "obj": ["identify relevant elements of authentic real-life situations", "select appropriate mathematical strategies when solving authentic real-life situations", "apply the selected mathematical strategies successfully to reach a solution", "explain the degree of accuracy of a solution", "explain whether a solution makes sense in the context of the authentic real-life situation."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["identify some of the elements of the authentic real-life situation", "apply mathematical strategies to find a solution to the authentic real-life situation, with limited success."]}, {"band": "3–4", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select, with some success, adequate mathematical strategies to model the authentic real-life situation", "apply mathematical strategies to reach a solution to the authentic real-life situation", "describe whether the solution makes sense in the context of the authentic real-life situation."]}, {"band": "5–6", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select adequate mathematical strategies to model the authentic real-life situation", "apply the selected mathematical strategies to reach a valid solution to the authentic real-life situation", "describe the degree of accuracy of the solution", "discuss whether the solution makes sense in the context of the authentic real-life situation."]}, {"band": "7–8", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select appropriate mathematical strategies to model the authentic real-life situation", "apply the selected mathematical strategies to reach a correct solution", "explain the degree of accuracy of the solution", "explain whether the solution makes sense in the context of the authentic real-life situation."]}], "note": ""}], "5": [{"k": "A", "title": "Knowing and understanding", "obj": ["select appropriate mathematics when solving problems in both familiar and unfamiliar situations", "apply the selected mathematics successfully when solving problems", "solve problems correctly in a variety of contexts."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["select appropriate mathematics when solving simple problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "3–4", "text": "", "items": ["select appropriate mathematics when solving more complex problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "5–6", "text": "", "items": ["select appropriate mathematics when solving challenging problems in familiar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}, {"band": "7–8", "text": "", "items": ["select appropriate mathematics when solving challenging problems in both familiar and unfamiliar situations", "apply the selected mathematics successfully when solving these problems", "generally solve these problems correctly in a variety of contexts."]}], "note": ""}, {"k": "B", "title": "Investigating patterns", "obj": ["select and apply mathematical problem-solving techniques to discover complex patterns", "describe patterns as general rules consistent with findings", "prove, or verify and justify, general rules."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["apply, with teacher support, mathematical problem-solving techniques to discover simple patterns", "state predictions consistent with patterns."]}, {"band": "3–4", "text": "", "items": ["apply mathematical problem-solving techniques to discover simple patterns", "suggest general rules consistent with findings."]}, {"band": "5–6", "text": "", "items": ["select and apply mathematical problem-solving techniques to discover complex patterns", "describe patterns as general rules consistent with findings", "verify the validity of these general rules."]}, {"band": "7–8", "text": "", "items": ["select and apply mathematical problem-solving techniques to discover complex patterns", "describe patterns as general rules consistent with correct findings", "prove, or verify and justify, these general rules."]}], "note": "A task that does not allow students to select a problem-solving technique is too guided and should result in students earning a maximum achievement level of 4 in year 5. However, teachers should give enough direction to ensure that all students can begin the investigation. For year 5, a student who describes a general rule consistent with incorrect findings will be able to achieve a maximum achievement level of 6, provided that the rule is of an equivalent level of complexity."}, {"k": "C", "title": "Communicating", "obj": ["use appropriate mathematical language (notation, symbols and terminology) in both oral and written explanations", "use appropriate forms of mathematical representation to present information", "move between different forms of mathematical representation", "communicate complete, coherent and concise mathematical lines of reasoning", "organize information using a logical structure."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors below.", "items": []}, {"band": "1–2", "text": "", "items": ["use limited mathematical language", "use limited forms of mathematical representation to present information", "communicate through lines of reasoning that are difficult to interpret."]}, {"band": "3–4", "text": "", "items": ["use some appropriate mathematical language", "use appropriate forms of mathematical representation to present information adequately", "communicate through lines of reasoning that are complete", "adequately organize information using a logical structure."]}, {"band": "5–6", "text": "", "items": ["usually use appropriate mathematical language", "usually use appropriate forms of mathematical representation to present information correctly", "usually move between different forms of mathematical representation", "communicate through lines of reasoning that are complete and coherent", "present work that is usually organized using a logical structure."]}, {"band": "7–8", "text": "", "items": ["consistently use appropriate mathematical language", "use appropriate forms of mathematical representation to consistently present information correctly", "move effectively between different forms of mathematical representation", "communicate through lines of reasoning that are complete, coherent and concise", "present work that is consistently organized using a logical structure."]}], "note": ""}, {"k": "D", "title": "Applying mathematics in real-life contexts", "obj": ["identify relevant elements of authentic real-life situations", "select appropriate mathematical strategies when solving authentic real-life situations", "apply the selected mathematical strategies successfully to reach a solution", "justify the degree of accuracy of a solution", "justify whether a solution makes sense in the context of the authentic real-life situation."], "levels": [{"band": "0", "text": "The student does not reach a standard described by any of the descriptors", "items": []}, {"band": "1–2", "text": "", "items": ["identify some of the elements of the authentic real-life situation", "apply mathematical strategies to find a solution to the authentic real-life situation, with limited success."]}, {"band": "3–4", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select, with some success, adequate mathematical strategies to model the authentic real-life situation", "apply mathematical strategies to reach a solution to the authentic real-life situation", "discuss whether the solution makes sense in the context of the authentic real-life situation."]}, {"band": "5–6", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select adequate mathematical strategies to model the authentic real-life situation", "apply the selected mathematical strategies to reach a valid solution to the authentic real-life situation", "explain the degree of accuracy of the solution", "explain whether the solution makes sense in the context of the authentic real-life situation."]}, {"band": "7–8", "text": "", "items": ["identify the relevant elements of the authentic real-life situation", "select appropriate mathematical strategies to model the authentic real-life situation", "apply the selected mathematical strategies to reach a correct solution to the authentic real-life situation", "justify the degree of accuracy of the solution", "justify whether the solution makes sense in the context of the authentic real-life situation."]}], "note": ""}]};
+const YEARS=[['6','Grade 6','1'],['7','Grade 7','1'],['8','Grade 8','3']];let rubG='6',rubK=null;
+const zig=()=>{const c=document.querySelector('.circles');if(!c)return;const bs=[...c.querySelectorAll('.circ')];
+ if(innerWidth<=640){c.classList.remove('zig');c.style.height='';bs.forEach(b=>b.style.cssText='');return}
+ c.classList.add('zig');if(!c.clientWidth)return;const W=c.clientWidth,top=c.getBoundingClientRect().top+scrollY,H=Math.max(260,innerHeight-top-135),g=28;
+ let lo=60,hi=Math.min(W,H),d=lo,s,v;
+ for(let i=0;i<30;i++){const m=(lo+hi)/2,ss=(W-m)/3,vv=H-m,ok=ss>=0&&2*ss>=m+g&&ss*ss+vv*vv>=(m+g)*(m+g);if(ok){d=m;lo=m}else hi=m}
+ s=(W-d)/3;v=Math.min(H-d,Math.max(Math.sqrt(Math.max(0,(d+g)**2-s*s)),d*.35));
+ c.style.height=(d+v)+'px';bs.forEach((b,i)=>{b.style.cssText=`position:absolute;left:${i*s}px;top:${i%2?v:0}px;width:${d}px;height:${d}px;max-width:none;max-height:none;margin:0;--d:${d}px`})};
+addEventListener('resize',()=>{if(location.hash==='#rubric')zig()});
+const rubricPage=()=>{const rubY=YEARS.find(x=>x[0]===rubG)[2],cr=RUBRIC[rubY],c=rubK&&cr.find(x=>x.k===rubK);const R=['i','ii','iii','iv','v','vi'];
+ $('resBody').innerHTML=`<div class="ghead"><h1>MYP Criteria Rubric</h1><div class="gsel"><span class="gcue">Check your grade criteria here <span aria-hidden="true">&rarr;</span></span>${YEARS.map(([y,n])=>`<a href="#rubric" data-y="${y}" class="${y===rubG?'on':''}" style="--gc:var(--lav)">${n}</a>`).join('')}</div></div>
+ <div class="circles">${cr.map(x=>`<button class="circ${x.k===rubK?' on':''}" data-k="${x.k}"><b>${x.k}</b><span>${x.title.replace(/-/g,'&#8209;')}</span></button>`).join('')}</div>
+ ${c?`<div class="rub"><h2>Criterion ${c.k}: ${c.title}</h2><p class="muted">Maximum 8. At the end of MYP year ${rubY}, students should be able to:</p><ol class="robj">${c.obj.map(o=>`<li>${o}</li>`).join('')}</ol>
+ <div class="scroll"><table class="rtab"><thead><tr><th>Level</th><th>The student is able to:</th></tr></thead><tbody>${c.levels.map(l=>`<tr><td class="lv">${l.band}</td><td>${l.band==='0'?'Does not reach a standard described by any of the descriptors below.':`<ol class="robj">${l.items.map(t=>`<li>${t}</li>`).join('')}</ol>`}</td></tr>`).join('')}</tbody></table></div>${c.note?`<p class="rnote"><b>Note:</b> ${c.note}</p>`:''}</div>`:''}`;
+ document.querySelectorAll('.gsel a[data-y]').forEach(a=>a.onclick=e=>{e.preventDefault();rubG=a.dataset.y;rubricPage()});
+ requestAnimationFrame(zig);document.querySelectorAll('.circ').forEach(b=>b.onclick=()=>{rubK=rubK===b.dataset.k?null:b.dataset.k;rubricPage();if(rubK)document.querySelector('.rub').scrollIntoView({behavior:'smooth',block:'start'})})};
+const atlPage=()=>{const C=300,P=(r,a)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)];
+ const arc=(r1,r2,a1,a2)=>{const g=.6,[x1,y1]=P(r2,a1+g),[x2,y2]=P(r2,a2-g),[x3,y3]=P(r1,a2-g),[x4,y4]=P(r1,a1+g),L=a2-a1>180?1:0;return`M${x1} ${y1}A${r2} ${r2} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${L} 0 ${x4} ${y4}Z`};
+ const lab=(r,a,lines,cls)=>{const [x,y]=P(r,a),rot=a<=180?a-90:a+90;return`<text class="${cls}" transform="translate(${x} ${y}) rotate(${rot})" text-anchor="middle">${lines.map((l,i)=>`<tspan x="0" dy="${i?'1.1em':(lines.length>1?'-0.2em':'0.35em')}">${l}</tspan>`).join('')}</text>`};
+ const tone=['#8f0b20','#b30d27','#d42a3f','#a8273a','#c4364b'],tint=['#f8d3d8','#fbe0e4','#f6c9cf','#f9d9dd','#f4c3ca'];
+ const cs=360/ATL.length;let svg='',defs='';
+ ATL.forEach(([cat,cl],ci)=>{const a1=ci*cs,a2=a1+cs,mid=(a1+a2)/2,bot=mid>90&&mid<270,rr=bot?122:134,[sx,sy]=P(rr,bot?a2-2:a1+2),[ex,ey]=P(rr,bot?a1+2:a2-2);
+  defs+=`<path id="ap${ci}" d="M${sx} ${sy}A${rr} ${rr} 0 0 ${bot?0:1} ${ex} ${ey}"/>`;
+  svg+=`<g class="seg" data-i="${ci}"><path d="${arc(78,178,a1,a2)}" fill="${tone[ci]}"/><text class="cl"><textPath href="#ap${ci}" startOffset="50%" text-anchor="middle">${cat}</textPath></text>`;
+  const st=cs/cl.length;cl.forEach(([nm],k)=>{const b1=a1+k*st,b2=b1+st,w=nm.replace(/ skills$/,'').split(' ');svg+=`<path d="${arc(183,292,b1,b2)}" fill="${tint[ci]}"/>${lab(238,(b1+b2)/2,w.length>1?[w.slice(0,-1).join(' '),w[w.length-1]]:w,'ol')}`});
+  svg+='</g>'});
+ svg=`<defs>${defs}</defs>`+svg;
+ $('resBody').innerHTML=`<div class="ghead"><h1>ATLs</h1></div><div class="ring"><div class="ringfig"><svg viewBox="0 0 600 600" role="img" aria-label="Ring of the five ATL categories and their skill clusters">${svg}<circle cx="300" cy="300" r="72" fill="#fff" stroke="#f2c2c7" stroke-width="2"/><text x="300" y="296" text-anchor="middle" class="ctr">ATL</text><text x="300" y="322" text-anchor="middle" class="ctr2">skills</text></svg></div></div><div class="pop" id="atlPop" hidden><div class="popcard fbox red" role="dialog" aria-modal="true"><button class="x" id="atlX" aria-label="Close">×</button><div id="atlInfo"></div></div></div>`;
+ const pop=$('atlPop'),close=()=>{pop.hidden=true;document.querySelectorAll('.seg').forEach(g=>g.classList.remove('on'))};
+ const show=i=>{const [c,cl]=ATL[i];$('atlInfo').innerHTML=`<h3>${c}</h3>${cl.map(([n,q,sk])=>`<div class="clu"><h4>${n}</h4><p class="q">${q}</p><ul class="exl">${sk.map(k=>`<li>${k}</li>`).join('')}</ul></div>`).join('')}`;document.querySelectorAll('.seg').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));pop.hidden=false};
+ document.querySelectorAll('.seg').forEach(g=>{g.onclick=()=>show(+g.dataset.i)});$('atlX').onclick=close;pop.onclick=e=>{if(e.target===pop)close()};document.onkeydown=e=>{if(e.key==='Escape')close()}};
+const infoPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,intro,cards]=INFO[k];$('resBody').style.setProperty('--gc',d.c);
+ $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div><div class="fgrid${k==='profile'?' two':''}">${cards.map(([n,txt,ex])=>`<div class="fbox red"><h3>${n}</h3><p>${txt}</p><p class="small muted" style="margin:0 0 4px">In maths class:</p><ul class="exl">${ex.map(e=>`<li>${e}</li>`).join('')}</ul></div>`).join('')}</div>`};
+// ===== Today: add one line per grade per day: ['YYYY-MM-DD', grade, unit number, lesson number] =====
+const TODAY=[
+['2026-12-07',6,4,2],
+['2026-12-07',7,1,3],
+['2026-12-07',8,3,4],
+['2026-12-04',7,1,1]
+];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayHTML=g=>{const now=ymd(new Date());return`<div class="tlist">${[6,7,8].filter(x=>g==null||x===+g).map(x=>{const t=TODAY.filter(e=>e[1]===x).sort((a,b)=>a[0]<b[0]?1:-1)[0],L=t&&G[x].units[t[2]-1]&&G[x].units[t[2]-1][2][t[3]-1];
+ return L?`<a class="tchip" style="--gc:${G[x].c}" href="#grade-${x}-unit-${t[2]}-lesson-${t[3]}"><span class="tg">Grade ${x}${t[0]===now?'':' · last lesson'}</span><b>${L}</b></a>`:`<span class="tchip" style="--gc:${G[x].c}"><span class="tg">Grade ${x}</span><b class="muted">No lesson posted</b></span>`}).join('')}</div>`};
+// ===== Next assessment: ['YYYY-MM-DD', grade, criterion, unit number]. The next one for each grade is shown. =====
+const UPCOMING=[
+['2026-12-11',6,'Criterion A',4],
+['2026-12-14',7,'Criterion B',2],
+['2026-12-10',8,'Criterion A',3]
+];
+const nextHTML=()=>{const now=ymd(new Date());return`<div class="tlist">${[6,7,8].map(x=>{const t=UPCOMING.filter(e=>e[1]===x&&e[0]>=now).sort((a,b)=>a[0]<b[0]?-1:1)[0];if(!t)return`<span class="tchip" style="--gc:${G[x].c}"><span class="tg">Grade ${x}</span><b class="muted">None scheduled</b></span>`;
+ const [y,mo,da]=t[0].split('-').map(Number),when=new Date(y,mo-1,da).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ return`<a class="tchip" style="--gc:${G[x].c}" ${t[3]?`href="#grade-${x}-unit-${t[3]}"`:''}><span class="tg">Grade ${x}</span><b>${t[2]} · ${when}</b></a>`}).join('')}</div>`};
+const todayPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setProperty('--gc',d.c);
+ $('resBody').innerHTML=`<div class="ghead"><h1>Today</h1></div>${todayHTML(g)}`};
+const quizPage=g=>{if(!g){$('resBody').innerHTML=`<div class="ghead"><h1>Diagnostic test</h1></div><div class="grades wide">${[6,7,8].map(x=>`<a class="gcard" href="#grade-${x}-diagnostic" style="--gc:${G[x].c}"><h3>Grade ${x}</h3></a>`).join('')}</div>`;return}const d=(G[g]||{c:'var(--lav)'}),qs=QUIZ[g];$('resBody').style.setProperty('--gc',d.c);
+ $('resBody').innerHTML=`<div class="ghead"><h1>Diagnostic test</h1></div>
+ <form id="quiz" class="quiz">${qs.map(([q,opts],i)=>`<fieldset class="qz" id="qz${i}"><legend><span class="num">${i+1}</span>${q}</legend><div class="opts">${opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join('')}</div><p class="why" hidden></p></fieldset>`).join('')}
+ <div class="qbar"><button type="submit">Check my answers</button><button type="button" class="ghost" id="qreset">Start again</button><span id="qscore" class="qscore" aria-live="polite"></span></div></form>`;
+ const f=$('quiz');
+ f.onsubmit=e=>{e.preventDefault();let s=0,miss=0;qs.forEach(([,,a,why],i)=>{const fs=$('qz'+i),c=f.querySelector(`input[name=q${i}]:checked`),w=fs.querySelector('.why');fs.classList.remove('right','wrong');fs.querySelectorAll('label').forEach((l,j)=>l.classList.toggle('ans',j===a));if(!c){miss++;w.hidden=false;w.textContent='Not answered. '+why;fs.classList.add('wrong');return}const ok=+c.value===a;if(ok)s++;fs.classList.add(ok?'right':'wrong');w.hidden=false;w.textContent=(ok?'Correct. ':'Not quite. ')+why});
+  $('qscore').textContent=`You scored ${s} out of ${qs.length}${miss?` (${miss} not answered)`:''}.`;};
+ $('qreset').onclick=()=>{f.reset();f.querySelectorAll('.qz').forEach(x=>{x.classList.remove('right','wrong');x.querySelector('.why').hidden=true;x.querySelectorAll('label').forEach(l=>l.classList.remove('ans'))});$('qscore').textContent='';scrollTo(0,0)}};
+const formulaPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setProperty('--gc',d.c);
+ $('resBody').innerHTML=`<div class="ghead"><h1>MYP formula booklet</h1></div>
+ <div class="fgrid">${FORMULAS.map(([t,rows])=>`<div class="fbox"><h3>${t}</h3><dl>${rows.map(([n,f])=>`<dt>${n}</dt><dd>${f}</dd>`).join('')}</dl></div>`).join('')}</div>`};
+
+
+$('grades').innerHTML=[6,7,8].map(g=>`<a class="gcard" href="#grade-${g}" style="--gc:${G[g].c}"><h3>Grade ${g}</h3></a>`).join('');
+
+const ribbon=(g,active)=>{const r=$('ribbon');r.hidden=false;r.style.setProperty('--gc','var(--lav)');r.innerHTML=[['home','Home'],...TABS.slice(2)].map(([k,n])=>`<a href="#${k}" class="${active===k?'on':''}">${n}</a>`).join('')};
+
+const gradePage=g=>{const d=G[g];$('gradeBody').style.setProperty('--gc',d.c);
+ $('gradeBody').innerHTML=`<div class="ghead"><h1>Grade ${g}</h1></div>
+ <div class="units">${d.units.map(([t,desc,ls,kc,gc],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${t}</h3></div>${(META[g]&&META[g][i])?`<div class="crit">${META[g][i].assess.map(a=>`<span>${a.replace(/^Criteri(on|a) /,'')}</span>`).join('')}</div>`:''}</a>`).join('')}</div>`};
+
+const ovw=(g,u)=>{const m=META[g]&&META[g][u-1];if(!m)return'';const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
+ return`<div class="ovw"><div class="ass"><b>Assessments</b>${m.assess.map(a=>`<span>${a}</span>`).join('')}</div>${m.soi?`<p class="soi">${m.soi}</p>`:''}<dl>${row('Key concept',m.kc)}${row('Related concepts',m.rc)}${row('Global context',m.gc)}</dl>${m.atl.cats.length?`<div class="uatl"><h3>ATLs in this unit</h3><div class="cats">${m.atl.cats.map(c=>`<span>${c}</span>`).join('')}</div>${m.atl.skills.length?`<ul class="exl">${m.atl.skills.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}</div>`:''}</div>`};
+const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
+ $('unitBody').innerHTML=`<a class="back" href="#grade-${g}">← All Grade ${g} units</a><div class="ghead"><span class="num" style="width:64px;height:64px">${u}</span><h1>${t}</h1></div>
+ ${desc?`<p class="usum">${desc}</p>`:''}${ovw(g,u)}<h2>What to study</h2><ol class="lessons">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>
+ <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${u>1?`<a href="#grade-${g}-unit-${u-1}">← Unit ${u-1}</a>`:''}${u<d.units.length?`<a href="#grade-${g}-unit-${u+1}" style="margin-left:auto">Unit ${u+1} →</a>`:''}</div>`};
+
+const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
+ $('unitBody').innerHTML=`<a class="back" href="#grade-${g}-unit-${u}">← ${t}</a><div class="ghead"><span class="num" style="width:64px;height:64px">${n}</span><h1>${ls[n-1]}</h1></div>
+ <div class="empty"><p class="muted" style="margin:0">Lesson content goes here.</p></div>
+ <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${n>1?`<a href="#grade-${g}-unit-${u}-lesson-${n-1}">← ${ls[n-2]}</a>`:''}${n<ls.length?`<a href="#grade-${g}-unit-${u}-lesson-${n+1}" style="margin-left:auto">${ls[n]} →</a>`:''}</div>`};
+const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('resBody').style.setProperty('--gc',d.c);
+ $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div>
+ <div class="empty"><h3>Coming soon</h3><p>${desc}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`};
+
+const route=()=>{let h=location.hash.slice(1);if(h==='signout'){user=null;try{localStorage.removeItem('jm-user')}catch(e){}authUI();history.replaceState(null,'','#login');h='login'}let v='home',g=null,tab=null,m;
+ if(!user||h==='login'){v='login';loginPage();$('nav').style.display=user?'':'none';$('ribbon').hidden=true;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-login'));document.title='Sign in · Jadav Maths';document.body.classList.remove('home');window.scrollTo(0,0);return}
+ $('nav').style.display='';$('homeToday').innerHTML=todayHTML(null);$('homeNext').innerHTML=nextHTML();
+ if((m=h.match(/^grade-([678])-unit-(\d+)-lesson-(\d+)$/))&&G[m[1]].units[m[2]-1]&&G[m[1]].units[m[2]-1][2][m[3]-1]){v='unit';g=m[1];tab='';lessonPage(g,+m[2],+m[3])}
+ else if((m=h.match(/^grade-([678])-unit-(\d+)$/))&&G[m[1]].units[m[2]-1]){v='unit';g=m[1];tab='';unitPage(g,+m[2])}
+ else if((m=h.match(/^grade-([678])-([a-z]+)$/))&&(RES[m[2]]||m[2]==='diagnostic'||m[2]==='formulas'||m[2]==='today'||INFO[m[2]])){v='res';g=m[1];tab=m[2];tab==='today'?todayPage(g):tab==='atl'?atlPage():INFO[tab]?infoPage(g,tab):tab==='diagnostic'?quizPage(g):tab==='formulas'?formulaPage(g):resPage(g,tab)}
+ else if((m=h.match(/^grade-([678])$/))){v='grade';g=m[1];tab='';gradePage(g)}
+ else if((m=h.match(/^hub(?:-([678]))?(?:-unit-(\d+))?$/))){v='res';tab='hub';hubPage(m[1]||'6',m[2]?+m[2]:0)}
+ else if(TABS.slice(2).some(t=>t[0]===h)){v='res';tab=h;h==='atl'?atlPage():h==='rubric'?rubricPage():INFO[h]?infoPage(null,h):h==='diagnostic'?quizPage(null):h==='formulas'?formulaPage(null):resPage(null,h)}
+ ribbon(g,v==='home'?'home':g&&tab&&tab!==''?null:tab);
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ 
+ document.body.classList.toggle('home',v==='home');document.title=g?`Grade ${g} · Jadav Maths`:'Jadav Maths';window.scrollTo(0,0)};
+addEventListener('hashchange',route);authUI();route();
+}
+</script>
+</body>
+</html>
