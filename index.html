@@ -303,6 +303,14 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .comp-badge{font-size:13px;font-weight:600;background:#fff2c7;color:#704800;border-radius:20px;padding:5px 10px;white-space:nowrap}
 @media(max-width:600px){.comp-event{grid-template-columns:1fr;gap:8px}.comp-badge{justify-self:start}}
 
+
+.unit-review-box{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px;background:#fff;border:2px solid var(--line);border-left:8px solid var(--gc);border-radius:16px}
+.unit-review-box h2{margin:0 0 5px}.unit-review-box p{margin:0;color:var(--soft)}
+.unit-review-button{display:inline-block;flex:none;padding:12px 18px;border-radius:10px;background:#1a5fb4;color:#fff;text-decoration:none;font-weight:500}
+.unit-review-button:hover{background:#124a91}.unit-resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.unit-resource-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.unit-resource-card h3{font-size:19px;margin:0 0 8px}.unit-resource-card p{color:var(--soft);margin:0;font-size:14px}
+@media(max-width:700px){.unit-review-box{align-items:flex-start;flex-direction:column}.unit-resource-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -713,8 +721,16 @@ const gradePage=g=>{const d=G[g];$('gradeBody').style.setProperty('--gc',d.c);$(
 const ovw=(g,u)=>{const m=META[g]&&META[g][u-1];if(!m)return'';const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
  return`<div class="ovw"><div class="ass"><b>Assessments</b>${m.assess.map(a=>`<span>${a}</span>`).join('')}</div>${m.soi?`<p class="soi">${m.soi}</p>`:''}<dl>${row('Key concept',m.kc)}${row('Related concepts',m.rc)}${row('Global context',m.gc)}</dl>${m.atl.cats.length?`<div class="uatl"><h3>ATLs in this unit</h3><div class="cats">${m.atl.cats.map(c=>`<span>${c}</span>`).join('')}</div>${m.atl.skills.length?`<ul class="exl">${m.atl.skills.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}</div>`:''}</div>`};
 const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
+ const resources=classData(g).unitResources[u]||[];
+ const categories=[['Slides','slides'],['Notes','notes'],['Worksheets','worksheets']];
+ const groups=categories.map(([label,key])=>{const links=resources.filter(r=>r&&String(r.type||'').toLowerCase()===key);return `<div class="unit-resource-card"><h3>${label}</h3>${resourceLinks(links)||'<p>No resources posted yet.</p>'}</div>`}).join('');
+ const other=resources.filter(r=>r&&!categories.some(([,key])=>key===String(r.type||'').toLowerCase()));
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}">← All Grade ${g} units</a><div class="ghead"><span class="num" style="width:64px;height:64px">${u}</span><h1>${t}</h1></div>
- ${desc?`<p class="usum">${desc}</p>`:''}${ovw(g,u)}<div class="class-links"><a href="#grade-${g}-unit-${u}-review">Start unit review quiz</a></div><section class="class-section"><h2>Class resources</h2>${resourceLinks(classData(g).unitResources[u])||'<div class="class-entry class-empty">No resources have been posted for this unit yet.</div>'}</section><h2>What to study</h2><ol class="lessons">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>
+ ${desc?`<p class="usum">${desc}</p>`:''}
+ <section class="class-section"><div class="unit-review-box"><div><h2>Unit review quiz</h2><p>Practise this unit with 20 questions.</p></div><a class="unit-review-button" href="#grade-${g}-unit-${u}-review">Start quiz</a></div></section>
+ <section class="class-section"><h2>Class resources</h2><p class="muted">Find the materials used in class.</p><div class="unit-resource-grid">${groups}</div>${other.length?`<h3 style="margin-top:18px">Other resources</h3>${resourceLinks(other)}`:''}</section>
+ <section class="class-section"><h2>What to study</h2><ol class="lessons">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol></section>
+ ${ovw(g,u)}
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${u>1?`<a href="#grade-${g}-unit-${u-1}">← Unit ${u-1}</a>`:''}${u<d.units.length?`<a href="#grade-${g}-unit-${u+1}" style="margin-left:auto">Unit ${u+1} →</a>`:''}</div>`};
 
 const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
