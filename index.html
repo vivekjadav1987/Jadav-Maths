@@ -262,6 +262,20 @@ body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 .circ span{font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance;width:100%;overflow-wrap:normal;hyphens:none}
 .circles.zig .circ span{font-size:clamp(12px,calc(var(--d,240px)*.06),26px)}.circles.zig .circ{padding:calc(var(--d,240px)*.13);box-sizing:border-box}.circ span{text-align:center}
 .circ{justify-content:center;align-items:center;text-align:center}.circ b,.circ span{display:block;width:100%;margin:0 auto;text-align:center}
+
+/* Classroom dashboard */
+.class-hero{border-radius:20px;background:#123a69;color:white;padding:28px 30px;margin-bottom:24px;border-left:8px solid var(--gc)}
+.class-hero h1{color:#fff;margin:0 0 6px}.class-hero p{color:#e7f2ff;margin:0}
+.class-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:30px}
+.class-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(15,42,74,.05)}
+.class-card h2{font-size:20px;margin:0 0 12px}.class-card h3{font-size:18px;margin:0 0 8px}.class-card p{margin:0 0 8px}
+.class-kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:600;margin-bottom:8px}
+.class-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.class-links a{display:inline-flex;padding:7px 12px;background:var(--card2);border-radius:9px;text-decoration:none;font-size:14px;font-weight:500}
+.class-section{margin:28px 0}.class-section>h2{margin-bottom:12px}.class-entry{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:10px 0}.class-entry h3{font-size:19px;margin:0 0 6px}.class-entry p{white-space:pre-line;margin:6px 0}
+.class-empty{color:var(--soft);margin:0}.class-meta{font-size:14px;color:var(--soft)}
+.class-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.class-jump a{padding:8px 13px;border:1px solid var(--line);background:white;border-radius:9px;text-decoration:none;font-size:14px;font-weight:500}
+@media(max-width:800px){.class-grid{grid-template-columns:1fr}.class-hero{padding:22px}.class-jump{gap:6px}}
+
 </style>
 </head>
 <body>
@@ -426,6 +440,41 @@ const atlPage=()=>{const C=300,P=(r,a)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.co
  document.querySelectorAll('.seg').forEach(g=>{g.onclick=()=>show(+g.dataset.i)});$('atlX').onclick=close;pop.onclick=e=>{if(e.target===pop)close()};document.onkeydown=e=>{if(e.key==='Escape')close()}};
 const infoPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,intro,cards]=INFO[k];$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div><div class="fgrid${k==='profile'?' two':''}">${cards.map(([n,txt,ex])=>`<div class="fbox red"><h3>${n}</h3><p>${txt}</p><p class="small muted" style="margin:0 0 4px">In maths class:</p><ul class="exl">${ex.map(e=>`<li>${e}</li>`).join('')}</ul></div>`).join('')}</div>`};
+
+// Classroom information is maintained here. Use ISO dates (YYYY-MM-DD).
+// Each grade can contain:
+// lessons: {date,title,summary,catchUp,unit,topic,resources:[{title,url}]}
+// homework: {assigned,due,title,details,resources:[{title,url}]}
+// assessments: {date,title,criteria,details,resources:[{title,url}]}
+// unitResources: {"1":[{title,url}]} and folder: an optional shared folder URL.
+// Links are added individually: adding a file to a folder does not automatically update this site.
+const CLASSROOM={
+  6:{folder:'',lessons:[],homework:[],assessments:[],unitResources:{}},
+  7:{folder:'',lessons:[],homework:[],assessments:[],unitResources:{}},
+  8:{folder:'',lessons:[],homework:[],assessments:[],unitResources:{}}
+};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeLink=x=>{try{const u=new URL(x);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
+const resourceLinks=items=>{const links=(items||[]).filter(x=>x&&safeLink(x.url));return links.length?'<div class="class-links">'+links.map(x=>`<a href="${esc(safeLink(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.title||'Open resource')} <span aria-hidden="true">↗</span></a>`).join('')+'</div>':''};
+const dateLabel=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+const classData=g=>CLASSROOM[g]||{folder:'',lessons:[],homework:[],assessments:[],unitResources:{}};
+const sorted=(a,key,reverse=false)=>[...(a||[])].sort((x,y)=>String(x[key]||'').localeCompare(String(y[key]||''))*(reverse?-1:1));
+const itemBlock=(item,kind)=>{const date=kind==='lesson'?item.date:kind==='homework'?item.due:item.date;
+ const tag=kind==='homework'?(date?'Due '+dateLabel(date):'Due date not posted'):kind==='assessment'?(dateLabel(date)||'Date not posted'):(dateLabel(date)||'Date not posted');
+ return `<article class="class-entry"><div class="class-meta">${esc(tag)}${kind==='homework'&&item.assigned?' · Assigned '+esc(dateLabel(item.assigned)):''}</div><h3>${esc(item.title||'Class update')}</h3>${item.criteria?`<p><b>${esc(item.criteria)}</b></p>`:''}${item.summary?`<p>${esc(item.summary)}</p>`:''}${item.details?`<p>${esc(item.details)}</p>`:''}${item.catchUp?`<p><b>If you missed class:</b> ${esc(item.catchUp)}</p>`:''}${resourceLinks(item.resources)}</article>`};
+const classroomPage=g=>{const c=classData(g),now=ymd(new Date()),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),future=sorted(c.assessments,'date').filter(x=>!x.date||x.date>=now),recent=lessons[0];
+ const summary=(title,entry,empty,kind)=>`<div class="class-card"><div class="class-kicker">${title}</div>${entry?`<h3>${esc(entry.title||'Class update')}</h3><p class="class-meta">${esc(kind==='homework'?(entry.due?'Due '+dateLabel(entry.due):'Due date not posted'):dateLabel(entry.date))}</p>`:`<p class="class-empty">${empty}</p>`}</div>`;
+ const due=home.find(x=>!x.due||x.due>=now);
+ const folder=safeLink(c.folder);
+ return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your latest lessons, homework, assessments and class resources.</p></div>
+ <div class="class-grid">${summary('Latest lesson',recent,'No lessons posted yet.','lesson')}${summary('Homework',due,'No current homework posted.','homework')}${summary('Next assessment',future[0],'No assessment date posted yet.','assessment')}</div>
+ <nav class="class-jump" aria-label="Grade sections"><a href="#class-lessons" data-section="class-lessons">Lessons</a><a href="#class-homework" data-section="class-homework">Homework</a><a href="#class-assessments" data-section="class-assessments">Assessments</a><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
+ <section id="class-lessons" class="class-section"><h2>Recent lessons</h2><p class="muted">Catch up on what you missed and open class materials.</p>${lessons.length?lessons.map(x=>itemBlock(x,'lesson')).join(''):'<div class="class-entry class-empty">No lesson summaries or resources have been posted yet.</div>'}</section>
+ <section id="class-homework" class="class-section"><h2>Homework</h2>${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<div class="class-entry class-empty">No homework has been posted yet. Check with your teacher.</div>'}</section>
+ <section id="class-assessments" class="class-section"><h2>Assessments</h2>${future.length?future.map(x=>itemBlock(x,'assessment')).join(''):'<div class="class-entry class-empty">No assessment date has been posted yet. Check with your teacher.</div>'}</section>
+ <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}
+ <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div>${(META[g]&&META[g][i])?`<div class="crit">${META[g][i].assess.map(a=>`<span>${esc(a.replace(/^Criteri(on|a) /,''))}</span>`).join('')}</div>`:''}</a>`).join('')}</div></section>`};
+
 // ===== Today: add one line per grade per day: ['YYYY-MM-DD', grade, unit number, lesson number] =====
 const TODAY=[
 ['2026-12-07',6,4,2],
@@ -434,17 +483,14 @@ const TODAY=[
 ['2026-12-04',7,1,1]
 ];
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const todayHTML=g=>{const now=ymd(new Date());return`<div class="tlist">${[6,7,8].filter(x=>g==null||x===+g).map(x=>{const t=TODAY.filter(e=>e[1]===x).sort((a,b)=>a[0]<b[0]?1:-1)[0],L=t&&G[x].units[t[2]-1]&&G[x].units[t[2]-1][2][t[3]-1];
- return L?`<a class="tchip" style="--gc:${G[x].c}" href="#grade-${x}-unit-${t[2]}-lesson-${t[3]}"><span class="tg">Grade ${x}${t[0]===now?'':' · last lesson'}</span><b>${L}</b></a>`:`<span class="tchip" style="--gc:${G[x].c}"><span class="tg">Grade ${x}</span><b class="muted">No lesson posted</b></span>`}).join('')}</div>`};
+const todayHTML=g=>`<div class="tlist">${[6,7,8].filter(x=>g==null||x===+g).map(x=>{const latest=sorted(classData(x).lessons,'date',true)[0],old=TODAY.filter(e=>e[1]===x).sort((a,b)=>a[0]<b[0]?1:-1)[0],title=latest?latest.title:(old&&G[x].units[old[2]-1]&&G[x].units[old[2]-1][2][old[3]-1]),date=latest?latest.date:old&&old[0];return `<a class="tchip" style="--gc:${G[x].c}" href="#grade-${x}"><span class="tg">Grade ${x}${date?' · '+esc(dateLabel(date)):''}</span><b>${title?esc(title):'No lesson posted yet'}</b></a>`}).join('')}</div>`;
 // ===== Next assessment: ['YYYY-MM-DD', grade, criterion, unit number]. The next one for each grade is shown. =====
 const UPCOMING=[
 ['2026-12-11',6,'Criterion A',4],
 ['2026-12-14',7,'Criterion B',2],
 ['2026-12-10',8,'Criterion A',3]
 ];
-const nextHTML=()=>{const now=ymd(new Date());return`<div class="tlist">${[6,7,8].map(x=>{const t=UPCOMING.filter(e=>e[1]===x&&e[0]>=now).sort((a,b)=>a[0]<b[0]?-1:1)[0];if(!t)return`<span class="tchip" style="--gc:${G[x].c}"><span class="tg">Grade ${x}</span><b class="muted">None scheduled</b></span>`;
- const [y,mo,da]=t[0].split('-').map(Number),when=new Date(y,mo-1,da).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
- return`<a class="tchip" style="--gc:${G[x].c}" ${t[3]?`href="#grade-${x}-unit-${t[3]}"`:''}><span class="tg">Grade ${x}</span><b>${t[2]} · ${when}</b></a>`}).join('')}</div>`};
+const nextHTML=()=>{const now=ymd(new Date());return `<div class="tlist">${[6,7,8].map(x=>{const t=sorted(classData(x).assessments,'date').find(e=>e.date&&e.date>=now);return `<a class="tchip" style="--gc:${G[x].c}" href="#grade-${x}"><span class="tg">Grade ${x}</span><b>${t?esc((t.criteria||t.title||'Assessment')+' · '+dateLabel(t.date)):'No assessment date posted yet'}</b></a>`}).join('')}</div>`};
 const todayPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>Today</h1></div>${todayHTML(g)}`};
 const quizPage=g=>{if(!g){$('resBody').innerHTML=`<div class="ghead"><h1>Diagnostic test</h1></div><div class="grades wide">${[6,7,8].map(x=>`<a class="gcard" href="#grade-${x}-diagnostic" style="--gc:${G[x].c}"><h3>Grade ${x}</h3></a>`).join('')}</div>`;return}const d=(G[g]||{c:'var(--lav)'}),qs=QUIZ[g];$('resBody').style.setProperty('--gc',d.c);
@@ -464,20 +510,19 @@ $('grades').innerHTML=[6,7,8].map(g=>`<a class="gcard" href="#grade-${g}" style=
 
 const ribbon=(g,active)=>{const r=$('ribbon');r.hidden=false;r.style.setProperty('--gc','var(--lav)');r.innerHTML=[['home','Home'],...TABS.slice(2)].map(([k,n])=>`<a href="#${k}" class="${active===k?'on':''}">${n}</a>`).join('')};
 
-const gradePage=g=>{const d=G[g];$('gradeBody').style.setProperty('--gc',d.c);
- $('gradeBody').innerHTML=`<div class="ghead"><h1>Grade ${g}</h1></div>
- <div class="units">${d.units.map(([t,desc,ls,kc,gc],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${t}</h3></div>${(META[g]&&META[g][i])?`<div class="crit">${META[g][i].assess.map(a=>`<span>${a.replace(/^Criteri(on|a) /,'')}</span>`).join('')}</div>`:''}</a>`).join('')}</div>`};
+const gradePage=g=>{const d=G[g];$('gradeBody').style.setProperty('--gc',d.c);$('gradeBody').innerHTML=classroomPage(g);
+ $('gradeBody').querySelectorAll('[data-section]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.section).scrollIntoView({behavior:'smooth',block:'start'})}));};
 
 const ovw=(g,u)=>{const m=META[g]&&META[g][u-1];if(!m)return'';const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
  return`<div class="ovw"><div class="ass"><b>Assessments</b>${m.assess.map(a=>`<span>${a}</span>`).join('')}</div>${m.soi?`<p class="soi">${m.soi}</p>`:''}<dl>${row('Key concept',m.kc)}${row('Related concepts',m.rc)}${row('Global context',m.gc)}</dl>${m.atl.cats.length?`<div class="uatl"><h3>ATLs in this unit</h3><div class="cats">${m.atl.cats.map(c=>`<span>${c}</span>`).join('')}</div>${m.atl.skills.length?`<ul class="exl">${m.atl.skills.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}</div>`:''}</div>`};
 const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}">← All Grade ${g} units</a><div class="ghead"><span class="num" style="width:64px;height:64px">${u}</span><h1>${t}</h1></div>
- ${desc?`<p class="usum">${desc}</p>`:''}${ovw(g,u)}<h2>What to study</h2><ol class="lessons">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>
+ ${desc?`<p class="usum">${desc}</p>`:''}${ovw(g,u)}<section class="class-section"><h2>Class resources</h2>${resourceLinks(classData(g).unitResources[u])||'<div class="class-entry class-empty">No resources have been posted for this unit yet.</div>'}</section><h2>What to study</h2><ol class="lessons">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${u>1?`<a href="#grade-${g}-unit-${u-1}">← Unit ${u-1}</a>`:''}${u<d.units.length?`<a href="#grade-${g}-unit-${u+1}" style="margin-left:auto">Unit ${u+1} →</a>`:''}</div>`};
 
 const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}-unit-${u}">← ${t}</a><div class="ghead"><span class="num" style="width:64px;height:64px">${n}</span><h1>${ls[n-1]}</h1></div>
- <div class="empty"><p class="muted" style="margin:0">Lesson content goes here.</p></div>
+ <div class="empty"><p class="muted" style="margin:0">No resources have been posted for this topic yet. Check your grade page for recent lessons.</p></div>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${n>1?`<a href="#grade-${g}-unit-${u}-lesson-${n-1}">← ${ls[n-2]}</a>`:''}${n<ls.length?`<a href="#grade-${g}-unit-${u}-lesson-${n+1}" style="margin-left:auto">${ls[n]} →</a>`:''}</div>`};
 const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div>
