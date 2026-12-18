@@ -332,6 +332,21 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .grade-actions strong{display:block;color:var(--lav);font:700 22px Literata,Georgia,serif}.grade-actions span{font-size:14px;color:var(--soft)}
 @media(max-width:480px){.grade-actions a{padding:14px 12px}.grade-actions strong{font-size:18px}}
 
+
+.grade-heading{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:14px;margin-bottom:18px}
+.grade-heading .class-hero{margin:0;display:flex;align-items:center}
+.grade-heading .class-hero h1{margin:0}
+.grade-diagnostic{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:20px 24px;border:1px solid var(--line);border-radius:18px;background:#fff;text-decoration:none;color:var(--ink)}
+.grade-diagnostic strong,.grade-action-card strong,.grade-homework summary strong{color:var(--lav);font-weight:600}
+.grade-diagnostic span,.grade-action-card span,.grade-homework summary span{font-size:14px;color:var(--soft)}
+.grade-quicklinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.grade-action-card,.grade-homework{background:#fff;border:1px solid var(--line);border-left:6px solid var(--gc);border-radius:14px}
+.grade-action-card,.grade-homework summary{display:flex;flex-direction:column;gap:5px;padding:18px;text-decoration:none;cursor:pointer}
+.grade-action-card:hover,.grade-diagnostic:hover,.grade-homework:hover{box-shadow:0 6px 18px rgba(15,42,74,.1)}
+.grade-homework summary{list-style:none}.grade-homework summary::-webkit-details-marker{display:none}
+.grade-homework-content{padding:0 18px 18px}.grade-homework-content p{margin:0;color:var(--soft)}.grade-homework-content .class-entry{padding:12px;margin:8px 0}
+@media(max-width:700px){.grade-heading{grid-template-columns:1fr}.grade-quicklinks{grid-template-columns:1fr}.grade-diagnostic{padding:16px 20px}}
+
 </style>
 </head>
 <body>
@@ -731,20 +746,15 @@ const sorted=(a,key,reverse=false)=>[...(a||[])].sort((x,y)=>String(x[key]||'').
 const itemBlock=(item,kind)=>{const date=kind==='lesson'?item.date:kind==='homework'?item.due:item.date;
  const tag=kind==='homework'?(date?'Due '+dateLabel(date):'Due date not posted'):kind==='assessment'?(dateLabel(date)||'Date not posted'):(dateLabel(date)||'Date not posted');
  return `<article class="class-entry"><div class="class-meta">${esc(tag)}${kind==='homework'&&item.assigned?' · Assigned '+esc(dateLabel(item.assigned)):''}</div><h3>${esc(item.title||'Class update')}</h3>${item.criteria?`<p><b>${esc(item.criteria)}</b></p>`:''}${item.summary?`<p>${esc(item.summary)}</p>`:''}${item.details?`<p>${esc(item.details)}</p>`:''}${item.catchUp?`<p><b>If you missed class:</b> ${esc(item.catchUp)}</p>`:''}${resourceLinks(item.resources)}</article>`};
-const classroomPage=g=>{const c=classData(g),now=ymd(new Date()),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),future=sorted(c.assessments,'date').filter(x=>!x.date||x.date>=now),recent=lessons[0];
- const summary=(title,entry,empty,kind)=>`<div class="class-card"><div class="class-kicker">${title}</div>${entry?`<h3>${esc(entry.title||'Class update')}</h3><p class="class-meta">${esc(kind==='homework'?(entry.due?'Due '+dateLabel(entry.due):'Due date not posted'):dateLabel(entry.date))}</p>`:`<p class="class-empty">${empty}</p>`}</div>`;
- const due=home.find(x=>!x.due||x.due>=now);
- const folder=safeLink(c.folder);
- return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your last lesson, homework and class resources.</p></div>
- 
- <div class="grade-actions"><a href="#class-last-lesson" data-section="class-last-lesson"><strong>Last Lesson</strong><span>See what we learned and open the materials</span></a><a href="#class-homework" data-section="class-homework"><strong>Homework</strong><span>See your tasks and due dates</span></a></div><nav class="class-jump" aria-label="Grade sections"><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
- 
- <section id="class-last-lesson" class="class-section"><h2>Last Lesson</h2>${recent?itemBlock(recent,'lesson'):'<div class="class-entry class-empty">No lesson has been posted yet.</div>'}</section>
- <section id="class-homework" class="class-section"><h2>Homework</h2>${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<div class="class-entry class-empty">No homework has been posted yet. Check with your teacher.</div>'}</section>
- 
+const classroomPage=g=>{const c=classData(g),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),recent=lessons[0],folder=safeLink(c.folder);
+ const resources=recent?(recent.resources||[]).filter(r=>r&&safeLink(r.url)):[];
+ const resourceCards=resources.map(r=>`<a class="grade-action-card" href="${esc(safeLink(r.url))}" target="_blank" rel="noopener noreferrer"><strong>${esc(r.title||'Open resource')}</strong><span>${esc(recent.title||'Last lesson')} · Opens in a new tab</span></a>`).join('');
+ return `<div class="grade-heading"><div class="class-hero"><h1>Grade ${g} Maths</h1></div><a class="grade-diagnostic" href="#grade-${g}-diagnostic"><strong>Diagnostic test</strong><span>${+g===6?'Take this test to review your earlier learning.':'Take this test to review content from last year.'}</span></a></div>
+ <div class="grade-quicklinks">${resourceCards}<details class="grade-homework"><summary><strong>View homework</strong><span>See your tasks and due dates</span></summary><div class="grade-homework-content">${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<p>No homework has been posted yet. Check with your teacher.</p>'}</div></details></div>
+ ${!resources.length?'<p class="muted small">Last lesson materials have not been posted yet.</p>':''}
  <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}
  <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
-
+ 
 // ===== Today: add one line per grade per day: ['YYYY-MM-DD', grade, unit number, lesson number] =====
 const TODAY=[
 ['2026-12-07',6,4,2],
