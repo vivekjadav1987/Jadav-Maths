@@ -269,7 +269,6 @@ body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 <div class="top">
 <a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
 <nav id="nav"></nav>
-<div id="auth"></div>
 </div>
 <div class="ribbon" id="ribbon" hidden></div>
 </header>
@@ -288,7 +287,6 @@ body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 
 <section class="view band" id="v-grade"><div class="wrap" id="gradeBody"></div></section>
 <section class="view band" id="v-unit"><div class="wrap" id="unitBody"></div></section>
-<section class="view band" id="v-login"><div class="wrap" id="loginBody"></div></section>
 <section class="view band" id="v-res"><div class="wrap" id="resBody"></div></section>
 </main>
 
@@ -314,19 +312,6 @@ calendar:['Math Competition Calendar','Upcoming maths competitions, with dates, 
 };
 const TABS=[['today','Today'],['','Units'],['hub','Math Hub'],['diagnostic','Diagnostic Test'],['rubric','MYP Criteria Rubric'],['formulas','MYP Formula Booklet'],['profile','Learner Profile'],['atl','ATLs'],['asma','ASMA Resources'],['calendar','Math Competition Calendar']];
 const $=id=>document.getElementById(id);
-// ===== Sign-in (preview only: this checks the address in the browser, it is not real security) =====
-const SCHOOL_DOMAIN='canacad.ac.jp';
-let user=null;try{user=localStorage.getItem('jm-user')}catch(e){}
-const authUI=()=>{const a=$('auth');a.innerHTML=user?`<span class="who" title="${user}">${user.split('@')[0]}</span><a href="#signout" class="signbtn ghost">Sign out</a>`:``};
-const loginPage=()=>{$('loginBody').innerHTML=`<div class="login"><div class="shelf lshelf" aria-hidden="true">${[6,7,8].map((g,i)=>`<span class="book" style="background:${G[g].c};height:${70+i*13}%">${g}<small>Grade</small><i></i></span>`).join('')}</div><div class="lcard"><svg viewBox="0 0 34 34" width="52" height="52" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
- <h1>Jadav Maths</h1><p class="muted">Sign in with your Canadian Academy email.</p>
- ${user?`<p class="ok">You are signed in as <b>${user}</b>.</p><a class="signbtn" href="#home">Go to my grades</a>`:`<form id="lf" novalidate><label for="le">School email</label><input id="le" type="email" autocomplete="email" placeholder="name@${SCHOOL_DOMAIN}"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><p id="lerr" class="err" role="alert"></p><button type="submit">Sign in</button></form>`}</div></div>`;
- const f=$('lf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const em=$('le').value.trim().toLowerCase(),err=$('lerr');
-  if(!/^[^@\s]+@[^@\s]+$/.test(em)){err.textContent='Enter your full school email address.';return}
-  if(!em.endsWith('@'+SCHOOL_DOMAIN)){err.textContent=`Only Canadian Academy emails ending in @${SCHOOL_DOMAIN} can sign in.`;return}
-  if(!$('lp').value){err.textContent='Enter your password.';return}
-  user=em;try{localStorage.setItem('jm-user',em)}catch(x){}authUI();if(location.hash==='#home'||location.hash==='#login'||!location.hash){location.hash='home';route()}else route()}};
-
 // ===== Diagnostic test questions: edit freely. a = index of the correct option (0 = first). =====
 const QUIZ={
 6:[
@@ -498,8 +483,7 @@ const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div>
  <div class="empty"><h3>Coming soon</h3><p>${desc}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`};
 
-const route=()=>{let h=location.hash.slice(1);if(h==='signout'){user=null;try{localStorage.removeItem('jm-user')}catch(e){}authUI();history.replaceState(null,'','#login');h='login'}let v='home',g=null,tab=null,m;
- if(!user||h==='login'){v='login';loginPage();$('nav').style.display=user?'':'none';$('ribbon').hidden=true;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-login'));document.title='Sign in · Jadav Maths';document.body.classList.remove('home');window.scrollTo(0,0);return}
+const route=()=>{let h=location.hash.slice(1);let v='home',g=null,tab=null,m;
  $('nav').style.display='';$('homeToday').innerHTML=todayHTML(null);$('homeNext').innerHTML=nextHTML();
  if((m=h.match(/^grade-([678])-unit-(\d+)-lesson-(\d+)$/))&&G[m[1]].units[m[2]-1]&&G[m[1]].units[m[2]-1][2][m[3]-1]){v='unit';g=m[1];tab='';lessonPage(g,+m[2],+m[3])}
  else if((m=h.match(/^grade-([678])-unit-(\d+)$/))&&G[m[1]].units[m[2]-1]){v='unit';g=m[1];tab='';unitPage(g,+m[2])}
@@ -511,7 +495,7 @@ const route=()=>{let h=location.hash.slice(1);if(h==='signout'){user=null;try{lo
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  
  document.body.classList.toggle('home',v==='home');document.title=g?`Grade ${g} · Jadav Maths`:'Jadav Maths';window.scrollTo(0,0)};
-addEventListener('hashchange',route);authUI();route();
+addEventListener('hashchange',route);route();
 }
 </script>
 </body>
