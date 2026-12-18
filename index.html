@@ -13,7 +13,7 @@
    COLOUR light sky-blue ground, white cards, deep blue titles, one colour per grade: amber, coral, mint
    TYPE Literata 700 display + Lexend text
    LAYOUT home: short intro then three grade cards in a row (stack on phones); grade page: ribbon, title, unit grid */
-:root{color-scheme:light;--bg:#e4f1fc;--card:#ffffff;--card2:#eef6fd;--line:#bcd6ee;--ink:#0f2a4a;--soft:#4a6584;--lav:#1a5fb4;--g6:#f2b632;--g7:#f07a68;--g8:#3fb57f}
+:root{color-scheme:light;--bg:#e4f1fc;--card:#ffffff;--card2:#eef6fd;--line:#bcd6ee;--ink:#0f2a4a;--soft:#4a6584;--lav:#1a5fb4;--g6:#74bce8;--g7:#d9a72f;--g8:#743d69}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
@@ -87,9 +87,9 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92
 .opts label:hover{border-color:var(--gc)}
 .opts input{width:20px;height:20px;accent-color:var(--lav);margin:0;flex:none}
 .opts label:has(input:checked){border-color:var(--lav)}
-.qz.right{border-color:var(--g8)}
-.qz.wrong{border-color:var(--g7)}
-.qz.right .ans,.qz.wrong .ans{border-color:var(--g8);background:color-mix(in srgb,var(--g8) 18%,#fff)}
+.qz.right{border-color:#3fb57f}
+.qz.wrong{border-color:#e06455}
+.qz.right .ans,.qz.wrong .ans{border-color:#3fb57f;background:color-mix(in srgb,#3fb57f 18%,#fff)}
 .why{margin:12px 0 0;color:var(--soft)}
 .qbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:14px 0}
 .qbar button{font:500 16px Lexend,sans-serif;min-height:46px;padding:10px 22px;border-radius:12px;border:2px solid var(--lav);background:var(--lav);color:#fff;cursor:pointer}
