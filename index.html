@@ -347,6 +347,7 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .grade-homework-content{padding:0 18px 18px}.grade-homework-content p{margin:0;color:var(--soft)}.grade-homework-content .class-entry{padding:12px;margin:8px 0}
 @media(max-width:700px){.grade-heading{grid-template-columns:1fr}.grade-quicklinks{grid-template-columns:1fr}.grade-diagnostic{padding:16px 20px}}
 
+.grade-action-empty{cursor:default;box-shadow:none}.grade-action-empty:hover{box-shadow:none}
 </style>
 </head>
 <body>
@@ -748,10 +749,12 @@ const itemBlock=(item,kind)=>{const date=kind==='lesson'?item.date:kind==='homew
  return `<article class="class-entry"><div class="class-meta">${esc(tag)}${kind==='homework'&&item.assigned?' · Assigned '+esc(dateLabel(item.assigned)):''}</div><h3>${esc(item.title||'Class update')}</h3>${item.criteria?`<p><b>${esc(item.criteria)}</b></p>`:''}${item.summary?`<p>${esc(item.summary)}</p>`:''}${item.details?`<p>${esc(item.details)}</p>`:''}${item.catchUp?`<p><b>If you missed class:</b> ${esc(item.catchUp)}</p>`:''}${resourceLinks(item.resources)}</article>`};
 const classroomPage=g=>{const c=classData(g),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),recent=lessons[0],folder=safeLink(c.folder);
  const resources=recent?(recent.resources||[]).filter(r=>r&&safeLink(r.url)):[];
- const resourceCards=resources.map(r=>`<a class="grade-action-card" href="${esc(safeLink(r.url))}" target="_blank" rel="noopener noreferrer"><strong>${esc(r.title||'Open resource')}</strong><span>${esc(recent.title||'Last lesson')} · Opens in a new tab</span></a>`).join('');
+ const categories=[{name:'Lesson slides',match:/slide|presentation/i},{name:'Practice worksheet',match:/worksheet|practice/i}];
+ const resourceCards=categories.map(({name,match})=>{const r=resources.find(x=>match.test(x.title||''));return r?`<a class="grade-action-card" href="${esc(safeLink(r.url))}" target="_blank" rel="noopener noreferrer"><strong>${esc(name)}</strong><span>${esc(recent.title||'Last lesson')} · Opens in a new tab</span></a>`:`<div class="grade-action-card grade-action-empty"><strong>${esc(name)}</strong><span>Not posted yet</span></div>`}).join('');
+ const additionalResources=resources.filter(r=>!categories.some(c=>c.match.test(r.title||'')));
  return `<div class="grade-heading"><div class="class-hero"><h1>Grade ${g} Maths</h1></div><a class="grade-diagnostic" href="#grade-${g}-diagnostic"><strong>Diagnostic test</strong><span>${+g===6?'Take this test to review your earlier learning.':'Take this test to review content from last year.'}</span></a></div>
  <div class="grade-quicklinks">${resourceCards}<details class="grade-homework"><summary><strong>View homework</strong><span>See your tasks and due dates</span></summary><div class="grade-homework-content">${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<p>No homework has been posted yet. Check with your teacher.</p>'}</div></details></div>
- ${!resources.length?'<p class="muted small">Last lesson materials have not been posted yet.</p>':''}
+ ${additionalResources.length?resourceLinks(additionalResources):''}
  <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}
  <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
  
