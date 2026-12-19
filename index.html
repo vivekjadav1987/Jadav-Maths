@@ -332,6 +332,19 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .grade-actions strong{display:block;color:var(--lav);font:700 22px Literata,Georgia,serif}.grade-actions span{font-size:14px;color:var(--soft)}
 @media(max-width:480px){.grade-actions a{padding:14px 12px}.grade-actions strong{font-size:18px}}
 
+
+.grade-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px}
+.grade-top .class-hero{margin:0;display:flex;align-items:center}.grade-top .class-hero h1{margin:0}
+.diagnostic-box{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px 24px;border:1px solid #b8d9c3;border-radius:18px;background:#eff9f1;color:#194a2c;text-decoration:none}
+.diagnostic-box strong{font-size:19px}.diagnostic-box span{font-size:14px;color:#345d43}.diagnostic-box:hover{border-color:#72aa81}
+.lesson-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.lesson-action,.lesson-homework{background:#fff;border:1px solid var(--line);border-left:6px solid var(--gc);border-radius:14px}
+.lesson-action,.lesson-homework summary{display:flex;flex-direction:column;gap:5px;padding:18px;text-decoration:none;color:var(--ink);cursor:pointer}
+.lesson-action strong,.lesson-homework strong{color:var(--lav)}.lesson-action span,.lesson-homework span{font-size:14px;color:var(--soft)}
+.lesson-action.is-empty{cursor:default}.lesson-homework summary{list-style:none}.lesson-homework summary::-webkit-details-marker{display:none}
+.homework-panel{padding:0 18px 18px}.homework-panel p{color:var(--soft);margin:0}
+@media(max-width:700px){.grade-top{grid-template-columns:1fr}.lesson-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -347,8 +360,9 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 <main>
 <section class="view" id="v-home">
 <div class="band"><div class="wrap">
-<h1>Which grade are you in?</h1>
-<p class="home-intro">Choose your grade to find your lessons and class resources.</p>
+
+<h1>Welcome to Middle School Maths!</h1>
+<p class="home-intro">Select your grade to find resources, dates, quizzes and more.</p>
 <div class="grades" id="grades"></div>
 </div></div>
 </section>
@@ -750,19 +764,14 @@ const sorted=(a,key,reverse=false)=>[...(a||[])].sort((x,y)=>String(x[key]||'').
 const itemBlock=(item,kind)=>{const date=kind==='lesson'?item.date:kind==='homework'?item.due:item.date;
  const tag=kind==='homework'?(date?'Due '+dateLabel(date):'Due date not posted'):kind==='assessment'?(dateLabel(date)||'Date not posted'):(dateLabel(date)||'Date not posted');
  return `<article class="class-entry"><div class="class-meta">${esc(tag)}${kind==='homework'&&item.assigned?' · Assigned '+esc(dateLabel(item.assigned)):''}</div><h3>${esc(item.title||'Class update')}</h3>${item.criteria?`<p><b>${esc(item.criteria)}</b></p>`:''}${item.summary?`<p>${esc(item.summary)}</p>`:''}${item.details?`<p>${esc(item.details)}</p>`:''}${item.catchUp?`<p><b>If you missed class:</b> ${esc(item.catchUp)}</p>`:''}${resourceLinks(item.resources)}</article>`};
-const classroomPage=g=>{const c=classData(g),now=ymd(new Date()),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),future=sorted(c.assessments,'date').filter(x=>!x.date||x.date>=now),recent=lessons[0];
- const summary=(title,entry,empty,kind)=>`<div class="class-card"><div class="class-kicker">${title}</div>${entry?`<h3>${esc(entry.title||'Class update')}</h3><p class="class-meta">${esc(kind==='homework'?(entry.due?'Due '+dateLabel(entry.due):'Due date not posted'):dateLabel(entry.date))}</p>`:`<p class="class-empty">${empty}</p>`}</div>`;
- const due=home.find(x=>!x.due||x.due>=now);
- const folder=safeLink(c.folder);
- return `<div class="class-hero"><div class="class-kicker" style="color:#cbdff6">Your class hub</div><h1>Grade ${g} Maths</h1><p>Find your last lesson, homework and class resources.</p></div>
- 
- <div class="grade-actions"><a href="#class-last-lesson" data-section="class-last-lesson"><strong>Last Lesson</strong><span>See what we learned and open the materials</span></a><a href="#class-homework" data-section="class-homework"><strong>Homework</strong><span>See your tasks and due dates</span></a></div><nav class="class-jump" aria-label="Grade sections"><a href="#class-units" data-section="class-units">Units &amp; resources</a><a href="#grade-${g}-diagnostic">Diagnostic test</a></nav>
- 
- <section id="class-last-lesson" class="class-section"><h2>Last Lesson</h2>${recent?itemBlock(recent,'lesson'):'<div class="class-entry class-empty">No lesson has been posted yet.</div>'}</section>
- <section id="class-homework" class="class-section"><h2>Homework</h2>${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<div class="class-entry class-empty">No homework has been posted yet. Check with your teacher.</div>'}</section>
- 
- <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}
- <div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
+const classroomPage=g=>{const c=classData(g),lessons=sorted(c.lessons,'date',true),home=sorted(c.homework,'due'),recent=lessons[0],folder=safeLink(c.folder);
+ const resources=recent?(recent.resources||[]).filter(r=>r&&safeLink(r.url)):[];
+ const groups=[{title:'View lesson slides',match:/slide|presentation/i},{title:'View practice worksheet',match:/worksheet|practice/i}];
+ const cards=groups.map(({title,match})=>{const r=resources.find(x=>match.test(x.title||''));return r?`<a class="lesson-action" href="${esc(safeLink(r.url))}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>Opens in a new tab</span></a>`:`<details class="lesson-homework"><summary><strong>${title}</strong><span>Check availability</span></summary><div class="homework-panel"><p>These resources haven’t been posted yet. Check with your teacher.</p></div></details>`}).join('');
+ const extras=resources.filter(r=>!groups.some(x=>x.match.test(r.title||'')));
+ return `<div class="grade-top"><div class="class-hero"><h1>Grade ${g} Maths</h1></div><a class="diagnostic-box" href="#grade-${g}-diagnostic"><strong>Diagnostic test</strong><span>${+g===6?'Take this test to review your earlier learning.':'Take this test to review content from last year.'}</span></a></div>
+ <section class="class-section"><h2>Last Lesson${recent&&recent.title?`: ${esc(recent.title)}`:''}</h2><div class="lesson-actions">${cards}<details class="lesson-homework"><summary><strong>View homework</strong><span>See tasks and due dates</span></summary><div class="homework-panel">${home.length?home.map(x=>itemBlock(x,'homework')).join(''):'<p>No homework has been posted yet. Check with your teacher.</p>'}</div></details></div>${extras.length?resourceLinks(extras):''}</section>
+ <section id="class-units" class="class-section"><h2>Units &amp; resources</h2><p class="muted">Choose a unit to see the topics and resources available.</p>${folder?resourceLinks([{title:'Open class resource folder',url:folder}]):''}<div class="units">${G[g].units.map(([t],i)=>`<a class="unit" href="#grade-${g}-unit-${i+1}"><div class="uh"><span class="num">${i+1}</span><h3>${esc(t)}</h3></div></a>`).join('')}</div></section>`};
 
 // ===== Today: add one line per grade per day: ['YYYY-MM-DD', grade, unit number, lesson number] =====
 const TODAY=[
@@ -804,16 +813,20 @@ const gradePage=g=>{const d=G[g];$('gradeBody').style.setProperty('--gc',d.c);$(
 
 const ovw=(g,u)=>{const m=META[g]&&META[g][u-1];if(!m)return'';const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
  return`<div class="ovw"><div class="ass"><b>Assessments</b>${m.assess.map(a=>`<span>${a}</span>`).join('')}</div>${m.soi?`<p class="soi">${m.soi}</p>`:''}<dl>${row('Key concept',m.kc)}${row('Related concepts',m.rc)}${row('Global context',m.gc)}</dl>${m.atl.cats.length?`<div class="uatl"><h3>ATLs in this unit</h3><div class="cats">${m.atl.cats.map(c=>`<span>${c}</span>`).join('')}</div>${m.atl.skills.length?`<ul class="exl">${m.atl.skills.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}</div>`:''}</div>`};
+const UNIT_SKILL_GROUPS={"6":[[["Collecting and organising data",[1]],["Creating bar charts",[2]],["Reading and interpreting bar charts",[3]],["Calculating and interpreting the mean",[4]],["Using data to answer questions",[1,3,4]]],[["Adding and subtracting",[1,2]],["Multiplying",[3]],["Dividing",[4]],["Rounding numbers",[5]],["Estimating and checking answers",[5]],["Converting length, capacity and time",[6]]],[["Order of operations",[1]],["Prime numbers and factors",[2]],["Greatest common factor and lowest common multiple",[3]],["Divisibility rules",[4]],["Positive and negative numbers",[5]]],[["Understanding and representing fractions",[1]],["Equivalent fractions and simplest form",[2]],["Converting fractions, decimals and percentages",[3]],["Calculating with fractions and decimals",[4]],["Finding percentages of quantities",[5]],["Percentage increase, decrease and multipliers",[6,8]],["Finding original amounts using reverse percentages",[7]]],[["Identifying 2D shapes",[1]],["Properties of shapes and angles",[2]],["Measuring and drawing angles",[4]],["Constructing circles",[3]],["Bisecting angles and line segments",[3]]]],"7":[[["Understanding, writing and simplifying ratios",[1,2,3]],["Equivalent ratios and missing values",[3,4]],["Rates and unit rates",[5,6]],["Representing proportional relationships",[7,8]],["Solving proportions and dividing in a ratio",[9,10]],["Applying ratio and proportion in context",[11]]],[["Probability language, notation and scales",[1,2,3,4]],["Sample spaces and counting outcomes",[5,6,7]],["Simple and complementary probability",[8,9]],["Compound events and tree diagrams",[6,10]],["Independent and dependent events; replacement",[11,12]],["Experimental and theoretical probability",[13]],["Fairness and probability in context",[14,15]]],[["Integers and order of operations",[1,2]],["Algebraic vocabulary and representations",[3,4,5]],["Substitution and simplifying expressions",[6,7,8,9]],["Expanding brackets",[10,11]],["Solving linear equations",[12,13,14,15]],["Checking solutions",[16]],["Forming and solving equations in context",[17,18]]],[["Lines, angles and geometric vocabulary",[1,2,3,4]],["Angle relationships and parallel lines",[5,6,10,11]],["Properties of triangles and polygons",[7,8,9]],["Perimeter and area of 2D shapes",[12]],["Circles, circumference and area",[13,14,15]],["Arc length and sector area",[16]],["Nets, surface area and volume of prisms",[17,18,19,20,21]]],[["Types of data and statistical questions",[1,2,3]],["Populations, samples and bias",[4,5,6]],["Organising data in frequency tables",[7,8]],["Averages, range and outliers",[9,10,11,12]],["Representing data with charts and diagrams",[13,14]],["Comparing data and drawing conclusions",[15,16,17,18]],["Using Google Sheets and reporting findings",[19,20,21]]]],"8":[[["Powers and laws of indices",[1,2,3,4]],["Scientific notation and calculations",[5,6,7]],["Number systems and recurring decimals",[8,9,10]],["Surds and radicals",[11,12,13,14,15]],["Representing and solving linear inequalities",[16,17,18,19,20]],["Graphing and interpreting inequalities",[21,22]]],[["Pythagoras and its converse",[1,2,3,4,5,6,7,8]],["Transformations and combinations",[9,10,11,12,13,14]],["Right-triangle trigonometry",[15,16,17,18,19]],["Nets and properties of 3D shapes",[20]],["Surface area of 3D shapes",[21,22,23,27,28]],["Volume of 3D and composite shapes",[24,25,26,27,28]]],[["Graphing and representing linear relationships",[1,2,3,4,5,6]],["Slope, intercepts and equations of lines",[3,4,5,6,7,8,9,10,11]],["Rearranging and converting linear equations",[12,13,14]],["Parallel and perpendicular lines",[15,16,17]],["Systems of equations and graphing",[18,19,20,25]],["Solving systems algebraically",[21,22,23]],["Using technology and applying systems in context",[24,26]]],[["Types of data and frequency tables",[1,2,3,4]],["Averages, range and summary statistics",[5,6]],["Scatter graphs and correlation",[7,8,9,10,11,12,13]],["Lines of best fit and linear models",[14,15,18,19]],["Predictions, interpolation and extrapolation",[16,17,20]],["Using technology for scatter plots and regression",[21,22,23]],["Evaluating models and communicating conclusions",[24,25]]]]};
 const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody').style.setProperty('--gc',d.c);
  const resources=(classData(g).unitResources[u]||[]).filter(r=>!r.topic);
  const categories=[['Slides','slides'],['Notes','notes'],['Worksheets','worksheets']];
  const groups=categories.map(([label,key])=>{const links=resources.filter(r=>r&&String(r.type||'').toLowerCase()===key);return `<div class="unit-resource-card"><h3>${label}</h3>${resourceLinks(links)||'<p>No resources posted yet.</p>'}</div>`}).join('');
  const other=resources.filter(r=>r&&!categories.some(([,key])=>key===String(r.type||'').toLowerCase()));
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}">← All Grade ${g} units</a><div class="ghead"><span class="num" style="width:64px;height:64px">${u}</span><h1>${t}</h1></div>
- <section class="unit-overview"><h2>Unit overview</h2><ol class="lessons" aria-label="Unit topics">${ls.map((l,i)=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i+1}"><span class="num">${i+1}</span><b>${l}</b></a></li>`).join('')}</ol>${desc?`<p class="usum" style="margin-top:24px">${desc}</p>`:''}${ovw(g,u)}</section>
+ <section class="unit-overview"><h2>Unit overview</h2><ol class="lessons" aria-label="Unit skills">${UNIT_SKILL_GROUPS[g][u-1].map(([title],i)=>`<li><a href="#grade-${g}-unit-${u}-skill-${i+1}"><span class="num">${i+1}</span><b>${esc(title)}</b></a></li>`).join('')}</ol>${desc?`<p class="usum" style="margin-top:24px">${desc}</p>`:''}${ovw(g,u)}</section>
  <section class="class-section"><h2>Class resources</h2><p class="muted">Find the materials used in class.</p><div class="unit-resource-grid">${groups}</div>${other.length?`<h3 style="margin-top:18px">Other resources</h3>${resourceLinks(other)}`:''}</section>
  <section class="class-section"><div class="unit-review-box"><div><h2>Unit review quiz</h2><p>Practise this unit with 20 questions.</p></div><a class="unit-review-button" href="#grade-${g}-unit-${u}-review">Start quiz</a></div></section>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${u>1?`<a href="#grade-${g}-unit-${u-1}">← Unit ${u-1}</a>`:''}${u<d.units.length?`<a href="#grade-${g}-unit-${u+1}" style="margin-left:auto">Unit ${u+1} →</a>`:''}</div>`};
+
+const unitSkillPage=(g,u,n)=>{const [title,indices]=UNIT_SKILL_GROUPS[g][u-1][n-1],unit=G[g].units[u-1];$('unitBody').style.setProperty('--gc',G[g].c);
+ $('unitBody').innerHTML=`<a class="back" href="#grade-${g}-unit-${u}">← ${esc(unit[0])}</a><div class="ghead"><h1>${esc(title)}</h1></div><section class="unit-overview"><h2>Explore this skill</h2><p class="muted">Choose a topic for more detail and resources.</p><ol class="lessons">${indices.map(i=>`<li><a href="#grade-${g}-unit-${u}-lesson-${i}"><span class="num">${i}</span><b>${esc(unit[2][i-1])}</b></a></li>`).join('')}</ol></section>`};
 
 // Topic explanations can be added independently of the unit outline.
 const topicDetails={
@@ -860,7 +873,8 @@ const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('
 
 const route=()=>{let h=location.hash.slice(1);let v='home',g=null,tab=null,m;
  $('nav').style.display='';
- if((m=h.match(/^grade-([678])-unit-(\d+)-review$/))&&G[m[1]].units[m[2]-1]){v='res';g=m[1];tab='';quizPage(g,+m[2])}
+ if((m=h.match(/^grade-([678])-unit-(\d+)-skill-(\d+)$/))&&G[m[1]].units[m[2]-1]&&UNIT_SKILL_GROUPS[m[1]][m[2]-1]&&UNIT_SKILL_GROUPS[m[1]][m[2]-1][m[3]-1]){v='unit';g=m[1];tab='';unitSkillPage(g,+m[2],+m[3])}
+ else if((m=h.match(/^grade-([678])-unit-(\d+)-review$/))&&G[m[1]].units[m[2]-1]){v='res';g=m[1];tab='';quizPage(g,+m[2])}
  else if((m=h.match(/^grade-([678])-unit-(\d+)-lesson-(\d+)$/))&&G[m[1]].units[m[2]-1]&&G[m[1]].units[m[2]-1][2][m[3]-1]){v='unit';g=m[1];tab='';lessonPage(g,+m[2],+m[3])}
  else if((m=h.match(/^grade-([678])-unit-(\d+)$/))&&G[m[1]].units[m[2]-1]){v='unit';g=m[1];tab='';unitPage(g,+m[2])}
  else if((m=h.match(/^grade-([678])-([a-z]+)$/))&&(RES[m[2]]||m[2]==='diagnostic'||m[2]==='formulas'||m[2]==='today'||INFO[m[2]])){v='res';g=m[1];tab=m[2];tab==='today'?todayPage(g):tab==='atl'?atlPage():tab==='calendar'?competitionCalendar():INFO[tab]?infoPage(g,tab):tab==='diagnostic'?quizPage(g):tab==='formulas'?formulaPage(g):resPage(g,tab)}
