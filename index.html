@@ -351,6 +351,8 @@ body:not(.js) #v-home{display:block}
 body.js #noJs{display:none}
 #jsErr{margin:16px max(5vw,16px);padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14;font-size:14px}
 @media(max-width:640px){.circ span{display:none!important}.qbar{position:static}}
+
+#accessTools{margin:8px max(5vw,16px);font:inherit}#accessTools summary{cursor:pointer;color:var(--lav)}#accessTools label{display:inline-flex;align-items:center;gap:8px;margin:6px 14px 6px 0}#accessTools select{font:inherit}#crumbs{padding:12px max(5vw,16px);font-size:.9em;color:var(--soft)}#crumbs a{color:var(--lav)}html[data-size="large"]{zoom:1.15}html[data-size="extra"]{zoom:1.3}html[data-contrast="true"]{--line:#36516b;--soft:#243b53;--lav:#00438c}html[data-dark="true"]{color-scheme:dark;--bg:#111c2b;--card:#202e40;--card2:#293a50;--line:#657b94;--ink:#edf4ff;--soft:#c5d5e8;--lav:#a8d1ff}html[data-dark="true"] body{background:var(--bg);color:var(--ink)}html[data-dark="true"] :is(header,footer,section,article,fieldset,details,button,input,select,table,td,th,div,a,label):not(svg *){border-color:var(--line)}html[data-dark="true"] :is(.gcard,.unit-overview,.unit-resource-card,.lesson-action,.lesson-homework,.diagnostic-box,.qz,.fbox,.popcard,.top,.ribbon,.newsbar,.opts label,.grade-actions a){background:var(--card)!important;color:var(--ink)!important}html[data-dark="true"] :is(.diagnostic-box span,.lesson-action span,.unit-resource-card p){color:var(--soft)}html[data-dark="true"][data-contrast="true"]{--line:#d4e5ff;--soft:#fff;--lav:#c8e4ff}
 </style>
 </head>
 <body>
@@ -362,9 +364,9 @@ body.js #noJs{display:none}
 </div>
 <div class="ribbon" id="ribbon"><a href="#home" class="on">Home</a><a href="#hub">Math Hub</a><a href="#diagnostic">Diagnostic Test</a><a href="#rubric">MYP Criteria Rubric</a><a href="#formulas">MYP Formula Booklet</a><a href="#profile">Learner Profile</a><a href="#atl">ATLs</a><a href="#asma">ASMA Resources</a><a href="#calendar">Math Competition Calendar</a></div>
 <div class="newsbar" aria-label="School news"><span class="newslabel">News</span><div class="newswind"><span class="newstrack">Class announcements and upcoming assessment dates will appear here.</span></div></div>
-</header>
+<details id="accessTools"><summary>Accessibility</summary><label>Text size <select id="accessSize"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></label><label><input type="checkbox" id="accessContrast"> High contrast</label><label><input type="checkbox" id="accessDark"> Dark mode</label></details></header>
 
-<main>
+<nav id="crumbs" aria-label="Breadcrumb" hidden></nav><main>
 <section class="view" id="v-home">
 <div class="band"><div class="wrap">
 
@@ -882,6 +884,8 @@ const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div>
  <div class="empty"><h3>Coming soon</h3><p>${desc}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`};
 
+const accessPrefs=()=>{const root=document.documentElement;for(const [id,key] of [['accessSize','size'],['accessContrast','contrast'],['accessDark','dark']]){const el=$(id);let saved;try{saved=localStorage.getItem('jadav-access-'+key)}catch(e){}if(saved!==null&&saved!==undefined){if(el.type==='checkbox')el.checked=saved==='true';else el.value=saved}const apply=()=>{const val=el.type==='checkbox'?String(el.checked):el.value;root.dataset[key]=val;try{localStorage.setItem('jadav-access-'+key,val)}catch(e){}};el.addEventListener('change',apply);apply()}};accessPrefs();
+const breadcrumbs=h=>{const items=[['home','Home']];let m=h.match(/^grade-([678])(?:-unit-(\d+)(?:-(skill|lesson|review)(?:-(\d+))?)?|-([a-z]+))?$/);if(m){const g=m[1],u=+m[2],base='grade-'+g;items.push([base,'Grade '+g]);if(u&&G[g].units[u-1]){const p=base+'-unit-'+u;items.push([p,G[g].units[u-1][0]]);if(m[3]){const n=+m[4];const label=m[3]==='review'?'Unit review quiz':m[3]==='skill'?UNIT_SKILL_GROUPS[g][u-1]?.[n-1]?.[0]:G[g].units[u-1][2][n-1];if(label)items.push([h,label])}}else if(m[5])items.push([h,TABS.find(t=>t[0]===m[5])?.[1]||m[5]])}else if(h&&h!=='home'){const tab=TABS.find(t=>t[0]===h);items.push([h,tab?tab[1]:h.startsWith('hub')?'Math Hub':h])}const nav=$('crumbs');nav.hidden=items.length===1;nav.innerHTML=items.map(([p,n],i)=>i===items.length-1?`<span aria-current="page">${esc(n)}</span>`:`<a href="#${p}">${esc(n)}</a>`).join(' <span aria-hidden="true">›</span> ')};
 const route=to=>{let h=typeof to==='string'?to:location.hash.slice(1);let v='home',g=null,tab=null,m;
  $('nav').style.display='';
  if((m=h.match(/^grade-([678])-unit-(\d+)-skill-(\d+)$/))&&G[m[1]].units[m[2]-1]&&UNIT_SKILL_GROUPS[m[1]][m[2]-1]&&UNIT_SKILL_GROUPS[m[1]][m[2]-1][m[3]-1]){v='unit';g=m[1];tab='';unitSkillPage(g,+m[2],+m[3])}
@@ -892,6 +896,7 @@ const route=to=>{let h=typeof to==='string'?to:location.hash.slice(1);let v='hom
  else if((m=h.match(/^grade-([678])$/))){v='grade';g=m[1];tab='';gradePage(g)}
  else if((m=h.match(/^hub(?:-([678]))?(?:-unit-(\d+))?$/))){v='res';tab='hub';hubPage(m[1]||'6',m[2]?+m[2]:0)}
  else if(TABS.slice(2).some(t=>t[0]===h)){v='res';tab=h;h==='atl'?atlPage():h==='rubric'?rubricPage():h==='calendar'?competitionCalendar():INFO[h]?infoPage(null,h):h==='diagnostic'?quizPage(null):h==='formulas'?formulaPage(null):resPage(null,h)}
+ breadcrumbs(h);
  ribbon(g,v==='home'?'home':g&&tab&&tab!==''?null:tab);
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  
