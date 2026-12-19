@@ -898,7 +898,8 @@ const route=to=>{let h=typeof to==='string'?to:location.hash.slice(1);let v='hom
  document.body.classList.toggle('home',v==='home');document.title=g?`Grade ${g} · Jadav Maths`:'Jadav Maths';window.scrollTo(0,0)};
 addEventListener('hashchange',()=>route());addEventListener('popstate',()=>route());
 // Handle in-page links ourselves: some app viewers (e.g. the Claude iPhone app) don't follow #links.
-document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(h&&document.getElementById(h))return;e.preventDefault();try{history.pushState(null,'','#'+h)}catch(x){}route(h)});
+// Runs first (capture), because a viewer may block every link tap before the page sees it.
+window.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const t=e.target.nodeType===1?e.target:e.target.parentElement;const a=t&&t.closest('a[href^="#"]');if(!a||a.onclick||a.dataset.section||a.dataset.y)return;const h=a.getAttribute('href').slice(1);if(h&&document.getElementById(h))return;e.preventDefault();try{history.pushState(null,'','#'+h)}catch(x){}route(h)},true);
 route();
 }
 </script>
