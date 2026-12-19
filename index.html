@@ -348,12 +348,13 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 
 /* Phones and fallback: home shows even if scripts fail; errors become visible */
 body:not(.js) #v-home{display:block}
+body.js #noJs{display:none}
 #jsErr{margin:16px max(5vw,16px);padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14;font-size:14px}
 @media(max-width:640px){.circ span{display:none!important}.qbar{position:static}}
 </style>
 </head>
 <body>
-<noscript><div style="margin:16px;padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14">This viewer is not running the page's code, so links won't work here. Open the page in Safari or Chrome instead.</div></noscript>
+<div id="noJs" style="margin:16px;padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14">This viewer is not running the page's code, so links won't work here. Open the page in Safari or Chrome instead.</div>
 <header>
 <div class="top">
 <a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
