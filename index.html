@@ -345,6 +345,11 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .homework-panel{padding:0 18px 18px}.homework-panel p{color:var(--soft);margin:0}
 @media(max-width:700px){.grade-top{grid-template-columns:1fr}.lesson-actions{grid-template-columns:1fr}}
 
+
+/* Phones and fallback: home shows even if scripts fail; errors become visible */
+body:not(.js) #v-home{display:block}
+#jsErr{margin:16px max(5vw,16px);padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14;font-size:14px}
+@media(max-width:640px){.circ span{display:none!important}.qbar{position:static}}
 </style>
 </head>
 <body>
@@ -353,7 +358,7 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 <a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
 <nav id="nav"></nav>
 </div>
-<div class="ribbon" id="ribbon" hidden></div>
+<div class="ribbon" id="ribbon"><a href="#home" class="on">Home</a><a href="#hub">Math Hub</a><a href="#diagnostic">Diagnostic Test</a><a href="#rubric">MYP Criteria Rubric</a><a href="#formulas">MYP Formula Booklet</a><a href="#profile">Learner Profile</a><a href="#atl">ATLs</a><a href="#asma">ASMA Resources</a><a href="#calendar">Math Competition Calendar</a></div>
 <div class="newsbar" aria-label="School news"><span class="newslabel">News</span><div class="newswind"><span class="newstrack">Class announcements and upcoming assessment dates will appear here.</span></div></div>
 </header>
 
@@ -363,7 +368,7 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 
 <h1>Welcome to Middle School Maths!</h1>
 <p class="home-intro">Select your grade to find resources, dates, quizzes and more.</p>
-<div class="grades" id="grades"></div>
+<div class="grades" id="grades"><a class="gcard" href="#grade-6" style="--gc:var(--g6)"><h3>Grade 6</h3></a><a class="gcard" href="#grade-7" style="--gc:var(--g7)"><h3>Grade 7</h3></a><a class="gcard" href="#grade-8" style="--gc:var(--g8)"><h3>Grade 8</h3></a></div>
 </div></div>
 </section>
 
@@ -377,6 +382,10 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 <nav><a href="#grade-6">Grade 6</a><a href="#grade-7">Grade 7</a><a href="#grade-8">Grade 8</a></nav>
 </div></footer>
 
+<script>
+document.body.classList.add('js');
+window.addEventListener('error',e=>{if(document.getElementById('jsErr'))return;const d=document.createElement('div');d.id='jsErr';d.textContent='Something went wrong loading this page: '+(e.message||'unknown error')+(e.lineno?' (line '+e.lineno+')':'');document.body.classList.remove('js');document.querySelector('header').after(d)});
+</script>
 <script>
 {
 const G={
