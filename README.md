@@ -1,11 +1,9 @@
 # Jadav Maths
 
-The whole website is one file: `index.html`. Open it in a browser to preview it.
+The student page in index.html reads published lesson data from the Cloudflare lessons API. The static build copies only index.html and the teaching PDFs and presentations at the repository root. Keep the server sources out of the public asset directory.
 
-## How to edit
+## Daily updates
+Use the Cloudflare Access protected dashboard to edit lessons and HTTPS links. Select the grade and unit, edit the lesson, choose visibility and optionally set Last Lesson. Save and wait for confirmation before refreshing the student page.
 
-- **With Claude:** ask Claude to edit `index.html` in this repository. Claude commits the change here.
-- **With ChatGPT or another tool:** connect this GitHub repository, or open `index.html` on GitHub, click the pencil icon, paste the new version and commit.
-- **By hand on GitHub:** open `index.html`, click the pencil icon, edit, then "Commit changes".
-
-The live site (GitHub Pages) updates automatically a minute or two after each change to the `main` branch.
+## Backend
+The lessons directory contains the Worker, protected dashboard source, migrations and disposable SQLite tests. Use Node 24 and install dependencies with the lockfile. Run node test.mjs inside lessons. For maintenance copy wrangler.example.toml to an ignored wrangler.toml and supply the environment-specific database ID, STUDENT origin, ISSUER and Access AUD settings. Store ADMIN_EMAIL as a Worker secret. Protect /admin and descendants with Access. Export the database before migrations and verify restoration separately. Never commit local configuration or database exports.

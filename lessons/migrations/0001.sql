@@ -1,0 +1,11 @@
+CREATE TABLE grades(id INTEGER PRIMARY KEY,name TEXT NOT NULL,position INTEGER NOT NULL);
+CREATE TABLE units(grade INTEGER REFERENCES grades,unit INTEGER,title TEXT NOT NULL,position INTEGER,visible INTEGER DEFAULT 1 CHECK(visible IN(0,1)),PRIMARY KEY(grade,unit));
+CREATE TABLE lessons(id TEXT PRIMARY KEY,grade INTEGER NOT NULL,unit INTEGER NOT NULL,day INTEGER CHECK(day>0),title TEXT NOT NULL,date TEXT,position INTEGER,archived INTEGER CHECK(archived IN(0,1)),hiddenCategories TEXT CHECK(json_valid(hiddenCategories)),created TEXT DEFAULT CURRENT_TIMESTAMP,modified TEXT DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(grade,unit) REFERENCES units,UNIQUE(grade,id));
+CREATE INDEX lesson_order ON lessons(grade,unit,position);
+CREATE TABLE resources(id TEXT PRIMARY KEY,lesson TEXT NOT NULL REFERENCES lessons ON DELETE CASCADE,type TEXT CHECK(type IN('slides','notes','worksheets','homework')),title TEXT NOT NULL,url TEXT NOT NULL,position INTEGER,archived INTEGER CHECK(archived IN(0,1)),created TEXT DEFAULT CURRENT_TIMESTAMP,modified TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX resource_order ON resources(lesson,position);
+CREATE TRIGGER no_notes BEFORE INSERT ON resources WHEN NEW.type='notes' AND (SELECT grade FROM lessons WHERE id=NEW.lesson)=6 BEGIN SELECT RAISE(ABORT,'Grade 6'); END;
+CREATE TABLE last(grade INTEGER PRIMARY KEY,lesson TEXT NOT NULL,FOREIGN KEY(grade,lesson) REFERENCES lessons(grade,id) ON DELETE CASCADE);
+CREATE TABLE bulletin(id INTEGER PRIMARY KEY,grade INTEGER REFERENCES grades,kind TEXT CHECK(kind IN('news','assessment','announcement','homework','resource')),title TEXT,date TEXT,url TEXT,visible INTEGER DEFAULT 0);
+CREATE TABLE audit(version INTEGER PRIMARY KEY,actor TEXT NOT NULL,at TEXT DEFAULT CURRENT_TIMESTAMP,changes TEXT NOT NULL);
+CREATE TRIGGER sequential BEFORE INSERT ON audit WHEN NEW.version != (SELECT coalesce(max(version),0)+1 FROM audit) BEGIN SELECT RAISE(ABORT,'stale'); END;
