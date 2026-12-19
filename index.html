@@ -353,6 +353,7 @@ body:not(.js) #v-home{display:block}
 </style>
 </head>
 <body>
+<noscript><div style="margin:16px;padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14">This viewer is not running the page's code, so links won't work here. Open the page in Safari or Chrome instead.</div></noscript>
 <header>
 <div class="top">
 <a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
@@ -880,7 +881,7 @@ const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div>
  <div class="empty"><h3>Coming soon</h3><p>${desc}</p><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`};
 
-const route=()=>{let h=location.hash.slice(1);let v='home',g=null,tab=null,m;
+const route=to=>{let h=typeof to==='string'?to:location.hash.slice(1);let v='home',g=null,tab=null,m;
  $('nav').style.display='';
  if((m=h.match(/^grade-([678])-unit-(\d+)-skill-(\d+)$/))&&G[m[1]].units[m[2]-1]&&UNIT_SKILL_GROUPS[m[1]][m[2]-1]&&UNIT_SKILL_GROUPS[m[1]][m[2]-1][m[3]-1]){v='unit';g=m[1];tab='';unitSkillPage(g,+m[2],+m[3])}
  else if((m=h.match(/^grade-([678])-unit-(\d+)-review$/))&&G[m[1]].units[m[2]-1]){v='res';g=m[1];tab='';quizPage(g,+m[2])}
@@ -894,7 +895,10 @@ const route=()=>{let h=location.hash.slice(1);let v='home',g=null,tab=null,m;
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  
  document.body.classList.toggle('home',v==='home');document.title=g?`Grade ${g} · Jadav Maths`:'Jadav Maths';window.scrollTo(0,0)};
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',()=>route());addEventListener('popstate',()=>route());
+// Handle in-page links ourselves: some app viewers (e.g. the Claude iPhone app) don't follow #links.
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(h&&document.getElementById(h))return;e.preventDefault();try{history.pushState(null,'','#'+h)}catch(x){}route(h)});
+route();
 }
 </script>
 </body>
