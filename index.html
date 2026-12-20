@@ -280,7 +280,6 @@ body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 
 /* Homepage and announcements */
 .newsbar{display:flex;align-items:stretch;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:42px}
-.newslabel{flex:none;padding:9px 18px 9px max(5vw,16px);font-size:0.8125rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--brand)}
 .newswind{overflow:hidden;flex:1;display:flex;align-items:center}
 .newstrack{display:block;white-space:nowrap;padding-left:100%;animation:news-scroll 13.9394s linear infinite;font-size:0.875rem;color:var(--ink)}
 .newsbar:hover .newstrack,.newsbar:focus-within .newstrack{animation-play-state:paused}
@@ -294,7 +293,7 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 #v-home .grades{display:grid;grid-template-columns:1fr;gap:14px}
 #v-home .gcard{min-height:130px;aspect-ratio:auto;justify-content:flex-start;text-align:left;padding:22px 32px;border-top:2px solid var(--line);border-left:10px solid var(--gc);background:#fff}
 #v-home .gcard h3{font-size:clamp(1.75rem,calc(var(--text-scale, 1)*4vw),2.625rem);margin:0}
-@media(max-width:600px){#v-home .gcard{min-height:100px;padding:18px 24px}.newslabel{padding-left:16px}}
+@media(max-width:600px){#v-home .gcard{min-height:100px;padding:18px 24px}}
 
 
 .comp-intro{color:var(--soft);max-width:70ch}
@@ -681,8 +680,8 @@ footer .fcols{grid-template-columns:minmax(max-content,1fr) auto minmax(max-cont
 <a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" style="fill:var(--brand)"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
 <form id="headerSearch" role="search" aria-label="Search Jadav Maths"><label class="header-search-label" for="headerQuery">Search Jadav Maths</label><input id="headerQuery" class="site-field" type="search" placeholder="Search topics, resources…" autocomplete="off" aria-controls="headerSearchResults"><div id="headerSearchResults" class="header-search-results" role="region" aria-label="Search results" hidden><p id="headerSearchStatus" class="header-search-status" aria-live="polite"></p><div id="headerSearchList"></div></div></form>
 </div>
-<div class="ribbon" id="ribbon"><a href="#home" class="on">Home</a><a href="#hub">Math Hub</a><a href="#diagnostic">Diagnostic Test</a><a href="#rubric">MYP Criteria Rubric</a><a href="#formulas">MYP Formula Booklet</a><a href="#notation">Mathematical Notation</a><a href="#interactive">Interactive Maths</a><a href="#games">Games</a><a href="#profile">Learner Profile</a><a href="#atl">ATLs</a><a href="#asma">ASMA Resources</a><a href="#calendar">Math Competition Calendar</a></div>
-<div class="newsbar" aria-label="School news"><span class="newslabel">News</span><div class="newswind"><span class="newstrack">Class announcements and upcoming assessment dates will appear here.</span></div></div>
+<div class="ribbon" id="ribbon"><a href="#home" class="on">Home</a><a href="#diagnostic">Diagnostic Test</a><a href="#rubric">MYP Criteria Rubric</a><a href="#formulas">MYP Formula Booklet</a><a href="#notation">Mathematical Notation</a><a href="#interactive">Interactive Maths</a><a href="#games">Games</a><a href="#profile">Learner Profile</a><a href="#atl">ATLs</a><a href="#asma">ASMA Resources</a><a href="#calendar">Math Competition Calendar</a></div>
+<div class="newsbar" aria-label="School news"><div class="newswind"><span class="newstrack">Class announcements and upcoming assessment dates will appear here.</span></div></div>
 </header>
 
 <nav id="crumbs" aria-label="Breadcrumb" hidden></nav><main>
@@ -727,7 +726,7 @@ rubric:['MYP Criteria Rubric','Assessment criteria and what each achievement lev
 asma:['ASMA Resources','Resources and materials from ASMA for this grade.',['Resource links and files will be listed here']],
 calendar:['Math Competition Calendar','Upcoming maths competitions, with dates, registration deadlines and who can enter.',['Competition dates will be listed here']]
 };
-const TABS=[['today','Today'],['','Units'],['hub','Math Hub'],['diagnostic','Diagnostic Test'],['rubric','MYP Criteria Rubric'],['formulas','MYP Formula Booklet'],['profile','Learner Profile'],['atl','ATLs'],['asma','ASMA Resources'],['calendar','Math Competition Calendar'],['notation','Mathematical Notation'],['interactive','Interactive Maths'],['games','Games'],['search','Search'],['sitemap','Sitemap']];
+const TABS=[['today','Today'],['','Units'],['diagnostic','Diagnostic Test'],['rubric','MYP Criteria Rubric'],['formulas','MYP Formula Booklet'],['profile','Learner Profile'],['atl','ATLs'],['asma','ASMA Resources'],['calendar','Math Competition Calendar'],['notation','Mathematical Notation'],['interactive','Interactive Maths'],['games','Games'],['search','Search'],['sitemap','Sitemap']];
 const $=id=>document.getElementById(id);
 // Each of the 30 question slots in a grade has 100 numbered variations.
 // For easier maintenance, variants are generated from explicit mathematical rules.
@@ -2000,7 +1999,7 @@ const badge=d=>`<span class="difficulty d${d}" role="img" aria-label="${['Green'
 const difficultyKey=()=>`<div class="difficulty-key" aria-label="Difficulty order: green, yellow, orange, red">Difficulty: ${[0,1,2,3].map(badge).join('')}</div>`;
 const sitemapPage=()=>{
  const general=[['home','Home'],...TABS.slice(2).filter(([k])=>k!=='search')];
- $('resBody').innerHTML=`<div class="ghead"><h1>Sitemap</h1></div><section class="sitemap-section"><h2>Website pages</h2><ul>${general.map(([k,t])=>`<li><a href="#${k}">${esc(t)}</a></li>`).join('')}</ul></section>${allGradeIds.map(g=>`<section class="sitemap-section"><h2><a href="#grade-${g}">Grade ${g}</a></h2><p><a href="#grade-${g}-diagnostic">Diagnostic test</a></p>${G[g].units.map(([t,desc,ls],i)=>{const u=i+1,p='grade-'+g+'-unit-'+u;return `<details><summary>Unit ${u} · ${esc(t)}</summary><ul><li><a href="#${p}">Unit overview &amp; classroom resources</a></li><li><a href="#${p}-vocab">Vocabulary</a></li><li><a href="#${p}-review">Unit review quiz</a></li><li><a href="#hub-${g}-unit-${u}">Math Hub resources</a></li>${UNIT_SKILL_GROUPS[g][i].map(([skill],j)=>`<li><a href="#${p}-skill-${j+1}">${esc(skill)}</a></li>`).join('')}${ls.map((l,j)=>`<li><a href="#${p}-lesson-${j+1}">${esc(l)}</a></li>`).join('')}</ul></details>`}).join('')}</section>`).join('')}`;
+ $('resBody').innerHTML=`<div class="ghead"><h1>Sitemap</h1></div><section class="sitemap-section"><h2>Website pages</h2><ul>${general.map(([k,t])=>`<li><a href="#${k}">${esc(t)}</a></li>`).join('')}</ul></section>${allGradeIds.map(g=>`<section class="sitemap-section"><h2><a href="#grade-${g}">Grade ${g}</a></h2><p><a href="#grade-${g}-diagnostic">Diagnostic test</a></p>${G[g].units.map(([t,desc,ls],i)=>{const u=i+1,p='grade-'+g+'-unit-'+u;return `<details><summary>Unit ${u} · ${esc(t)}</summary><ul><li><a href="#${p}">Unit overview &amp; classroom resources</a></li><li><a href="#${p}-vocab">Vocabulary</a></li><li><a href="#${p}-review">Unit review quiz</a></li>${UNIT_SKILL_GROUPS[g][i].map(([skill],j)=>`<li><a href="#${p}-skill-${j+1}">${esc(skill)}</a></li>`).join('')}${ls.map((l,j)=>`<li><a href="#${p}-lesson-${j+1}">${esc(l)}</a></li>`).join('')}</ul></details>`}).join('')}</section>`).join('')}`;
 };
 const searchIndex=()=>{
  const a=[['home','Home','Website',''],...TABS.slice(2).filter(([k])=>k!=='search').map(([k,t])=>[k,t,'Website',''])];
@@ -2008,7 +2007,7 @@ const searchIndex=()=>{
   a.push(['grade-'+g,'Grade '+g+' Maths','Classroom & units',g],['grade-'+g+'-diagnostic','Grade '+g+' diagnostic test','Diagnostic quiz',g]);
   const c=classData(g);for(const lesson of c.lessons||[])a.push(['grade-'+g+'-unit-'+lesson.unit,lesson.title,'Grade '+g+' · Lesson '+lesson.day,g]);for(const h of c.homework||[])a.push(['grade-'+g,h.title||'Homework','Grade '+g+' · Homework',g]);
   G[g].units.forEach(([t,desc,ls],i)=>{const p='grade-'+g+'-unit-'+(i+1),context='Grade '+g+' · '+t;
-   a.push([p,t,context,g,desc],[p+'-review',t+' review quiz',context,g],[p+'-vocab',t+' vocabulary',context,g],['hub-'+g+'-unit-'+(i+1),t+' Math Hub resources',context,g]);
+   a.push([p,t,context,g,desc],[p+'-review',t+' review quiz',context,g],[p+'-vocab',t+' vocabulary',context,g]);
    ls.forEach((l,j)=>a.push([p+'-lesson-'+(j+1),l,context+' · Topic',g]));
    UNIT_SKILL_GROUPS[g][i].forEach(([s],j)=>a.push([p+'-skill-'+(j+1),s,context+' · Skill',g]));
    unitVocabTerms(g,i+1).forEach(([term,def,ja,ko,zh])=>a.push([p+'-vocab',term,context+' · Vocabulary',g,[def,ja,ko,zh].join(' ')]));
