@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Coordinate Commander — Space Mathematics Mission Control</title>
+<style>
+/* Scoped strictly under #cc-root to avoid host/iframe CSS conflicts */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050a14;
+}
+#cc-root {
+  --cc-bg: #050a14;
+  --cc-panel: rgba(12, 21, 38, 0.92);
+  --cc-panel-solid: #0c1526;
+  --cc-border: rgba(56, 189, 248, 0.24);
+  --cc-border-strong: rgba(56, 189, 248, 0.55);
+  --cc-text: #e2e8f0;
+  --cc-muted: #94a3b8;
+  --cc-cyan: #38bdf8;
+  --cc-emerald: #10b981;
+  --cc-amber: #f59e0b;
+  --cc-purple: #a855f7;
+  --cc-rose: #f43f5e;
+  --cc-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --cc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: var(--cc-font-sans);
+  color: var(--cc-text);
+  background: radial-gradient(circle at 20% 20%, #0d1b36 0%, #050a14 65%);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  position: relative;
+}
+#cc-root *, #cc-root *::before, #cc-root *::after {
+  box-sizing: border-box;
+}
+
+/* Top Bar */
+#cc-root .cc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(8, 15, 29, 0.96);
+  border-bottom: 1px solid var(--cc-border);
+  z-index: 20;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+#cc-root .cc-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 14px;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+#cc-root .cc-brand-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #0284c7, #a855f7);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+#cc-root .cc-nav-modes {
+  display: flex;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--cc-border);
+}
+#cc-root .cc-mode-btn {
+  background: transparent;
+  color: var(--cc-muted);
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+#cc-root .cc-mode-btn:hover { color: #fff; }
+#cc-root .cc-mode-btn.active {
+  background: linear-gradient(135deg, rgba(14,165,233,0.32), rgba(168,85,247,0.28));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(56,189,248,0.5);
+}
+#cc-root .cc-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#cc-root .cc-icon-btn {
+  background: rgba(15, 23, 42, 0.9);
+  color: var(--cc-text);
+  border: 1px solid var(--cc-border);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s;
+}
+#cc-root .cc-icon-btn:hover {
+  border-color: var(--cc-cyan);
+  background: rgba(56, 189, 248, 0.14);
+}
+#cc-root .cc-icon-btn.active-toggle {
+  border-color: var(--cc-emerald);
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.15);
+}
+
+/* Main Workspace */
+#cc-root .cc-workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Canvas Area */
+#cc-root .cc-stage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#cc-root canvas#cc-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+#cc-root .cc-hud-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#cc-root .cc-pill {
+  background: rgba(8, 15, 29, 0.86);
+  border: 1px solid var(--cc-border);
+  backdrop-filter: blur(6px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: var(--cc-font-mono);
+  font-size: 12px;
+  color: var(--cc-text);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#cc-root .cc-pill strong { color: var(--cc-cyan); }
+#cc-root .cc-formula-banner {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 15, 29, 0.9);
+  border: 1px solid var(--cc-border-strong);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--cc-font-mono);
+  font-size: 12px;
+  color: #bae6fd;
+  pointer-events: none;
+  max-width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+}
+
+/* Sandbox Toolbar */
+#cc-root .cc-sandbox-bar {
+  position: absolute;
+  top: 48px;
+  left: 10px;
+  display: none;
+  flex-wrap: wrap;
+  gap: 5px;
+  background: rgba(8, 15, 29, 0.92);
+  border: 1px solid var(--cc-border);
+  padding: 6px;
+  border-radius: 9px;
+  z-index: 10;
+  max-width: calc(100% - 20px);
+}
+#cc-root .cc-sandbox-bar.visible { display: flex; }
+#cc-root .cc-sb-btn {
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--cc-text);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#cc-root .cc-sb-btn.active {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: var(--cc-cyan);
+  color: #fff;
+}
+
+/* Pause Curtain */
+#cc-root .cc-pause-curtain {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.78);
+  backdrop-filter: blur(5px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 15;
+}
+#cc-root .cc-pause-curtain.visible { display: flex; }
+
+/* Right Mission Control Panel */
+#cc-root .cc-sidebar {
+  width: 375px;
+  max-width: 42vw;
+  background: var(--cc-panel);
+  border-left: 1px solid var(--cc-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+#cc-root .cc-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--cc-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+#cc-root .cc-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 6px;
+}
+#cc-root .cc-mission-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+}
+#cc-root .cc-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--cc-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  white-space: nowrap;
+}
+#cc-root .cc-badge.purple {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+  border-color: rgba(168, 85, 247, 0.45);
+}
+#cc-root .cc-badge.amber {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+#cc-root .cc-brief {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  margin: 0 0 8px 0;
+}
+#cc-root .cc-hint-box {
+  display: none;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+#cc-root .cc-hint-box.visible { display: block; }
+
+/* Telemetry Stats */
+#cc-root .cc-stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+#cc-root .cc-stat {
+  background: rgba(8, 15, 29, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+#cc-root .cc-stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cc-muted);
+}
+#cc-root .cc-stat-val {
+  font-family: var(--cc-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 2px;
+}
+#cc-root .cc-fuel-bar-wrap {
+  width: 100%;
+  height: 7px;
+  background: rgba(30, 41, 59, 0.9);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+#cc-root .cc-fuel-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #38bdf8);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+#cc-root .cc-objectives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+#cc-root .cc-obj-chip {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+}
+#cc-root .cc-obj-chip.done {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+  text-decoration: line-through;
+}
+
+/* Command Composer */
+#cc-root .cc-cmd-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 10px;
+}
+#cc-root .cc-cmd-tab {
+  background: rgba(8, 15, 29, 0.8);
+  color: var(--cc-muted);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 7px;
+  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+#cc-root .cc-cmd-tab.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--cc-cyan);
+  color: #fff;
+}
+#cc-root .cc-cmd-tab:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+#cc-root .cc-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#cc-root .cc-num-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#cc-root .cc-num-label {
+  font-family: var(--cc-font-mono);
+  font-size: 12px;
+  color: #cbd5e1;
+  min-width: 78px;
+}
+#cc-root .cc-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+#cc-root .cc-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--cc-border);
+  background: rgba(30, 41, 59, 0.9);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+#cc-root .cc-step-btn:hover { background: rgba(56, 189, 248, 0.25); }
+#cc-root .cc-num-input, #cc-root .cc-select {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  background: rgba(5, 10, 20, 0.9);
+  border: 1px solid var(--cc-border);
+  border-radius: 6px;
+  color: #fff;
+  font-family: var(--cc-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  padding: 0 6px;
+}
+#cc-root .cc-select { text-align: left; padding: 0 8px; font-family: var(--cc-font-sans); font-weight: 600; }
+#cc-root .cc-vector-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(8, 15, 29, 0.65);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  padding: 8px;
+}
+#cc-root .cc-vec-bracket {
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 200;
+  color: var(--cc-cyan);
+  font-family: var(--cc-font-mono);
+}
+#cc-root .cc-vec-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+#cc-root .cc-btn-row {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+#cc-root .cc-btn {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#cc-root .cc-btn:active { transform: scale(0.98); }
+#cc-root .cc-btn-primary {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(2, 132, 199, 0.4);
+}
+#cc-root .cc-btn-primary:hover { filter: brightness(1.12); }
+#cc-root .cc-btn-emerald {
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(16, 185, 129, 0.35);
+}
+#cc-root .cc-btn-secondary {
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  border: 1px solid var(--cc-border);
+}
+#cc-root .cc-btn-secondary:hover { border-color: var(--cc-cyan); }
+
+/* Queue List */
+#cc-root .cc-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 140px;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+#cc-root .cc-queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(8, 15, 29, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-family: var(--cc-font-mono);
+  font-size: 11.5px;
+}
+#cc-root .cc-queue-del {
+  background: none;
+  border: none;
+  color: #f43f5e;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+/* Feedback Log */
+#cc-root .cc-log {
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cc-border);
+  background: rgba(8, 15, 29, 0.85);
+  color: #cbd5e1;
+}
+#cc-root .cc-log.error {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fecdd3;
+}
+#cc-root .cc-log.success {
+  border-color: rgba(16, 185, 129, 0.6);
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+}
+#cc-root .cc-log.info {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+
+/* Modals */
+#cc-root .cc-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.82);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+#cc-root .cc-modal-backdrop.open { display: flex; }
+#cc-root .cc-modal {
+  background: #0b1324;
+  border: 1px solid var(--cc-border-strong);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+}
+#cc-root .cc-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--cc-border);
+  background: rgba(15, 23, 42, 0.9);
+}
+#cc-root .cc-modal-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #fff;
+}
+#cc-root .cc-modal-close {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid var(--cc-border);
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#cc-root .cc-modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Mission Grid in Modal */
+#cc-root .cc-sector-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cc-cyan);
+  margin: 4px 0 6px;
+}
+#cc-root .cc-mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+#cc-root .cc-m-tile {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--cc-border);
+  border-radius: 9px;
+  padding: 9px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  color: var(--cc-text);
+}
+#cc-root .cc-m-tile:hover {
+  border-color: var(--cc-cyan);
+  transform: translateY(-1px);
+  background: rgba(56, 189, 248, 0.12);
+}
+#cc-root .cc-m-tile.current {
+  border-color: var(--cc-emerald);
+  box-shadow: inset 0 0 0 1px var(--cc-emerald);
+}
+#cc-root .cc-m-num {
+  font-family: var(--cc-font-mono);
+  font-size: 11px;
+  color: var(--cc-cyan);
+  display: flex;
+  justify-content: space-between;
+}
+#cc-root .cc-m-name {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 3px;
+  color: #f8fafc;
+}
+#cc-root .cc-stars { color: #fbbf24; letter-spacing: 1px; }
+
+/* Academy Cards */
+#cc-root .cc-acad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+#cc-root .cc-acad-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--cc-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#cc-root .cc-acad-card h3 { margin: 0; font-size: 14px; color: #fff; }
+#cc-root .cc-acad-card p { margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+#cc-root .cc-formula-pill {
+  font-family: var(--cc-font-mono);
+  font-size: 11.5px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #7dd3fc;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+/* Achievements */
+#cc-root .cc-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 9px;
+}
+#cc-root .cc-ach-card {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 9px;
+  padding: 10px;
+  opacity: 0.52;
+}
+#cc-root .cc-ach-card.unlocked {
+  opacity: 1;
+  border-color: var(--cc-amber);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+/* Responsive Mobile / Tablet Layout */
+@media (max-width: 860px) {
+  #cc-root .cc-workspace {
+    flex-direction: column;
+  }
+  #cc-root .cc-stage {
+    flex: 1.15;
+    min-height: 260px;
+  }
+  #cc-root .cc-sidebar {
+    width: 100%;
+    max-width: 100%;
+    flex: 1;
+    border-left: none;
+    border-top: 1px solid var(--cc-border);
+    padding: 9px;
+  }
+}
+</style>
+</head>
+<body>
+<div id="cc-root">
+  <!-- Top Command Bar -->
+  <header class="cc-topbar">
+    <div class="cc-brand">
+      <div class="cc-brand-icon">✦</div>
+      <span>COORDINATE COMMANDER</span>
+    </div>
+    <nav class="cc-nav-modes" aria-label="Game Modes">
+      <button class="cc-mode-btn active" data-mode="campaign">Campaign</button>
+      <button class="cc-mode-btn" data-mode="academy">Academy</button>
+      <button class="cc-mode-btn" data-mode="procedural">Procedural</button>
+      <button class="cc-mode-btn" data-mode="sandbox">Sandbox</button>
+    </nav>
+    <div class="cc-actions">
+      <button class="cc-icon-btn" id="cc-btn-missions" title="Mission Select">★ Missions</button>
+      <button class="cc-icon-btn" id="cc-btn-achievements" title="Achievements">🏆 Badges</button>
+      <button class="cc-icon-btn active-toggle" id="cc-btn-preview" title="Toggle Trajectory Preview (P)">Preview: ON</button>
+      <button class="cc-icon-btn active-toggle" id="cc-btn-sound" title="Toggle Sound">🔊 Sound</button>
+      <button class="cc-icon-btn" id="cc-btn-pause" title="Pause (Space)">⏸</button>
+      <button class="cc-icon-btn" id="cc-btn-restart" title="Restart Mission (R)">↻</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="cc-workspace">
+    <!-- Interactive Canvas Stage -->
+    <main class="cc-stage">
+      <canvas id="cc-canvas"></canvas>
+
+      <div class="cc-hud-overlay">
+        <div class="cc-pill" id="cc-pos-pill">SHIP: <strong>(0, 0)</strong></div>
+        <div class="cc-pill" id="cc-cursor-pill">GRID: <strong>Hover / Tap</strong></div>
+      </div>
+
+      <!-- Sandbox Tool Palette -->
+      <div class="cc-sandbox-bar" id="cc-sandbox-bar">
+        <button class="cc-sb-btn active" data-sbtool="fly">🚀 Fly</button>
+        <button class="cc-sb-btn" data-sbtool="asteroid">☄ Asteroid</button>
+        <button class="cc-sb-btn" data-sbtool="crystal">◆ Crystal</button>
+        <button class="cc-sb-btn" data-sbtool="beacon">◎ Beacon</button>
+        <button class="cc-sb-btn" data-sbtool="wormhole">🌀 Wormhole</button>
+        <button class="cc-sb-btn" data-sbtool="goal">⚑ Goal</button>
+        <button class="cc-sb-btn" data-sbtool="erase">✕ Erase</button>
+        <button class="cc-sb-btn" id="cc-sb-formation">△ Formation: OFF</button>
+        <button class="cc-sb-btn" id="cc-sb-clear">Clear Grid</button>
+      </div>
+
+      <div class="cc-formula-banner" id="cc-formula-banner">Ready for mathematical navigation commands.</div>
+
+      <div class="cc-pause-curtain" id="cc-pause-curtain">
+        <h2 style="margin:0;color:#fff;letter-spacing:0.1em;">MISSION PAUSED</h2>
+        <div style="display:flex;gap:10px;">
+          <button class="cc-btn cc-btn-primary" id="cc-resume-btn">▶ Resume</button>
+          <button class="cc-btn cc-btn-secondary" id="cc-pause-restart-btn">↻ Restart</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Mission Control Sidebar -->
+    <aside class="cc-sidebar">
+      <!-- Mission Briefing Card -->
+      <section class="cc-card">
+        <div class="cc-card-header">
+          <h1 class="cc-mission-title" id="cc-m-title">M01: First Launch</h1>
+          <span class="cc-badge" id="cc-m-badge">Sector 1</span>
+        </div>
+        <p class="cc-brief" id="cc-m-brief"></p>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="cc-icon-btn" id="cc-btn-hint" style="font-size:11px;padding:3px 8px;">💡 Hint</button>
+          <span class="cc-badge purple" id="cc-plan-badge" style="display:none;">Flight Plan Mode</span>
+          <span class="cc-badge amber" id="cc-form-badge" style="display:none;">Satellite Formation</span>
+        </div>
+        <div class="cc-hint-box" id="cc-hint-box"></div>
+
+        <div class="cc-stats-row">
+          <div class="cc-stat">
+            <div class="cc-stat-label">Fuel Reserve</div>
+            <div class="cc-stat-val" id="cc-fuel-val">15.0 / 15.0</div>
+            <div class="cc-fuel-bar-wrap"><div class="cc-fuel-bar" id="cc-fuel-bar" style="width:100%"></div></div>
+          </div>
+          <div class="cc-stat">
+            <div class="cc-stat-label">Moves / Par</div>
+            <div class="cc-stat-val" id="cc-moves-val">0 / 1</div>
+            <div style="font-size:10px;color:#94a3b8;margin-top:2px;" id="cc-quad-val">Quadrant: Origin</div>
+          </div>
+        </div>
+        <div class="cc-objectives" id="cc-objectives"></div>
+      </section>
+
+      <!-- Mathematical Command Composer -->
+      <section class="cc-card">
+        <div class="cc-card-header">
+          <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:#38bdf8;text-transform:uppercase;">Navigation Computer</span>
+          <span style="font-size:11px;font-family:var(--cc-font-mono);color:#94a3b8;" id="cc-cost-est">Est: 0.0 fuel</span>
+        </div>
+
+        <div class="cc-cmd-tabs" id="cc-cmd-tabs">
+          <button class="cc-cmd-tab active" data-cmd="goto">GOTO<br>(x, y)</button>
+          <button class="cc-cmd-tab" data-cmd="translate">VECTOR<br>(dx, dy)</button>
+          <button class="cc-cmd-tab" data-cmd="reflect">REFLECT<br>Mirror</button>
+          <button class="cc-cmd-tab" data-cmd="rotate">ROTATE<br>Angle</button>
+        </div>
+
+        <!-- Dynamic Command Fields -->
+        <div id="cc-cmd-fields" class="cc-input-group"></div>
+
+        <div class="cc-btn-row">
+          <button class="cc-btn cc-btn-secondary" id="cc-btn-queue">＋ Queue Step</button>
+          <button class="cc-btn cc-btn-primary" id="cc-btn-exec">🚀 Launch</button>
+        </div>
+      </section>
+
+      <!-- Flight Plan Queue -->
+      <section class="cc-card" id="cc-queue-card">
+        <div class="cc-card-header">
+          <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:#d8b4fe;text-transform:uppercase;">Flight Plan Queue (<span id="cc-q-count">0</span>)</span>
+          <button class="cc-icon-btn" id="cc-btn-clear-q" style="font-size:10px;padding:2px 7px;">Clear</button>
+        </div>
+        <div class="cc-queue-list" id="cc-queue-list">
+          <div style="font-size:11.5px;color:#64748b;padding:4px 0;">No queued steps. Add commands to plan multi-step sequences.</div>
+        </div>
+        <div class="cc-btn-row" id="cc-q-exec-row" style="display:none;margin-top:8px;">
+          <button class="cc-btn cc-btn-emerald" id="cc-btn-run-queue">▶ Execute Flight Plan</button>
+        </div>
+      </section>
+
+      <!-- Telemetry & Feedback Log -->
+      <div class="cc-log info" id="cc-log">
+        System online. Enter mathematical coordinates or transformations to navigate.
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mission Select Modal -->
+  <div class="cc-modal-backdrop" id="cc-modal-missions">
+    <div class="cc-modal">
+      <div class="cc-modal-head">
+        <h2>★ Campaign Missions (30 Sectors)</h2>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-family:var(--cc-font-mono);font-size:13px;color:#fbbf24;" id="cc-total-stars">★ 0 / 90</span>
+          <button class="cc-modal-close" data-close="cc-modal-missions">✕</button>
+        </div>
+      </div>
+      <div class="cc-modal-body" id="cc-mission-list"></div>
+    </div>
+  </div>
+
+  <!-- Training Academy Modal -->
+  <div class="cc-modal-backdrop" id="cc-modal-academy">
+    <div class="cc-modal">
+      <div class="cc-modal-head">
+        <h2>🎓 Space Navigation Training Academy</h2>
+        <button class="cc-modal-close" data-close="cc-modal-academy">✕</button>
+      </div>
+      <div class="cc-modal-body">
+        <p style="margin:0;font-size:13px;color:#cbd5e1;">Select a mathematical module to load an interactive live demonstration on the coordinate grid.</p>
+        <div class="cc-acad-grid" id="cc-acad-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Procedural Generator Modal -->
+  <div class="cc-modal-backdrop" id="cc-modal-procedural">
+    <div class="cc-modal" style="max-width:480px;">
+      <div class="cc-modal-head">
+        <h2>⚡ Procedural Mission Generator</h2>
+        <button class="cc-modal-close" data-close="cc-modal-procedural">✕</button>
+      </div>
+      <div class="cc-modal-body">
+        <div class="cc-input-group">
+          <label class="cc-num-label">Difficulty</label>
+          <select id="cc-proc-diff" class="cc-select">
+            <option value="cadet">Cadet (1–2 steps, generous fuel)</option>
+            <option value="navigator" selected>Navigator (2–3 steps, asteroids)</option>
+            <option value="commander">Commander (3 steps, tight fuel, flight plan)</option>
+          </select>
+          <label class="cc-num-label" style="margin-top:6px;">Mathematical Focus</label>
+          <select id="cc-proc-focus" class="cc-select">
+            <option value="mixed">Mixed Transformations &amp; Vectors</option>
+            <option value="vectors">Coordinates &amp; Column Vectors</option>
+            <option value="transforms">Reflections &amp; Rotations</option>
+            <option value="pythagoras">Pythagoras &amp; Fuel Optimization</option>
+          </select>
+        </div>
+        <button class="cc-btn cc-btn-primary" id="cc-btn-gen-proc">⚡ Generate Solvable Mission</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements Modal -->
+  <div class="cc-modal-backdrop" id="cc-modal-achievements">
+    <div class="cc-modal">
+      <div class="cc-modal-head">
+        <h2>🏆 Commander Achievements</h2>
+        <button class="cc-modal-close" data-close="cc-modal-achievements">✕</button>
+      </div>
+      <div class="cc-modal-body">
+        <div class="cc-ach-grid" id="cc-ach-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission Complete Modal -->
+  <div class="cc-modal-backdrop" id="cc-modal-victory">
+    <div class="cc-modal" style="max-width:440px;text-align:center;">
+      <div class="cc-modal-head" style="justify-content:center;">
+        <h2 id="cc-vic-title">MISSION ACCOMPLISHED!</h2>
+      </div>
+      <div class="cc-modal-body" style="align-items:center;">
+        <div id="cc-vic-stars" style="font-size:40px;color:#fbbf24;letter-spacing:6px;">★★★</div>
+        <p id="cc-vic-msg" style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.5;"></p>
+        <div class="cc-stats-row" style="width:100%;">
+          <div class="cc-stat">
+            <div class="cc-stat-label">Moves Used</div>
+            <div class="cc-stat-val" id="cc-vic-moves">1 / 1</div>
+          </div>
+          <div class="cc-stat">
+            <div class="cc-stat-label">Fuel Remaining</div>
+            <div class="cc-stat-val" id="cc-vic-fuel">10.0</div>
+          </div>
+        </div>
+        <div class="cc-btn-row" style="width:100%;">
+          <button class="cc-btn cc-btn-secondary" id="cc-vic-replay">↻ Replay</button>
+          <button class="cc-btn cc-btn-emerald" id="cc-vic-next">Next Mission ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. DATA: 30 VERIFIED CAMPAIGN MISSIONS, ACADEMY MODULES & ACHIEVEMENTS
+     ========================================================================= */
+  const MISSIONS = [
+    {id:1,sector:1,title:"First Launch",subtitle:"Quadrant I Coordinates",gridRange:6,start:[0,0],goal:[4,3],fuel:15,parMoves:1,queueRequired:false,allowed:["goto"],asteroids:[[2,4],[-2,2],[4,-2]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[{pos:[-4,-3],r:1.1,color:"#3b82f6"}],brief:"Welcome, Commander! Plot the Cartesian coordinates (x, y) of Alpha Station in Quadrant I and launch.",hint:"Count 4 units right along the x-axis, then 3 units up along the y-axis: (4, 3)."},
+    {id:2,sector:1,title:"Negative Space",subtitle:"Negative Coordinates (Q II & Q III)",gridRange:6,start:[1,1],goal:[-4,-3],fuel:20,parMoves:2,queueRequired:false,allowed:["goto"],asteroids:[[0,-1],[-1,-2],[-2,0]],collectibles:[[-3,2]],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[{pos:[4,-3],r:1.0,color:"#8b5cf6"}],brief:"Retrieve the energy crystal in Quadrant II, then dock at Outpost Zero in Quadrant III. Watch the negative signs!",hint:"First fly to the crystal at (-3, 2), then plot (-4, -3) to dock."},
+    {id:3,sector:1,title:"Four-Quadrant Patrol",subtitle:"Navigating All Four Quadrants",gridRange:6,start:[-4,4],goal:[4,3],fuel:30,parMoves:3,queueRequired:false,allowed:["goto"],asteroids:[[0,0],[0,2],[0,-1],[2,0]],collectibles:[],fuelCells:[],rescues:[[-3,-3],[3,-3]],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Two escape pods are drifting in Quadrants III and IV. Rescue both crews and dock at the station in Quadrant I.",hint:"Visit (-3, -3) in Q III, then (3, -3) in Q IV, then dock at (4, 3) in Q I."},
+    {id:4,sector:1,title:"Thruster Vectors",subtitle:"Introduction to Column Vectors",gridRange:6,start:[-2,-1],goal:[3,2],fuel:15,parMoves:1,queueRequired:false,allowed:["translate"],asteroids:[[-2,3],[2,-3],[0,3]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[{pos:[-4,4],r:0.9,color:"#ec4899"}],brief:"Absolute navigation is offline! Use a column vector (dx, dy) to translate your ship from (-2, -1) directly to (3, 2).",hint:"dx = 3 - (-2) = +5, dy = 2 - (-1) = +3. Enter column vector (5, 3)."},
+    {id:5,sector:1,title:"Asteroid Slalom",subtitle:"Multi-Step Vector Translations",gridRange:6,start:[-5,2],goal:[4,-2],fuel:25,parMoves:3,queueRequired:false,allowed:["translate"],asteroids:[[-1,2],[-1,1],[-1,0],[2,-1],[2,-2],[2,-3]],collectibles:[[1,3]],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Thread the asteroid belt using positive and negative column vectors. Grab the crystal at (1, 3) on your way to (4, -2).",hint:"Try vector (4, 2) to (-1, 4), then (2, -1) to the crystal at (1, 3), then (3, -5) to dock at (4, -2)."},
+    {id:6,sector:1,title:"Midpoint Beacon",subtitle:"Calculating Midpoints",gridRange:6,start:[0,-5],goal:[4,4],fuel:20,parMoves:2,queueRequired:false,allowed:["goto","translate"],asteroids:[[2,-2],[-2,1]],collectibles:[],fuelCells:[],rescues:[[0,1]],satellites:[],wormholes:[],beacons:[{pos:[-4,-2],label:"A"},{pos:[4,4],label:"B"}],planets:[],brief:"A rescue pod is stranded at the exact MIDPOINT between Beacon A(-4, -2) and Beacon B(4, 4). Rescue it and dock at B!",hint:"Midpoint M = ((-4 + 4)/2, (-2 + 4)/2) = (0, 1). Fly to (0, 1), then to (4, 4)."},
+    {id:7,sector:1,title:"Fuel Run",subtitle:"Horizontal & Vertical Distances",gridRange:7,start:[-6,0],goal:[6,0],fuel:9,parMoves:2,queueRequired:false,allowed:["goto","translate"],asteroids:[[0,0],[0,1],[0,-1]],collectibles:[],fuelCells:[{pos:[-1,4],amount:10}],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[{pos:[4,-4],r:1.2,color:"#f97316"}],brief:"Your tank only holds 9.0 fuel — not enough to cross the sector! Detour to the Fuel Cell at (-1, 4) (+10 fuel) before docking at (6, 0).",hint:"From (-6, 0) to (-1, 4) uses ~6.4 fuel. Refuel (+10), then fly to (6, 0)!"},
+    {id:8,sector:1,title:"Deep Space Rescue",subtitle:"Vectors Across All Quadrants",gridRange:7,start:[0,0],goal:[5,-5],fuel:30,parMoves:3,queueRequired:false,allowed:["translate"],asteroids:[[2,-2],[3,-3],[-2,-2]],collectibles:[],fuelCells:[],rescues:[[-4,3],[4,4]],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Use column vectors to rescue stranded crews at (-4, 3) and (4, 4), then head south to Station Delta at (5, -5).",hint:"Vectors: (-4, 3), then (8, 1), then (1, -9)."},
+    {id:9,sector:1,title:"Twin Midpoints",subtitle:"Satellite Repair via Midpoints",gridRange:7,start:[-6,-5],goal:[6,5],fuel:25,parMoves:3,queueRequired:false,allowed:["goto","translate"],asteroids:[[0,3],[0,-3],[-3,-2]],collectibles:[],fuelCells:[],rescues:[],satellites:[[-2,1],[3,-1]],wormholes:[],beacons:[{pos:[-6,4],label:"A"},{pos:[2,-2],label:"B"},{pos:[4,0],label:"C"}],planets:[],brief:"Two damaged relay satellites lie at the midpoints of AB and BC. Calculate both midpoints, repair both satellites, and dock at (6, 5).",hint:"Midpoint AB = ((-6+2)/2, (4-2)/2) = (-2, 1). Midpoint BC = ((2+4)/2, (-2+0)/2) = (3, -1)."},
+    {id:10,sector:1,title:"Sector 1 Exam: The Belt",subtitle:"Coordinates, Vectors & Fuel",gridRange:7,start:[-6,-4],goal:[6,4],fuel:15,parMoves:4,queueRequired:false,allowed:["goto","translate"],asteroids:[[-1,3],[-1,1],[-1,-1],[-1,-3],[2,-2],[2,-4],[4,2]],collectibles:[[1,5]],fuelCells:[{pos:[-4,4],amount:22}],rescues:[[5,-4]],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Final Sector 1 test! Refuel at (-4, 4) (+22 fuel), grab the crystal at (1, 5), rescue the pod at (5, -4), and dock at (6, 4).",hint:"Route: (-4, 4) → (1, 5) → (5, -4) → (6, 4)."},
+    {id:11,sector:2,title:"Mirror Jump",subtitle:"Reflection Across the y-axis",gridRange:6,start:[-4,2],goal:[4,2],fuel:10,parMoves:1,queueRequired:false,allowed:["reflect","translate"],asteroids:[[0,-6],[0,-5],[0,-4],[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"An impenetrable asteroid wall spans the y-axis! Engage Quantum Reflection across the y-axis to warp straight to (4, 2).",hint:"Reflecting (x, y) across the y-axis maps (-4, 2) → (4, 2). Choose Reflect: y-axis."},
+    {id:12,sector:2,title:"Equatorial Flip",subtitle:"Reflection Across the x-axis + Translation",gridRange:6,start:[3,4],goal:[-2,-4],fuel:12,parMoves:2,queueRequired:false,allowed:["reflect","translate"],asteroids:[[-6,0],[-5,0],[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]],collectibles:[[3,-4]],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Cross the equatorial asteroid belt by reflecting across the x-axis to grab the crystal at (3, -4), then translate to (-2, -4).",hint:"Reflect across x-axis: (3, 4) → (3, -4). Then translate by (-5, 0)."},
+    {id:13,sector:2,title:"Diagonal Rift",subtitle:"Reflection Across y = x",gridRange:6,start:[-2,4],goal:[4,-2],fuel:10,parMoves:1,queueRequired:false,allowed:["reflect","translate"],asteroids:[[-6,-6],[-5,-5],[-4,-4],[-3,-3],[-2,-2],[-1,-1],[0,0],[1,1],[2,2],[3,3],[4,4],[5,5],[6,6]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"A diagonal debris field runs along y = x. Reflect your ship across the line y = x to reach the station!",hint:"Reflecting across y = x swaps coordinates: (-2, 4) → (4, -2)."},
+    {id:14,sector:2,title:"Counter-Diagonal",subtitle:"Reflection Across y = -x + Vector",gridRange:6,start:[4,2],goal:[-4,-4],fuel:12,parMoves:2,queueRequired:false,allowed:["reflect","translate"],asteroids:[[-6,6],[-5,5],[-4,4],[-3,3],[-2,2],[-1,1],[0,0],[1,-1],[2,-2],[3,-3],[4,-4],[5,-5],[6,-6]],collectibles:[[-2,-4]],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Warp across the y = -x barrier to collect the crystal at (-2, -4), then use a column vector to dock at (-4, -4).",hint:"Reflect across y = -x: (x, y) → (-y, -x), so (4, 2) → (-2, -4). Then translate by (-2, 0)."},
+    {id:15,sector:2,title:"Custom Mirror",subtitle:"Reflection Across x = k",gridRange:7,start:[-2,3],goal:[6,3],fuel:10,parMoves:1,queueRequired:false,allowed:["reflect","translate"],asteroids:[[2,-7],[2,-6],[2,-5],[2,-4],[2,-3],[2,-2],[2,-1],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"The asteroid shield sits on the vertical line x = 2. Reflect across x = 2 to jump symmetrically from (-2, 3) to (6, 3)!",hint:"x = -2 is 4 units left of x = 2, so its reflection is 4 units right: x = 6. Select Reflect: x = k with k = 2."},
+    {id:16,sector:2,title:"Orbital Quarter-Turn",subtitle:"Rotation 90° CCW About Origin",gridRange:6,start:[4,1],goal:[-1,4],fuel:10,parMoves:1,queueRequired:false,allowed:["rotate","translate"],asteroids:[[2,3],[1,2],[3,2],[0,1],[1,3]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[{pos:[-4,-3],r:1.1,color:"#06b6d4"}],brief:"Engage Rotational Warp! Rotate your ship 90° counterclockwise (CCW) about the origin (0, 0) to land on (-1, 4).",hint:"90° CCW around (0, 0) maps (x, y) → (-y, x), so (4, 1) → (-1, 4)."},
+    {id:17,sector:2,title:"Half-Turn Warp",subtitle:"180° Rotation + Rescue",gridRange:7,start:[5,2],goal:[-3,-5],fuel:12,parMoves:2,queueRequired:false,allowed:["rotate","translate"],asteroids:[[0,0],[1,0],[-1,0],[0,1],[0,-1],[2,-1],[-2,1]],collectibles:[],fuelCells:[],rescues:[[-5,-2]],satellites:[],wormholes:[],beacons:[],planets:[],brief:"A rescue pod is directly opposite you through the origin! Rotate 180° about (0, 0) to rescue it, then translate to (-3, -5).",hint:"180° rotation maps (5, 2) → (-5, -2). Then translate by (2, -3)."},
+    {id:18,sector:2,title:"Satellite Array Alignment",subtitle:"Rotating a Formation of Satellites",gridRange:6,start:[1,2],goal:[2,-1],fuel:10,parMoves:1,queueRequired:false,formation:[[1,2],[4,2],[2,5]],formationTarget:[[2,-1],[2,-4],[5,-2]],allowed:["rotate","reflect","translate"],asteroids:[],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"FORMATION MISSION: Rotate the entire 3-satellite array 90° clockwise (CW) about the origin (0, 0) so all 3 satellites lock onto their orbital slots!",hint:"90° CW maps (x, y) → (y, -x): (1,2)→(2,-1), (4,2)→(2,-4), (2,5)→(5,-2)."},
+    {id:19,sector:2,title:"Wormhole Express",subtitle:"Transformation Wormholes",gridRange:7,start:[-6,-2],goal:[4,5],fuel:14,parMoves:2,queueRequired:false,allowed:["translate","goto"],asteroids:[[0,-7],[0,-6],[0,-5],[0,-4],[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[{pos:[-3,3],transform:{type:"reflect",axis:"y"},label:"Reflect y-axis"}],beacons:[],planets:[],brief:"Your warp drive is offline, but a Wormhole at (-3, 3) reflects anything entering it across the y-axis! Fly into it, then dock at (4, 5).",hint:"Translate (3, 5) to (-3, 3). The wormhole warps you to (3, 3)! Then translate (1, 2) to (4, 5)."},
+    {id:20,sector:2,title:"Sector 2 Exam: Flight Plan",subtitle:"Multi-Step Planned Sequence",gridRange:7,start:[-5,2],goal:[-5,3],fuel:15,parMoves:3,queueRequired:true,allowed:["reflect","rotate","translate"],asteroids:[[0,-7],[0,-6],[0,-5],[0,-4],[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7]],collectibles:[[5,2],[3,5]],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"FLIGHT PLAN MODE: Queue all 3 commands BEFORE launching! 1) Reflect across y-axis to (5, 2). 2) Translate (-2, 3) to (3, 5). 3) Rotate 90° CCW about (0, 0) to dock at (-5, 3)!",hint:"Queue: Reflect y-axis → Translate (-2, 3) → Rotate 90° CCW (0,0). Then press EXECUTE PLAN."},
+    {id:21,sector:3,title:"Hypotenuse Shortcut",subtitle:"Pythagoras' Theorem & Fuel Efficiency",gridRange:7,start:[-1,-2],goal:[2,2],fuel:5.2,parMoves:1,queueRequired:false,allowed:["translate","goto"],asteroids:[[2,-2],[-1,2]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"CRITICAL FUEL (5.2 units)! Moving horizontally then vertically takes 3 + 4 = 7.0 fuel. Use Pythagoras to fly the direct diagonal hypotenuse!",hint:"Vector (3, 4) has length √(3² + 4²) = √25 = 5.0 fuel — just enough!"},
+    {id:22,sector:3,title:"Pythagorean Rescue",subtitle:"Double 3-4-5 Triangle Routing",gridRange:8,start:[-5,-1],goal:[2,0],fuel:10.5,parMoves:2,queueRequired:true,allowed:["translate","goto"],asteroids:[[-1,-1],[0,-1],[-2,-1]],collectibles:[],fuelCells:[],rescues:[[-2,3]],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Fuel is capped at 10.5 units! Plan a 2-step diagonal route to rescue the pod at (-2, 3) and dock at (2, 0) using two 3-4-5 right triangles.",hint:"Leg 1: (3, 4) → (-2, 3) [dist 5.0]. Leg 2: (4, -3) → (2, 0) [dist 5.0]. Total = 10.0 fuel!"},
+    {id:23,sector:3,title:"Off-Center Rotation",subtitle:"Rotating Around a Custom Pivot",gridRange:7,start:[5,1],goal:[2,4],fuel:8,parMoves:1,queueRequired:false,allowed:["rotate","translate"],asteroids:[[3,2],[4,2],[3,3],[4,3]],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[{pos:[2,1],label:"Pivot"}],planets:[],brief:"Rotate your spacecraft 90° CCW around the Pivot Beacon at (2, 1) to swing cleanly around the asteroid cluster onto (2, 4).",hint:"Set Rotation to 90° CCW with center cx = 2, cy = 1."},
+    {id:24,sector:3,title:"Formation Symmetry",subtitle:"Combined Satellite Transformations",gridRange:7,start:[-2,4],goal:[4,2],fuel:12,parMoves:2,queueRequired:true,formation:[[-2,4],[-4,4],[-3,6]],formationTarget:[[4,2],[6,2],[5,4]],allowed:["reflect","translate","rotate"],asteroids:[],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"FORMATION PLAN: Queue 2 transformations to lock all 3 satellites onto their targets: reflect across x = 1, then translate downward.",hint:"Reflect across x = 1 maps (-2,4)→(4,4), (-4,4)→(6,4), (-3,6)→(5,6). Then translate by (0, -2)!"},
+    {id:25,sector:3,title:"Twin Wormhole Relay",subtitle:"Chaining Wormhole Transformations",gridRange:8,start:[-6,5],goal:[6,7],fuel:14,parMoves:3,queueRequired:true,allowed:["translate","goto"],asteroids:[[-8,0],[-7,0],[-6,0],[-5,0],[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[0,-8],[0,-7],[0,-6],[0,-5],[0,-4],[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8]],collectibles:[[2,4]],fuelCells:[],rescues:[],satellites:[],wormholes:[{pos:[-4,4],transform:{type:"reflect",axis:"x"},label:"Reflect x-axis"},{pos:[-2,-4],transform:{type:"rotate",angle:180,cx:0,cy:0},label:"Rot 180°"}],beacons:[],planets:[],brief:"Both axes are sealed! Fly into Wormhole 1 at (-4, 4) (Reflects x-axis), translate to Wormhole 2 at (-2, -4) (Rotates 180° into Q I to grab the crystal), and dock at (6, 7)!",hint:"1) Translate (2, -1) to (-4, 4) → warps to (-4, -4). 2) Translate (2, 0) to (-2, -4) → warps to (2, 4). 3) Translate (4, 3) to (6, 7)!"},
+    {id:26,sector:3,title:"Fuel Optimization Loop",subtitle:"Optimal Route Ordering",gridRange:8,start:[-6,-2],goal:[6,2],fuel:7.5,parMoves:3,queueRequired:true,allowed:["translate","goto"],asteroids:[[0,0],[0,1],[0,-1]],collectibles:[[2,5]],fuelCells:[{pos:[-3,2],amount:11.0}],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"You start with 7.5 fuel. Plan the optimal route to refuel at (-3, 2), grab the crystal at (2, 5), and dock at (6, 2) without running dry!",hint:"Leg 1: (3,4) = 5.0 fuel (+11 refuel). Leg 2: (5,3) ≈ 5.83. Leg 3: (4,-3) = 5.0!"},
+    {id:27,sector:3,title:"Sequence of Three",subtitle:"Translate → Reflect → Rotate",gridRange:8,start:[-6,-1],goal:[-3,2],fuel:12,parMoves:3,queueRequired:true,allowed:["translate","reflect","rotate"],asteroids:[[-8,-8],[-7,-7],[-6,-6],[-5,-5],[-4,-4],[-3,-3],[-2,-2],[-1,-1],[0,0],[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[0,-8],[0,-7],[0,-6],[0,-5],[0,-4],[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8]],collectibles:[[-2,3],[3,-2]],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"Queue a 3-step sequence: 1) Translate (4, 4) to (-2, 3). 2) Reflect across y = x to (3, -2). 3) Rotate 180° about (0, 0) to dock at (-3, 2)!",hint:"Translate (4, 4) → Reflect y = x → Rotate 180° (0, 0)."},
+    {id:28,sector:3,title:"Satellite Matrix",subtitle:"4-Satellite Rotation + Translation",gridRange:8,start:[2,1],goal:[1,5],fuel:12,parMoves:2,queueRequired:true,formation:[[2,1],[5,1],[5,3],[2,3]],formationTarget:[[1,5],[1,8],[-1,8],[-1,5]],allowed:["rotate","translate","reflect"],asteroids:[],collectibles:[],fuelCells:[],rescues:[],satellites:[],wormholes:[],beacons:[],planets:[],brief:"FORMATION PLAN: Rotate the 4-satellite rectangle 90° CCW about the origin, then translate it into its final orbital zone!",hint:"90° CCW maps (2,1)→(-1,2), (5,1)→(-1,5), (5,3)→(-3,5), (2,3)→(-3,2). Then translate by (2, 3)!"},
+    {id:29,sector:3,title:"Deep Sector Gauntlet",subtitle:"Midpoint, Reflection & Pythagoras",gridRange:8,start:[-7,-5],goal:[6,-1],fuel:14.5,parMoves:3,queueRequired:true,allowed:["goto","translate","reflect","rotate"],asteroids:[[0,-8],[0,-7],[0,-6],[0,-5],[0,-4],[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8]],collectibles:[],fuelCells:[],rescues:[[-3,-2]],satellites:[],wormholes:[],beacons:[{pos:[-7,2],label:"A"},{pos:[1,-6],label:"B"}],planets:[],brief:"Plan a 3-step extraction: Fly to the midpoint of AB to rescue the pod, reflect across the y-axis to cross the barrier, then fly the diagonal to (6, -1).",hint:"Midpoint AB = (-3, -2) [dist 5.0]. Reflect y-axis → (3, -2) [2.0 fuel]. Vector (3, 1) → (6, -1) [dist √10 ≈ 3.16]."},
+    {id:30,sector:3,title:"Omega Singularity",subtitle:"Master Commander Finale",gridRange:8,start:[-6,-6],goal:[-3,6],fuel:13.0,parMoves:4,queueRequired:true,allowed:["translate","reflect","rotate","goto"],asteroids:[[0,-8],[0,-7],[0,-6],[0,-5],[0,-4],[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[-8,0],[-7,0],[-6,0],[-5,0],[-4,0],[-3,0],[-2,0],[-1,0],[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0]],collectibles:[[6,-3]],fuelCells:[{pos:[-2,-3],amount:8.0}],rescues:[[6,3]],satellites:[],wormholes:[],beacons:[],planets:[],brief:"FINAL MISSION: All four quadrants are separated by asteroid walls! Plan a 4-step master sequence: refuel at (-2, -3), reflect across x = 2 for the crystal at (6, -3), reflect across the x-axis to rescue (6, 3), and rotate 90° CCW about (0, 0) to dock at (-3, 6)!",hint:"1) Translate (4,3) → (-2,-3). 2) Reflect x = 2 → (6,-3). 3) Reflect x-axis → (6,3). 4) Rotate 90° CCW (0,0) → (-3,6)."}
+  ];
+
+  const ACADEMY_MODULES = [
+    {
+      id: 'coords', title: '1. Cartesian Coordinates',
+      formula: 'P(x, y) · 4 Quadrants',
+      desc: 'x measures left/right along the horizontal axis; y measures up/down along the vertical axis. Origin is (0, 0).',
+      mission: {
+        id: 'A1', sector: 0, title: 'Academy: 4 Quadrants', subtitle: 'Interactive Practice',
+        gridRange: 6, start: [0, 0], goal: [-4, 3], fuel: 30, parMoves: 2, queueRequired: false,
+        allowed: ['goto'], asteroids: [], collectibles: [[3, -2]], fuelCells: [], rescues: [], satellites: [], wormholes: [], beacons: [], planets: [],
+        brief: 'Practice plotting coordinates! First visit the crystal at (3, -2) in Quadrant IV, then dock at (-4, 3) in Quadrant II.',
+        hint: 'Remember: positive x is right, negative x is left; positive y is up, negative y is down.'
+      }
+    },
+    {
+      id: 'vectors', title: '2. Translations & Column Vectors',
+      formula: '(x, y) + (dx, dy) = (x+dx, y+dy)',
+      desc: 'A column vector shifts your ship horizontally by dx and vertically by dy without rotating or flipping it.',
+      mission: {
+        id: 'A2', sector: 0, title: 'Academy: Column Vectors', subtitle: 'Interactive Practice',
+        gridRange: 6, start: [-3, -2], goal: [2, 3], fuel: 25, parMoves: 1, queueRequired: false,
+        allowed: ['translate'], asteroids: [], collectibles: [], fuelCells: [], rescues: [], satellites: [], wormholes: [], beacons: [], planets: [],
+        brief: 'Translate your ship from (-3, -2) to (2, 3) using a single column vector (dx, dy).',
+        hint: 'dx = 2 - (-3) = 5, dy = 3 - (-2) = 5. Enter vector (5, 5).'
+      }
+    },
+    {
+      id: 'midpoints', title: '3. Midpoints & Distances',
+      formula: 'M = ((x₁+x₂)/2, (y₁+y₂)/2)',
+      desc: 'The midpoint is the exact average of two endpoints. Use it to triangulate hidden beacons between stations.',
+      mission: {
+        id: 'A3', sector: 0, title: 'Academy: Midpoints', subtitle: 'Interactive Practice',
+        gridRange: 6, start: [-5, -4], goal: [1, 1], fuel: 25, parMoves: 1, queueRequired: false,
+        allowed: ['goto', 'translate'], asteroids: [], collectibles: [], fuelCells: [], rescues: [], satellites: [], wormholes: [],
+        beacons: [{pos: [-3, -2], label: 'A'}, {pos: [5, 4], label: 'B'}], planets: [],
+        brief: 'Dock at the exact midpoint between Beacon A(-3, -2) and Beacon B(5, 4)!',
+        hint: 'x = (-3 + 5)/2 = 1, y = (-2 + 4)/2 = 1 → (1, 1).'
+      }
+    },
+    {
+      id: 'reflections', title: '4. Reflections & Symmetry',
+      formula: 'y-axis: (-x, y) | x-axis: (x, -y) | y=x: (y, x)',
+      desc: 'Reflections flip your ship symmetrically across a mirror line, letting you quantum-warp over asteroid walls.',
+      mission: {
+        id: 'A4', sector: 0, title: 'Academy: Reflections', subtitle: 'Interactive Practice',
+        gridRange: 6, start: [-4, 3], goal: [4, -3], fuel: 15, parMoves: 2, queueRequired: false,
+        allowed: ['reflect'], asteroids: [[0,0],[0,2],[0,-2],[2,0],[-2,0]], collectibles: [[4, 3]], fuelCells: [], rescues: [], satellites: [], wormholes: [], beacons: [], planets: [],
+        brief: 'Reflect across the y-axis to collect (4, 3), then reflect across the x-axis to dock at (4, -3)!',
+        hint: 'Step 1: Reflect y-axis → (4, 3). Step 2: Reflect x-axis → (4, -3).'
+      }
+    },
+    {
+      id: 'rotations', title: '5. Rotations (90° & 180°)',
+      formula: '90° CCW: (-y, x) | 90° CW: (y, -x) | 180°: (-x, -y)',
+      desc: 'Rotations sweep your spacecraft or satellite formation in a circular arc around a center of rotation.',
+      mission: {
+        id: 'A5', sector: 0, title: 'Academy: Rotations', subtitle: 'Interactive Practice',
+        gridRange: 6, start: [4, 2], goal: [-2, 4], fuel: 15, parMoves: 1, queueRequired: false,
+        allowed: ['rotate'], asteroids: [[2, 2], [1, 2]], collectibles: [], fuelCells: [], rescues: [], satellites: [], wormholes: [], beacons: [], planets: [],
+        brief: 'Rotate your ship 90° counterclockwise (CCW) about the origin (0, 0) from (4, 2) to (-2, 4).',
+        hint: 'Choose Rotate: 90° CCW around center (0, 0).'
+      }
+    },
+    {
+      id: 'pythagoras', title: "6. Pythagoras' Theorem",
+      formula: 'd = √(Δx² + Δy²)',
+      desc: 'Thruster fuel equals straight-line Euclidean distance. Diagonal shortcuts save huge fuel compared to axis-aligned routes!',
+      mission: {
+        id: 'A6', sector: 0, title: 'Academy: Pythagoras', subtitle: 'Interactive Practice',
+        gridRange: 6, start: [-3, -2], goal: [0, 2], fuel: 5.5, parMoves: 1, queueRequired: false,
+        allowed: ['translate', 'goto'], asteroids: [], collectibles: [], fuelCells: [], rescues: [], satellites: [], wormholes: [], beacons: [], planets: [],
+        brief: 'With only 5.5 fuel, fly directly from (-3, -2) to (0, 2). Notice how √(3² + 4²) = 5.0 saves 2.0 fuel over going right then up!',
+        hint: 'Translate by (3, 4) or GOTO (0, 2). Distance = √(9 + 16) = 5.0 fuel.'
+      }
+    }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: 'first_win', name: 'First Contact', desc: 'Complete your first campaign mission.' },
+    { id: 'three_star', name: 'Precision Pilot', desc: 'Earn a 3-star rating on any mission.' },
+    { id: 'sector1', name: 'Sector 1 Cleared', desc: 'Complete all 10 missions in Sector 1.' },
+    { id: 'sector2', name: 'Transform Master', desc: 'Complete all 10 missions in Sector 2.' },
+    { id: 'sector3', name: 'Omega Commander', desc: 'Complete all 10 missions in Sector 3.' },
+    { id: 'formation', name: 'Orbit Architect', desc: 'Align a multi-satellite formation.' },
+    { id: 'pythagoras', name: 'Pythagoras Pro', desc: 'Complete Hypotenuse Shortcut (M21).' },
+    { id: 'academy', name: 'Honor Graduate', desc: 'Complete 3 or more Academy modules.' },
+    { id: 'procedural', name: 'Deep Explorer', desc: 'Complete a procedurally generated mission.' },
+    { id: 'stars60', name: 'Starlight Legend', desc: 'Collect 60 or more campaign stars.' }
+  ];
+
+  /* =========================================================================
+     2. SAFE STORAGE & PROCEDURAL AUDIO SYNTHESIZER
+     ========================================================================= */
+  const STORAGE_KEY = 'cc_game_save_v1';
+  const defaultSave = () => ({
+    stars: {},
+    academyDone: {},
+    achievements: {},
+    procWins: 0,
+    settings: { sound: true, preview: true }
+  });
+
+  let save = defaultSave();
+  function loadSave() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        save = Object.assign(defaultSave(), parsed);
+        save.settings = Object.assign({ sound: true, preview: true }, parsed.settings || {});
+      }
+    } catch (e) { /* sandboxed iframe fallback */ }
+  }
+  function persistSave() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
+  }
+  loadSave();
+
+  const AudioFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!save.settings.sound) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = 'sine', gainVal = 0.08, endFreq = null) {
+      const c = getCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      g.gain.setValueAtTime(gainVal, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(now); osc.stop(now + dur);
+    }
+    return {
+      thrust: () => tone(160, 0.25, 'sawtooth', 0.05, 95),
+      warp: () => { tone(280, 0.35, 'triangle', 0.08, 860); tone(520, 0.3, 'sine', 0.05, 220); },
+      pickup: () => { tone(660, 0.12, 'sine', 0.08); setTimeout(() => tone(990, 0.16, 'sine', 0.08), 80); },
+      hit: () => { tone(110, 0.3, 'sawtooth', 0.11, 45); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.09), i * 110)); },
+      click: () => tone(520, 0.04, 'sine', 0.04)
+    };
+  })();
+
+  /* =========================================================================
+     3. MATHEMATICAL ENGINE
+     ========================================================================= */
+  function applyMathCmd(pos, cmd) {
+    const [x, y] = pos;
+    if (cmd.type === 'goto') {
+      const nx = Number(cmd.x), ny = Number(cmd.y);
+      const dx = nx - x, dy = ny - y;
+      const dist = Math.hypot(dx, dy);
+      return { pos: [nx, ny], cost: dist, mode: 'linear', formula: `GOTO (${nx}, ${ny}) · d = √(${dx}² + ${dy}²) = ${dist.toFixed(2)}` };
+    }
+    if (cmd.type === 'translate') {
+      const dx = Number(cmd.dx), dy = Number(cmd.dy);
+      const nx = x + dx, ny = y + dy;
+      const dist = Math.hypot(dx, dy);
+      return { pos: [nx, ny], cost: dist, mode: 'linear', formula: `Translate (${dx}, ${dy}): (${x}, ${y}) → (${nx}, ${ny}) · d = ${dist.toFixed(2)}` };
+    }
+    if (cmd.type === 'reflect') {
+      const axis = cmd.axis;
+      const k = Number(cmd.k || 0);
+      let nx = x, ny = y, label = '';
+      if (axis === 'y') { nx = -x; ny = y; label = 'y-axis'; }
+      else if (axis === 'x') { nx = x; ny = -y; label = 'x-axis'; }
+      else if (axis === 'y=x') { nx = y; ny = x; label = 'y = x'; }
+      else if (axis === 'y=-x') { nx = -y; ny = -x; label = 'y = -x'; }
+      else if (axis === 'x=k') { nx = 2 * k - x; ny = y; label = `x = ${k}`; }
+      else if (axis === 'y=k') { nx = x; ny = 2 * k - y; label = `y = ${k}`; }
+      return { pos: [nx, ny], cost: 2.0, mode: 'warp', formula: `Reflect across ${label}: (${x}, ${y}) → (${nx}, ${ny}) · 2.0 fuel` };
+    }
+    if (cmd.type === 'rotate') {
+      const ang = Number(cmd.angle);
+      const cx = Number(cmd.cx || 0), cy = Number(cmd.cy || 0);
+      const dx = x - cx, dy = y - cy;
+      let nx = x, ny = y;
+      if (ang === 90) { nx = cx - dy; ny = cy + dx; }
+      else if (ang === -90) { nx = cx + dy; ny = cy - dx; }
+      else if (ang === 180) { nx = cx - dx; ny = cy - dy; }
+      const dir = ang === 90 ? '90° CCW' : (ang === -90 ? '90° CW' : '180°');
+      return { pos: [nx, ny], cost: 2.0, mode: 'warp', formula: `Rotate ${dir} about (${cx}, ${cy}): (${x}, ${y}) → (${nx}, ${ny}) · 2.0 fuel` };
+    }
+    return { pos: [x, y], cost: 0, mode: 'linear', formula: '' };
+  }
+
+  function segCircleHit(x1, y1, x2, y2, cx, cy, r) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const l2 = dx * dx + dy * dy;
+    if (l2 === 0) return Math.hypot(cx - x1, cy - y1) <= r;
+    const t = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / l2));
+    const px = x1 + t * dx, py = y1 + t * dy;
+    return Math.hypot(cx - px, cy - py) <= r;
+  }
+
+  function ptClose(a, b, tol = 0.05) {
+    return Math.hypot(a[0] - b[0], a[1] - b[1]) <= tol;
+  }
+
+  function getQuadrant(x, y) {
+    if (x === 0 && y === 0) return 'Origin (0, 0)';
+    if (x === 0) return 'y-axis';
+    if (y === 0) return 'x-axis';
+    if (x > 0 && y > 0) return 'Quadrant I (+, +)';
+    if (x < 0 && y > 0) return 'Quadrant II (−, +)';
+    if (x < 0 && y < 0) return 'Quadrant III (−, −)';
+    return 'Quadrant IV (+, −)';
+  }
+
+  /* =========================================================================
+     4. APPLICATION STATE
+     ========================================================================= */
+  const state = {
+    mode: 'campaign',
+    mission: null,
+    missionIndex: 0,
+    shipPos: [0, 0],
+    shipAngle: 0,
+    formationPts: null,
+    fuel: 15,
+    maxFuel: 15,
+    moves: 0,
+    collisions: 0,
+    paused: false,
+    busy: false,
+    won: false,
+    trail: [],
+    collectiblesLeft: [],
+    rescuesLeft: [],
+    satellitesLeft: [],
+    fuelCellsLeft: [],
+    queue: [],
+    activeCmdTab: 'goto',
+    cmdDraft: { type: 'goto', x: 0, y: 0, dx: 0, dy: 0, axis: 'y', k: 0, angle: 90, cx: 0, cy: 0 },
+    hoverGrid: null,
+    anim: null,
+    particles: [],
+    flashError: 0,
+    sandboxTool: 'fly',
+    sandboxFormation: false
+  };
+
+  // Starfield
+  const stars = Array.from({ length: 140 }, () => ({
+    x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, p: Math.random() * Math.PI * 2
+  }));
+
+  /* =========================================================================
+     5. DOM REFERENCES
+     ========================================================================= */
+  const $ = id => document.getElementById(id);
+  const canvas = $('cc-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function setLog(msg, kind = 'info') {
+    const el = $('cc-log');
+    el.className = 'cc-log ' + kind;
+    el.textContent = msg;
+  }
+
+  /* =========================================================================
+     6. MISSION LOADING & SANDBOX SETUP
+     ========================================================================= */
+  function loadMission(m, modeOverride = null) {
+    if (modeOverride) state.mode = modeOverride;
+    state.mission = JSON.parse(JSON.stringify(m));
+    state.shipPos = [...m.start];
+    state.shipAngle = 0;
+    state.formationPts = m.formation ? m.formation.map(p => [...p]) : null;
+    state.fuel = m.fuel;
+    state.maxFuel = m.fuel;
+    state.moves = 0;
+    state.collisions = 0;
+    state.paused = false;
+    state.busy = false;
+    state.won = false;
+    state.trail = [[...m.start]];
+    state.collectiblesLeft = (m.collectibles || []).map(p => [...p]);
+    state.rescuesLeft = (m.rescues || []).map(p => [...p]);
+    state.satellitesLeft = (m.satellites || []).map(p => [...p]);
+    state.fuelCellsLeft = (m.fuelCells || []).map(f => ({ pos: [...f.pos], amount: f.amount }));
+    state.queue = [];
+    state.anim = null;
+    state.particles = [];
+    $('cc-pause-curtain').classList.remove('visible');
+    $('cc-hint-box').classList.remove('visible');
+
+    const allowed = m.allowed || ['goto', 'translate', 'reflect', 'rotate'];
+    state.activeCmdTab = allowed[0];
+    state.cmdDraft.type = allowed[0];
+    state.cmdDraft.x = m.start[0];
+    state.cmdDraft.y = m.start[1];
+    state.cmdDraft.dx = 0;
+    state.cmdDraft.dy = 0;
+
+    updateModeTabs();
+    $('cc-sandbox-bar').classList.toggle('visible', state.mode === 'sandbox');
+    renderCommandTabs();
+    renderCommandInputs();
+    renderQueueUI();
+    updateHUD();
+    resizeCanvas();
+    setLog(m.queueRequired ? 'Flight Plan Mode: Queue all required steps, then click Execute Flight Plan.' : 'Ready for launch. Enter your mathematical command.', 'info');
+  }
+
+  function createSandboxMission(useFormation = false) {
+    const m = {
+      id: 'SB', sector: 0, title: 'Sandbox Explorer', subtitle: 'Free Mathematical Grid',
+      gridRange: 8, start: [2, 2], goal: [-4, 4], fuel: 999, parMoves: 99, queueRequired: false,
+      allowed: ['goto', 'translate', 'reflect', 'rotate'],
+      asteroids: [[0, 0], [0, 1], [0, -1]],
+      collectibles: [[-2, 2]], fuelCells: [], rescues: [], satellites: [],
+      wormholes: [], beacons: [{pos: [-4, -2], label: 'A'}, {pos: [4, 2], label: 'B'}], planets: [],
+      brief: 'Experiment freely! Use the top toolbar to place asteroids, crystals, beacons, or wormholes, or toggle Satellite Formation mode.',
+      hint: 'Try combining reflections across y = x with 90° rotations to see geometric symmetries live!'
+    };
+    if (useFormation) {
+      m.formation = [[1, 1], [4, 1], [2, 4]];
+      m.formationTarget = [[-1, 1], [-1, 4], [-4, 2]];
+      m.start = [1, 1];
+    }
+    return m;
+  }
+
+  /* =========================================================================
+     7. PROCEDURAL MISSION GENERATOR (GUARANTEED SOLVABLE)
+     ========================================================================= */
+  function generateProceduralMission(diff, focus) {
+    const R = diff === 'cadet' ? 6 : (diff === 'navigator' ? 7 : 8);
+    const stepsCount = diff === 'cadet' ? 2 : (diff === 'navigator' ? 2 : 3);
+    const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+    let allowed = ['goto', 'translate', 'reflect', 'rotate'];
+    if (focus === 'vectors') allowed = ['translate', 'goto'];
+    else if (focus === 'transforms') allowed = ['reflect', 'rotate', 'translate'];
+    else if (focus === 'pythagoras') allowed = ['translate', 'goto'];
+
+    let start, pathPts, cmds, totalCost;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      start = [randInt(-R + 2, R - 2), randInt(-R + 2, R - 2)];
+      if (start[0] === 0 && start[1] === 0) start = [-3, 2];
+      let cur = [...start];
+      pathPts = [[...cur]];
+      cmds = [];
+      totalCost = 0;
+      let ok = true;
+
+      for (let s = 0; s < stepsCount; s++) {
+        let cmd;
+        if (focus === 'pythagoras') {
+          const triples = [[3,4],[4,3],[-3,4],[3,-4],[-4,3],[4,-3],[-3,-4],[-4,-3]];
+          const valid = triples.filter(([dx,dy]) => Math.abs(cur[0]+dx) <= R-1 && Math.abs(cur[1]+dy) <= R-1);
+          if (!valid.length) { ok = false; break; }
+          const [dx, dy] = valid[randInt(0, valid.length - 1)];
+          cmd = { type: 'translate', dx, dy };
+        } else {
+          const pool = focus === 'transforms' ? ['reflect', 'rotate', 'translate'] :
+                       (focus === 'vectors' ? ['translate'] : ['translate', 'reflect', 'rotate']);
+          const t = pool[randInt(0, pool.length - 1)];
+          if (t === 'reflect') {
+            const axes = ['y', 'x', 'y=x', 'y=-x'];
+            cmd = { type: 'reflect', axis: axes[randInt(0, axes.length - 1)] };
+          } else if (t === 'rotate') {
+            const angs = [90, -90, 180];
+            cmd = { type: 'rotate', angle: angs[randInt(0, angs.length - 1)], cx: 0, cy: 0 };
+          } else {
+            const dx = randInt(-4, 4), dy = randInt(-4, 4);
+            if (dx === 0 && dy === 0) { ok = false; break; }
+            cmd = { type: 'translate', dx, dy };
+          }
+        }
+        const res = applyMathCmd(cur, cmd);
+        const np = res.pos;
+        if (Math.abs(np[0]) > R - 1 || Math.abs(np[1]) > R - 1 || ptClose(np, cur)) { ok = false; break; }
+        if (pathPts.some(p => ptClose(p, np))) { ok = false; break; }
+        cur = np;
+        pathPts.push([...cur]);
+        cmds.push(cmd);
+        totalCost += res.cost;
+      }
+      if (ok && !ptClose(start, pathPts[pathPts.length - 1])) break;
+    }
+
+    const goal = pathPts[pathPts.length - 1];
+    const collectibles = pathPts.slice(1, -1);
+    const fuel = Math.round((totalCost + (diff === 'commander' ? 0.8 : (diff === 'navigator' ? 3.5 : 8.0))) * 10) / 10;
+
+    const asteroids = [];
+    const targetAst = diff === 'cadet' ? 3 : (diff === 'navigator' ? 7 : 11);
+    for (let i = 0; i < 80 && asteroids.length < targetAst; i++) {
+      const ax = randInt(-R + 1, R - 1), ay = randInt(-R + 1, R - 1);
+      if (pathPts.some(p => Math.hypot(p[0] - ax, p[1] - ay) < 1.2)) continue;
+      let blocks = false;
+      for (let s = 0; s < cmds.length; s++) {
+        if (cmds[s].type === 'translate' || cmds[s].type === 'goto') {
+          if (segCircleHit(pathPts[s][0], pathPts[s][1], pathPts[s+1][0], pathPts[s+1][1], ax, ay, 0.75)) {
+            blocks = true; break;
+          }
+        }
+      }
+      if (!blocks && !asteroids.some(a => a[0] === ax && a[1] === ay)) asteroids.push([ax, ay]);
+    }
+
+    const hintSteps = cmds.map((c, i) => {
+      if (c.type === 'translate') return `${i+1}) Vector (${c.dx}, ${c.dy})`;
+      if (c.type === 'reflect') return `${i+1}) Reflect ${c.axis}`;
+      if (c.type === 'rotate') return `${i+1}) Rotate ${c.angle === 90 ? '90° CCW' : (c.angle === -90 ? '90° CW' : '180°')}`;
+      return '';
+    }).join(' → ');
+
+    return {
+      id: 'PROC', sector: 0,
+      title: `Procedural: ${diff.charAt(0).toUpperCase() + diff.slice(1)}`,
+      subtitle: focus.toUpperCase(),
+      gridRange: R, start, goal, fuel, parMoves: stepsCount,
+      queueRequired: diff === 'commander',
+      allowed, asteroids, collectibles, fuelCells: [], rescues: [], satellites: [], wormholes: [], beacons: [], planets: [],
+      brief: `Generated deep-space contract (${diff}). Collect all crystals and dock at (${goal[0]}, ${goal[1]}) within ${fuel} fuel!`,
+      hint: `One verified route: ${hintSteps}.`
+    };
+  }
+
+  /* =========================================================================
+     8. UI RENDERING (HUD, COMMAND COMPOSER, QUEUE, MODALS)
+     ========================================================================= */
+  function updateModeTabs() {
+    document.querySelectorAll('#cc-root .cc-mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === state.mode);
+    });
+  }
+
+  function updateHUD() {
+    const m = state.mission;
+    if (!m) return;
+    $('cc-m-title').textContent = (typeof m.id === 'number' ? `M${String(m.id).padStart(2,'0')}: ` : '') + m.title;
+    $('cc-m-badge').textContent = m.sector ? `Sector ${m.sector}` : m.subtitle;
+    $('cc-m-brief').textContent = m.brief;
+    $('cc-hint-box').textContent = '💡 ' + m.hint;
+    $('cc-plan-badge').style.display = m.queueRequired ? 'inline-block' : 'none';
+    $('cc-form-badge').style.display = state.formationPts ? 'inline-block' : 'none';
+
+    const fuelDisplay = state.mode === 'sandbox' ? '∞' : `${Math.max(0, state.fuel).toFixed(1)} / ${state.maxFuel}`;
+    $('cc-fuel-val').textContent = fuelDisplay;
+    const pct = state.mode === 'sandbox' ? 100 : Math.max(0, Math.min(100, (state.fuel / state.maxFuel) * 100));
+    const bar = $('cc-fuel-bar');
+    bar.style.width = pct + '%';
+    bar.style.background = pct < 25 ? '#f43f5e' : (pct < 50 ? '#f59e0b' : 'linear-gradient(90deg, #10b981, #38bdf8)');
+
+    $('cc-moves-val').textContent = state.mode === 'sandbox' ? `${state.moves}` : `${state.moves} / ${m.parMoves}`;
+    $('cc-quad-val').textContent = getQuadrant(state.shipPos[0], state.shipPos[1]);
+    $('cc-pos-pill').innerHTML = state.formationPts
+      ? `FORMATION: <strong>${state.formationPts.length} Sats</strong>`
+      : `SHIP: <strong>(${state.shipPos[0]}, ${state.shipPos[1]})</strong>`;
+
+    const objEl = $('cc-objectives');
+    objEl.innerHTML = '';
+    if (state.formationPts) {
+      const aligned = isFormationAligned();
+      objEl.innerHTML += `<span class="cc-obj-chip ${aligned ? 'done' : ''}">△ Align ${state.formationPts.length} Satellites</span>`;
+    } else {
+      if (m.collectibles.length) {
+        const done = m.collectibles.length - state.collectiblesLeft.length;
+        objEl.innerHTML += `<span class="cc-obj-chip ${state.collectiblesLeft.length === 0 ? 'done' : ''}">◆ Crystals ${done}/${m.collectibles.length}</span>`;
+      }
+      if (m.rescues.length) {
+        const done = m.rescues.length - state.rescuesLeft.length;
+        objEl.innerHTML += `<span class="cc-obj-chip ${state.rescuesLeft.length === 0 ? 'done' : ''}">🆘 Rescues ${done}/${m.rescues.length}</span>`;
+      }
+      if (m.satellites.length) {
+        const done = m.satellites.length - state.satellitesLeft.length;
+        objEl.innerHTML += `<span class="cc-obj-chip ${state.satellitesLeft.length === 0 ? 'done' : ''}">📡 Repairs ${done}/${m.satellites.length}</span>`;
+      }
+      const docked = ptClose(state.shipPos, m.goal) && state.collectiblesLeft.length === 0 && state.rescuesLeft.length === 0 && state.satellitesLeft.length === 0;
+      objEl.innerHTML += `<span class="cc-obj-chip ${docked ? 'done' : ''}">⚑ Dock (${m.goal[0]}, ${m.goal[1]})</span>`;
+    }
+
+    $('cc-btn-exec').style.display = m.queueRequired ? 'none' : 'inline-flex';
+    updatePreviewFormula();
+  }
+
+  function renderCommandTabs() {
+    const allowed = state.mission ? state.mission.allowed : ['goto', 'translate', 'reflect', 'rotate'];
+    document.querySelectorAll('#cc-cmd-tabs .cc-cmd-tab').forEach(btn => {
+      const t = btn.dataset.cmd;
+      btn.disabled = !allowed.includes(t);
+      btn.classList.toggle('active', state.activeCmdTab === t);
+    });
+  }
+
+  function makeStepper(id, label, val, min, max, onChange) {
+    const row = document.createElement('div');
+    row.className = 'cc-num-row';
+    row.innerHTML = `
+      <span class="cc-num-label">${label}</span>
+      <div class="cc-stepper">
+        <button class="cc-step-btn" type="button" data-d="-1">−</button>
+        <input class="cc-num-input" id="${id}" type="number" step="1" min="${min}" max="${max}" value="${val}">
+        <button class="cc-step-btn" type="button" data-d="1">+</button>
+      </div>`;
+    const inp = row.querySelector('input');
+    const apply = v => {
+      const n = Math.max(min, Math.min(max, Number(v) || 0));
+      inp.value = n;
+      onChange(n);
+      updatePreviewFormula();
+    };
+    inp.addEventListener('input', () => { onChange(Number(inp.value) || 0); updatePreviewFormula(); });
+    row.querySelectorAll('.cc-step-btn').forEach(b => {
+      b.addEventListener('click', () => { AudioFX.click(); apply((Number(inp.value) || 0) + Number(b.dataset.d)); });
+    });
+    return row;
+  }
+
+  function renderCommandInputs() {
+    const wrap = $('cc-cmd-fields');
+    wrap.innerHTML = '';
+    const R = state.mission ? state.mission.gridRange : 8;
+    const t = state.activeCmdTab;
+    state.cmdDraft.type = t;
+
+    if (t === 'goto') {
+      wrap.appendChild(makeStepper('cc-in-x', 'x-coord', state.cmdDraft.x, -R, R, v => state.cmdDraft.x = v));
+      wrap.appendChild(makeStepper('cc-in-y', 'y-coord', state.cmdDraft.y, -R, R, v => state.cmdDraft.y = v));
+    } else if (t === 'translate') {
+      const box = document.createElement('div');
+      box.className = 'cc-vector-box';
+      box.innerHTML = `<span class="cc-vec-bracket">(</span><div class="cc-vec-fields"></div><span class="cc-vec-bracket">)</span>`;
+      const fields = box.querySelector('.cc-vec-fields');
+      fields.appendChild(makeStepper('cc-in-dx', 'Δx (right)', state.cmdDraft.dx, -2*R, 2*R, v => state.cmdDraft.dx = v));
+      fields.appendChild(makeStepper('cc-in-dy', 'Δy (up)', state.cmdDraft.dy, -2*R, 2*R, v => state.cmdDraft.dy = v));
+      wrap.appendChild(box);
+    } else if (t === 'reflect') {
+      const row = document.createElement('div');
+      row.className = 'cc-num-row';
+      row.innerHTML = `
+        <span class="cc-num-label">Mirror Line</span>
+        <select id="cc-in-axis" class="cc-select">
+          <option value="y">y-axis (x = 0)</option>
+          <option value="x">x-axis (y = 0)</option>
+          <option value="y=x">Diagonal y = x</option>
+          <option value="y=-x">Diagonal y = −x</option>
+          <option value="x=k">Vertical line x = k</option>
+          <option value="y=k">Horizontal line y = k</option>
+        </select>`;
+      const sel = row.querySelector('select');
+      sel.value = state.cmdDraft.axis;
+      wrap.appendChild(row);
+      const kWrap = document.createElement('div');
+      wrap.appendChild(kWrap);
+      const renderK = () => {
+        kWrap.innerHTML = '';
+        if (state.cmdDraft.axis === 'x=k' || state.cmdDraft.axis === 'y=k') {
+          kWrap.appendChild(makeStepper('cc-in-k', 'Line k =', state.cmdDraft.k, -R, R, v => state.cmdDraft.k = v));
+        }
+      };
+      sel.addEventListener('change', () => { state.cmdDraft.axis = sel.value; renderK(); updatePreviewFormula(); });
+      renderK();
+    } else if (t === 'rotate') {
+      const row = document.createElement('div');
+      row.className = 'cc-num-row';
+      row.innerHTML = `
+        <span class="cc-num-label">Rotation</span>
+        <select id="cc-in-ang" class="cc-select">
+          <option value="90">90° Counterclockwise (CCW)</option>
+          <option value="-90">90° Clockwise (CW)</option>
+          <option value="180">180° Half-Turn</option>
+        </select>`;
+      const sel = row.querySelector('select');
+      sel.value = String(state.cmdDraft.angle);
+      sel.addEventListener('change', () => { state.cmdDraft.angle = Number(sel.value); updatePreviewFormula(); });
+      wrap.appendChild(row);
+      wrap.appendChild(makeStepper('cc-in-cx', 'Center cx', state.cmdDraft.cx, -R, R, v => state.cmdDraft.cx = v));
+      wrap.appendChild(makeStepper('cc-in-cy', 'Center cy', state.cmdDraft.cy, -R, R, v => state.cmdDraft.cy = v));
+    }
+    updatePreviewFormula();
+  }
+
+  function getCurrentCmdFromDraft() {
+    const d = state.cmdDraft;
+    if (d.type === 'goto') return { type: 'goto', x: Number(d.x), y: Number(d.y) };
+    if (d.type === 'translate') return { type: 'translate', dx: Number(d.dx), dy: Number(d.dy) };
+    if (d.type === 'reflect') return { type: 'reflect', axis: d.axis, k: Number(d.k || 0) };
+    return { type: 'rotate', angle: Number(d.angle), cx: Number(d.cx || 0), cy: Number(d.cy || 0) };
+  }
+
+  function formatCmdShort(c) {
+    if (c.type === 'goto') return `GOTO (${c.x}, ${c.y})`;
+    if (c.type === 'translate') return `VEC (${c.dx >= 0 ? '+'+c.dx : c.dx}, ${c.dy >= 0 ? '+'+c.dy : c.dy})`;
+    if (c.type === 'reflect') {
+      const map = { y: 'y-axis', x: 'x-axis', 'y=x': 'y=x', 'y=-x': 'y=−x', 'x=k': `x=${c.k}`, 'y=k': `y=${c.k}` };
+      return `REFLECT ${map[c.axis]}`;
+    }
+    const dir = c.angle === 90 ? '90° CCW' : (c.angle === -90 ? '90° CW' : '180°');
+    return `ROT ${dir} @(${c.cx},${c.cy})`;
+  }
+
+  function getSimulatedTailPos() {
+    let pos = [...state.shipPos];
+    for (const c of state.queue) {
+      pos = applyMathCmd(pos, c).pos;
+      if (state.mission && state.mission.wormholes) {
+        const wh = state.mission.wormholes.find(w => ptClose(pos, w.pos));
+        if (wh) pos = applyMathCmd(pos, wh.transform).pos;
+      }
+    }
+    return pos;
+  }
+
+  function updatePreviewFormula() {
+    const tail = getSimulatedTailPos();
+    const cmd = getCurrentCmdFromDraft();
+    const res = applyMathCmd(tail, cmd);
+    $('cc-cost-est').textContent = `Est: ${res.cost.toFixed(2)} fuel`;
+    $('cc-formula-banner').textContent = res.formula;
+  }
+
+  function renderQueueUI() {
+    const list = $('cc-queue-list');
+    $('cc-q-count').textContent = state.queue.length;
+    $('cc-q-exec-row').style.display = state.queue.length > 0 ? 'flex' : 'none';
+    if (!state.queue.length) {
+      list.innerHTML = `<div style="font-size:11.5px;color:#64748b;padding:4px 0;">No queued steps. Add commands to plan multi-step sequences.</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    state.queue.forEach((c, idx) => {
+      const item = document.createElement('div');
+      item.className = 'cc-queue-item';
+      item.innerHTML = `<span><strong style="color:#a855f7">${idx+1}.</strong> ${formatCmdShort(c)}</span><button class="cc-queue-del" title="Remove">✕</button>`;
+      item.querySelector('button').addEventListener('click', () => {
+        state.queue.splice(idx, 1);
+        renderQueueUI();
+        updatePreviewFormula();
+      });
+      list.appendChild(item);
+    });
+  }
+
+  /* =========================================================================
+     9. EXECUTION ENGINE & PEDAGOGICAL FEEDBACK
+     ========================================================================= */
+  function isFormationAligned() {
+    if (!state.formationPts || !state.mission.formationTarget) return false;
+    return state.mission.formationTarget.every(t => state.formationPts.some(p => ptClose(p, t)));
+  }
+
+  async function executeSequence(cmds) {
+    if (state.busy || state.paused || !cmds.length) return;
+    state.busy = true;
+    const m = state.mission;
+    const R = m.gridRange;
+
+    for (let i = 0; i < cmds.length; i++) {
+      const cmd = cmds[i];
+      if (state.formationPts) {
+        const nextPts = [];
+        let cost = 0;
+        let oob = null;
+        for (const p of state.formationPts) {
+          const r = applyMathCmd(p, cmd);
+          cost = r.cost;
+          if (Math.abs(r.pos[0]) > R || Math.abs(r.pos[1]) > R) oob = r.pos;
+          nextPts.push(r.pos);
+        }
+        if (oob) {
+          AudioFX.hit();
+          state.flashError = 1;
+          setLog(`Perimeter breach! Satellite would move to (${oob[0]}, ${oob[1]}), outside ±${R}. Check your transformation rule.`, 'error');
+          state.busy = false;
+          return;
+        }
+        if (state.mode !== 'sandbox' && state.fuel + 1e-6 < cost) {
+          AudioFX.hit();
+          setLog(`Insufficient fuel! Command requires ${cost.toFixed(2)} fuel, only ${state.fuel.toFixed(2)} left.`, 'error');
+          state.busy = false;
+          return;
+        }
+        if (cmd.type === 'reflect' || cmd.type === 'rotate') AudioFX.warp(); else AudioFX.thrust();
+        await animateFormationStep(state.formationPts, nextPts, cmd);
+        state.formationPts = nextPts;
+        state.shipPos = [...nextPts[0]];
+        if (state.mode !== 'sandbox') state.fuel = Math.max(0, state.fuel - cost);
+        state.moves++;
+        updateHUD();
+        if (isFormationAligned()) {
+          handleVictory();
+          state.busy = false;
+          return;
+        }
+      } else {
+        const from = [...state.shipPos];
+        const res = applyMathCmd(from, cmd);
+        const to = res.pos;
+
+        if (Math.abs(to[0]) > R || Math.abs(to[1]) > R) {
+          AudioFX.hit();
+          state.flashError = 1;
+          setLog(`Out of sector bounds! Target (${to[0]}, ${to[1]}) exceeds grid range −${R} to +${R}.`, 'error');
+          state.busy = false;
+          return;
+        }
+
+        if (state.mode !== 'sandbox' && state.fuel + 1e-6 < res.cost) {
+          AudioFX.hit();
+          state.flashError = 1;
+          const dx = Math.abs(to[0] - from[0]), dy = Math.abs(to[1] - from[1]);
+          let tip = '';
+          if (dx > 0 && dy > 0) tip = ` Distance √(${dx}² + ${dy}²) = ${res.cost.toFixed(2)}.`;
+          setLog(`Out of fuel! Need ${res.cost.toFixed(2)} fuel but only ${state.fuel.toFixed(2)} left.${tip} Look for a Fuel Cell or shorter diagonal route!`, 'error');
+          state.busy = false;
+          return;
+        }
+
+        let hitAst = null;
+        if (res.mode === 'linear') {
+          for (const a of m.asteroids) {
+            if (segCircleHit(from[0], from[1], to[0], to[1], a[0], a[1], 0.42)) {
+              hitAst = a; break;
+            }
+          }
+        } else {
+          for (const a of m.asteroids) {
+            if (ptClose(to, a, 0.42)) { hitAst = a; break; }
+          }
+        }
+
+        if (hitAst) {
+          state.collisions++;
+          AudioFX.hit();
+          state.flashError = 1;
+          spawnSparks(hitAst[0], hitAst[1], '#f43f5e', 24);
+          setLog(`Hull impact! Your path from (${from[0]}, ${from[1]}) to (${to[0]}, ${to[1]}) struck the asteroid at (${hitAst[0]}, ${hitAst[1]}). Go around or use a Reflection/Rotation warp!`, 'error');
+          state.busy = false;
+          return;
+        }
+
+        if (res.mode === 'warp') AudioFX.warp(); else AudioFX.thrust();
+        await animateShipStep(from, to, cmd, res.mode);
+
+        state.shipPos = [...to];
+        state.trail.push([...to]);
+        if (state.mode !== 'sandbox') state.fuel = Math.max(0, state.fuel - res.cost);
+        state.moves++;
+        setLog(res.formula, 'info');
+
+        checkPickups(state.shipPos);
+
+        const wh = (m.wormholes || []).find(w => ptClose(state.shipPos, w.pos));
+        if (wh) {
+          const wRes = applyMathCmd(state.shipPos, wh.transform);
+          AudioFX.warp();
+          setLog(`Wormhole triggered! Applied ${wh.label}: (${state.shipPos[0]}, ${state.shipPos[1]}) → (${wRes.pos[0]}, ${wRes.pos[1]})`, 'success');
+          await animateShipStep(state.shipPos, wRes.pos, wh.transform, 'warp');
+          state.shipPos = [...wRes.pos];
+          state.trail.push([...wRes.pos]);
+          checkPickups(state.shipPos);
+        }
+
+        updateHUD();
+
+        if (state.mode !== 'sandbox' && ptClose(state.shipPos, m.goal)) {
+          if (state.collectiblesLeft.length === 0 && state.rescuesLeft.length === 0 && state.satellitesLeft.length === 0) {
+            handleVictory();
+            state.busy = false;
+            return;
+          } else {
+            setLog(`Docked at (${m.goal[0]}, ${m.goal[1]}), but mission objectives remain! Collect all crystals, rescues, and repairs first.`, 'error');
+          }
+        }
+      }
+    }
+
+    if (state.mode !== 'sandbox' && !state.won && !state.formationPts) {
+      const g = m.goal;
+      const dx = g[0] - state.shipPos[0], dy = g[1] - state.shipPos[1];
+      if (!ptClose(state.shipPos, g)) {
+        const qShip = getQuadrant(state.shipPos[0], state.shipPos[1]);
+        const qGoal = getQuadrant(g[0], g[1]);
+        if (m.queueRequired) {
+          setLog(`Flight plan ended at (${state.shipPos[0]}, ${state.shipPos[1]}) [${qShip}]. Station is at (${g[0]}, ${g[1]}) [${qGoal}], vector (${dx}, ${dy}) away. Press Restart (↻) to refine your plan!`, 'error');
+        }
+      }
+    } else if (state.formationPts && !isFormationAligned() && m.queueRequired) {
+      setLog(`Formation did not align with all target orbital slots. Press Restart (↻) and double-check the order of transformations!`, 'error');
+    }
+
+    state.busy = false;
+  }
+
+  function checkPickups(pos) {
+    const ci = state.collectiblesLeft.findIndex(c => ptClose(pos, c));
+    if (ci !== -1) {
+      state.collectiblesLeft.splice(ci, 1);
+      AudioFX.pickup();
+      spawnSparks(pos[0], pos[1], '#38bdf8', 20);
+      setLog(`Energy Crystal collected at (${pos[0]}, ${pos[1]})!`, 'success');
+    }
+    const ri = state.rescuesLeft.findIndex(r => ptClose(pos, r));
+    if (ri !== -1) {
+      state.rescuesLeft.splice(ri, 1);
+      AudioFX.pickup();
+      spawnSparks(pos[0], pos[1], '#10b981', 22);
+      setLog(`Crew rescued at (${pos[0]}, ${pos[1]})!`, 'success');
+    }
+    const si = state.satellitesLeft.findIndex(s => ptClose(pos, s));
+    if (si !== -1) {
+      state.satellitesLeft.splice(si, 1);
+      AudioFX.pickup();
+      spawnSparks(pos[0], pos[1], '#fbbf24', 22);
+      setLog(`Relay Satellite repaired at (${pos[0]}, ${pos[1]})!`, 'success');
+    }
+    const fi = state.fuelCellsLeft.findIndex(f => ptClose(pos, f.pos));
+    if (fi !== -1) {
+      const cell = state.fuelCellsLeft.splice(fi, 1)[0];
+      state.fuel += cell.amount;
+      state.maxFuel = Math.max(state.maxFuel, state.fuel);
+      AudioFX.pickup();
+      spawnSparks(pos[0], pos[1], '#f59e0b', 20);
+      setLog(`Refueled +${cell.amount} fuel at (${pos[0]}, ${pos[1]})!`, 'success');
+    }
+  }
+
+  function handleVictory() {
+    state.won = true;
+    AudioFX.win();
+    spawnSparks(state.shipPos[0], state.shipPos[1], '#10b981', 36);
+
+    const m = state.mission;
+    let starsEarned = 1;
+    if (state.moves <= m.parMoves || state.collisions === 0) starsEarned = 2;
+    if (state.moves <= m.parMoves && state.collisions === 0) starsEarned = 3;
+
+    if (state.mode === 'campaign' && typeof m.id === 'number') {
+      save.stars[m.id] = Math.max(save.stars[m.id] || 0, starsEarned);
+      unlockAchievement('first_win');
+      if (starsEarned === 3) unlockAchievement('three_star');
+      if (m.formation) unlockAchievement('formation');
+      if (m.id === 21) unlockAchievement('pythagoras');
+      if ([1,2,3,4,5,6,7,8,9,10].every(id => save.stars[id])) unlockAchievement('sector1');
+      if ([11,12,13,14,15,16,17,18,19,20].every(id => save.stars[id])) unlockAchievement('sector2');
+      if ([21,22,23,24,25,26,27,28,29,30].every(id => save.stars[id])) unlockAchievement('sector3');
+      const totalStars = Object.values(save.stars).reduce((a, b) => a + b, 0);
+      if (totalStars >= 60) unlockAchievement('stars60');
+      persistSave();
+    } else if (state.mode === 'academy') {
+      save.academyDone[m.id] = true;
+      if (Object.keys(save.academyDone).length >= 3) unlockAchievement('academy');
+      persistSave();
+    } else if (state.mode === 'procedural') {
+      save.procWins = (save.procWins || 0) + 1;
+      unlockAchievement('procedural');
+      persistSave();
+    }
+
+    $('cc-vic-title').textContent = state.mode === 'campaign' ? `MISSION ${m.id} COMPLETE!` : 'MISSION COMPLETE!';
+    $('cc-vic-stars').textContent = '★'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
+    $('cc-vic-moves').textContent = `${state.moves} / ${m.parMoves}`;
+    $('cc-vic-fuel').textContent = state.fuel.toFixed(1);
+    $('cc-vic-msg').textContent = starsEarned === 3
+      ? 'Flawless mathematical navigation! Zero collisions and optimal efficiency.'
+      : (starsEarned === 2 ? 'Great flying! Match Par moves with zero collisions for 3 stars.' : 'Objective achieved! Try optimizing your route for higher stars.');
+    $('cc-vic-next').textContent = state.mode === 'campaign' && m.id < MISSIONS.length ? 'Next Mission ▶' : (state.mode === 'procedural' ? 'New Procedural ▶' : 'Continue ▶');
+    $('cc-modal-victory').classList.add('open');
+  }
+
+  function unlockAchievement(id) {
+    if (!save.achievements[id]) {
+      save.achievements[id] = true;
+      persistSave();
+    }
+  }
+
+  /* =========================================================================
+     10. ANIMATION HELPERS
+     ========================================================================= */
+  function animateShipStep(from, to, cmd, mode) {
+    return new Promise(resolve => {
+      const dur = mode === 'warp' ? 680 : Math.max(420, Math.min(950, Math.hypot(to[0]-from[0], to[1]-from[1]) * 115));
+      state.anim = { kind: 'ship', from, to, cmd, mode, start: performance.now(), dur, resolve };
+    });
+  }
+
+  function animateFormationStep(fromPts, toPts, cmd) {
+    return new Promise(resolve => {
+      state.anim = { kind: 'formation', fromPts, toPts, cmd, start: performance.now(), dur: 750, resolve };
+    });
+  }
+
+  function spawnSparks(wx, wy, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 0.08 + 0.02;
+      state.particles.push({ x: wx, y: wy, vx: Math.cos(a)*spd, vy: Math.sin(a)*spd, life: 1, color });
+    }
+  }
+
+  /* =========================================================================
+     11. HTML5 CANVAS RENDERER (EXACT CARTESIAN -> SCREEN MAPPING)
+     ========================================================================= */
+  let view = { cx: 0, cy: 0, scale: 30, w: 600, h: 600 };
+
+  function worldToScreen(wx, wy) {
+    return [view.cx + wx * view.scale, view.cy - wy * view.scale];
+  }
+  function screenToWorld(sx, sy) {
+    return [(sx - view.cx) / view.scale, (view.cy - sy) / view.scale];
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    view.w = rect.width;
+    view.h = rect.height;
+    const R = state.mission ? state.mission.gridRange : 8;
+    const pad = 42;
+    view.scale = Math.max(14, Math.min((view.w - pad * 2) / (R * 2), (view.h - pad * 2) / (R * 2)));
+    view.cx = view.w / 2;
+    view.cy = view.h / 2;
+  }
+
+  function drawMirrorLine(axis, k, color = 'rgba(232, 121, 249, 0.85)') {
+    const R = state.mission.gridRange + 0.6;
+    let p1, p2;
+    if (axis === 'y') { p1 = [0, -R]; p2 = [0, R]; }
+    else if (axis === 'x') { p1 = [-R, 0]; p2 = [R, 0]; }
+    else if (axis === 'y=x') { p1 = [-R, -R]; p2 = [R, R]; }
+    else if (axis === 'y=-x') { p1 = [-R, R]; p2 = [R, -R]; }
+    else if (axis === 'x=k') { p1 = [k, -R]; p2 = [k, R]; }
+    else if (axis === 'y=k') { p1 = [-R, k]; p2 = [R, k]; }
+    else return;
+    const [x1, y1] = worldToScreen(p1[0], p1[1]);
+    const [x2, y2] = worldToScreen(p2[0], p2[1]);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 6]);
+    ctx.shadowColor = '#e879f9';
+    ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRotationArc(from, cmd, color = 'rgba(56, 189, 248, 0.85)') {
+    const cx = Number(cmd.cx || 0), cy = Number(cmd.cy || 0);
+    const [scx, scy] = worldToScreen(cx, cy);
+    const r = Math.hypot(from[0] - cx, from[1] - cy) * view.scale;
+    const startAng = Math.atan2(-(from[1] - cy), from[0] - cx);
+    const sweep = -(cmd.angle * Math.PI) / 180;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.arc(scx, scy, r, startAng, startAng + sweep, cmd.angle > 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(scx, scy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawShip(wx, wy, angle, alpha = 1) {
+    const [sx, sy] = worldToScreen(wx, wy);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(sx, sy);
+    ctx.rotate(angle);
+    const sz = Math.max(10, Math.min(16, view.scale * 0.42));
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#e0f2fe';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(sz, 0);
+    ctx.lineTo(-sz * 0.75, -sz * 0.65);
+    ctx.lineTo(-sz * 0.4, 0);
+    ctx.lineTo(-sz * 0.75, sz * 0.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.ellipse(sz * 0.15, 0, sz * 0.28, sz * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderFrame(now) {
+    requestAnimationFrame(renderFrame);
+    if (!state.mission) return;
+    const m = state.mission;
+    const R = m.gridRange;
+    const t = now * 0.001;
+
+    let drawPos = [...state.shipPos];
+    let drawFormPts = state.formationPts ? state.formationPts.map(p => [...p]) : null;
+    if (state.anim && !state.paused) {
+      const p = Math.min(1, (now - state.anim.start) / state.anim.dur);
+      const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      if (state.anim.kind === 'ship') {
+        const { from, to, cmd, mode } = state.anim;
+        if (cmd.type === 'rotate') {
+          const cx = cmd.cx || 0, cy = cmd.cy || 0;
+          const r = Math.hypot(from[0] - cx, from[1] - cy);
+          const a0 = Math.atan2(from[1] - cy, from[0] - cx);
+          const da = (cmd.angle * Math.PI) / 180;
+          const a = a0 + da * ease;
+          drawPos = [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+          state.shipAngle = -(a + (da > 0 ? Math.PI/2 : -Math.PI/2));
+        } else {
+          drawPos = [from[0] + (to[0] - from[0]) * ease, from[1] + (to[1] - from[1]) * ease];
+          state.shipAngle = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
+        }
+        if (Math.random() < 0.6) spawnSparks(drawPos[0], drawPos[1], mode === 'warp' ? '#c084fc' : '#38bdf8', 1);
+      } else if (state.anim.kind === 'formation') {
+        const { fromPts, toPts, cmd } = state.anim;
+        drawFormPts = fromPts.map((fp, idx) => {
+          if (cmd.type === 'rotate') {
+            const cx = cmd.cx || 0, cy = cmd.cy || 0;
+            const r = Math.hypot(fp[0] - cx, fp[1] - cy);
+            const a0 = Math.atan2(fp[1] - cy, fp[0] - cx);
+            const a = a0 + ((cmd.angle * Math.PI) / 180) * ease;
+            return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+          }
+          const tp = toPts[idx];
+          return [fp[0] + (tp[0] - fp[0]) * ease, fp[1] + (tp[1] - fp[1]) * ease];
+        });
+      }
+      if (p >= 1) {
+        const done = state.anim.resolve;
+        state.anim = null;
+        done();
+      }
+    }
+
+    ctx.fillStyle = '#050a14';
+    ctx.fillRect(0, 0, view.w, view.h);
+
+    const grad = ctx.createRadialGradient(view.w * 0.25, view.h * 0.25, 10, view.w * 0.5, view.h * 0.5, view.w * 0.8);
+    grad.addColorStop(0, 'rgba(30, 58, 138, 0.22)');
+    grad.addColorStop(0.5, 'rgba(88, 28, 135, 0.10)');
+    grad.addColorStop(1, 'rgba(5, 10, 20, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, view.w, view.h);
+
+    for (const s of stars) {
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.8 + s.p));
+      ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * view.w, s.y * view.h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (const pl of (m.planets || [])) {
+      const [px, py] = worldToScreen(pl.pos[0], pl.pos[1]);
+      const pr = pl.r * view.scale;
+      const pg = ctx.createRadialGradient(px - pr*0.3, py - pr*0.3, pr*0.1, px, py, pr);
+      pg.addColorStop(0, pl.color);
+      pg.addColorStop(1, '#090d1a');
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    const [gxMin, gyMax] = worldToScreen(-R, -R);
+    const [gxMax, gyMin] = worldToScreen(R, R);
+
+    ctx.save();
+    ctx.font = '700 13px sans-serif';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.textAlign = 'center';
+    const qOff = R * 0.55;
+    [['Q I (+,+)', qOff, qOff], ['Q II (−,+)', -qOff, qOff], ['Q III (−,−)', -qOff, -qOff], ['Q IV (+,−)', qOff, -qOff]].forEach(([lbl, qx, qy]) => {
+      const [sx, sy] = worldToScreen(qx, qy);
+      ctx.fillText(lbl, sx, sy);
+    });
+    ctx.restore();
+
+    ctx.lineWidth = 1;
+    for (let i = -R; i <= R; i++) {
+      const [sx] = worldToScreen(i, 0);
+      const [, sy] = worldToScreen(0, i);
+      ctx.strokeStyle = i === 0 ? 'rgba(56, 189, 248, 0.85)' : 'rgba(56, 189, 248, 0.13)';
+      ctx.lineWidth = i === 0 ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(sx, gyMin); ctx.lineTo(sx, gyMax); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gxMin, sy); ctx.lineTo(gxMax, sy); ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 12px monospace';
+    ctx.fillText('x', gxMax + 10, view.cy + 4);
+    ctx.fillText('y', view.cx + 7, gyMin - 8);
+    ctx.font = '600 10px monospace';
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.72)';
+    const stepLbl = R > 8 ? 2 : 1;
+    for (let i = -R; i <= R; i += stepLbl) {
+      if (i === 0) continue;
+      const [sx] = worldToScreen(i, 0);
+      const [, sy] = worldToScreen(0, i);
+      ctx.textAlign = 'center';
+      ctx.fillText(String(i), sx, view.cy + 14);
+      ctx.textAlign = 'right';
+      ctx.fillText(String(i), view.cx - 6, sy + 3);
+    }
+    ctx.fillText('0', view.cx - 5, view.cy + 13);
+    ctx.restore();
+
+    if (m.beacons && m.beacons.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < m.beacons.length - 1; i++) {
+        const [x1, y1] = worldToScreen(m.beacons[i].pos[0], m.beacons[i].pos[1]);
+        const [x2, y2] = worldToScreen(m.beacons[i+1].pos[0], m.beacons[i+1].pos[1]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (const b of (m.beacons || [])) {
+      const [bx, by] = worldToScreen(b.pos[0], b.pos[1]);
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 11px monospace';
+      ctx.fillText(`${b.label}(${b.pos[0]},${b.pos[1]})`, bx + 10, by - 6);
+      ctx.restore();
+    }
+
+    for (const a of (m.asteroids || [])) {
+      const [ax, ay] = worldToScreen(a[0], a[1]);
+      const ar = Math.max(7, view.scale * 0.36);
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(t * 0.3 + a[0] * 1.1 + a[1] * 0.7);
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let k = 0; k < 7; k++) {
+        const ang = (k / 7) * Math.PI * 2;
+        const rad = ar * (0.78 + 0.25 * Math.sin(k * 2.3 + a[0]));
+        const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const wh of (m.wormholes || [])) {
+      const [wx, wy] = worldToScreen(wh.pos[0], wh.pos[1]);
+      const wr = Math.max(11, view.scale * 0.44);
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(-t * 1.8);
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#a855f7';
+      ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(0, 0, wr, 0, Math.PI * 1.65); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(0, 0, wr * 0.6, Math.PI * 0.5, Math.PI * 2.1); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(wh.label, wx, wy - wr - 5);
+      ctx.restore();
+    }
+
+    for (const fc of state.fuelCellsLeft) {
+      const [fx, fy] = worldToScreen(fc.pos[0], fc.pos[1]);
+      ctx.save();
+      ctx.fillStyle = '#f59e0b';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 10;
+      ctx.fillRect(fx - 7, fy - 9, 14, 18);
+      ctx.fillStyle = '#050a14';
+      ctx.font = '800 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('F', fx, fy + 4);
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = '700 10px monospace';
+      ctx.fillText(`+${fc.amount}`, fx, fy - 12);
+      ctx.restore();
+    }
+
+    for (const c of state.collectiblesLeft) {
+      const [cx, cy] = worldToScreen(c[0], c[1]);
+      const bob = Math.sin(t * 3 + c[0]) * 2;
+      ctx.save();
+      ctx.translate(cx, cy + bob);
+      ctx.fillStyle = '#38bdf8';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(0, -10); ctx.lineTo(8, 0); ctx.lineTo(0, 10); ctx.lineTo(-8, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    for (const r of state.rescuesLeft) {
+      const [rx, ry] = worldToScreen(r[0], r[1]);
+      const pulse = 9 + Math.sin(t * 5) * 3;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(rx, ry, pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(rx, ry, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SOS', rx, ry - 13);
+      ctx.restore();
+    }
+
+    for (const s of state.satellitesLeft) {
+      const [sx, sy] = worldToScreen(s[0], s[1]);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(-12, -3, 24, 6);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('REPAIR', 0, -10);
+      ctx.restore();
+    }
+
+    if (!state.formationPts && m.goal) {
+      const [gx, gy] = worldToScreen(m.goal[0], m.goal[1]);
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(t * 0.7);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#10b981';
+      ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(15, 0); ctx.moveTo(0, -15); ctx.lineTo(0, 15); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '700 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`DOCK (${m.goal[0]},${m.goal[1]})`, gx, gy - 17);
+      ctx.restore();
+    }
+
+    if (drawFormPts && m.formationTarget) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      m.formationTarget.forEach((p, idx) => {
+        const [sx, sy] = worldToScreen(p[0], p[1]);
+        if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      m.formationTarget.forEach(p => {
+        const [sx, sy] = worldToScreen(p[0], p[1]);
+        ctx.strokeStyle = '#10b981';
+        ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      drawFormPts.forEach((p, idx) => {
+        const [sx, sy] = worldToScreen(p[0], p[1]);
+        if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      drawFormPts.forEach((p, idx) => {
+        const [sx, sy] = worldToScreen(p[0], p[1]);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '700 10px monospace';
+        ctx.fillText(`S${idx+1}`, sx + 8, sy - 6);
+      });
+      ctx.restore();
+    }
+
+    if (!state.formationPts && state.trail.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      state.trail.forEach((p, idx) => {
+        const [sx, sy] = worldToScreen(p[0], p[1]);
+        if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (save.settings.preview && !state.anim) {
+      const previewCmds = [...state.queue, getCurrentCmdFromDraft()];
+      if (state.formationPts) {
+        let fPts = state.formationPts.map(p => [...p]);
+        previewCmds.forEach(c => {
+          if (c.type === 'reflect') drawMirrorLine(c.axis, c.k);
+          if (c.type === 'rotate') drawRotationArc(fPts[0], c);
+          fPts = fPts.map(p => applyMathCmd(p, c).pos);
+        });
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        fPts.forEach((p, idx) => {
+          const [sx, sy] = worldToScreen(p[0], p[1]);
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.closePath(); ctx.stroke();
+        ctx.restore();
+      } else {
+        let cur = [...state.shipPos];
+        previewCmds.forEach((c, idx) => {
+          const isDraft = idx === previewCmds.length - 1;
+          const res = applyMathCmd(cur, c);
+          if (c.type === 'reflect') drawMirrorLine(c.axis, c.k, isDraft ? 'rgba(232, 121, 249, 0.7)' : 'rgba(232, 121, 249, 0.35)');
+          if (c.type === 'rotate') drawRotationArc(cur, c, isDraft ? 'rgba(56, 189, 248, 0.75)' : 'rgba(56, 189, 248, 0.35)');
+          const [x1, y1] = worldToScreen(cur[0], cur[1]);
+          const [x2, y2] = worldToScreen(res.pos[0], res.pos[1]);
+          ctx.save();
+          ctx.strokeStyle = isDraft ? 'rgba(251, 191, 36, 0.78)' : 'rgba(168, 85, 247, 0.8)';
+          ctx.lineWidth = isDraft ? 2 : 2.5;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = isDraft ? '#fbbf24' : '#c084fc';
+          ctx.beginPath(); ctx.arc(x2, y2, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          cur = res.pos;
+          const wh = (m.wormholes || []).find(w => ptClose(cur, w.pos));
+          if (wh) cur = applyMathCmd(cur, wh.transform).pos;
+        });
+      }
+    }
+
+    if (state.anim && state.anim.cmd.type === 'reflect') drawMirrorLine(state.anim.cmd.axis, state.anim.cmd.k);
+    if (state.anim && state.anim.cmd.type === 'rotate') drawRotationArc(state.anim.kind === 'ship' ? state.anim.from : state.anim.fromPts[0], state.anim.cmd);
+
+    if (!state.formationPts) {
+      drawShip(drawPos[0], drawPos[1], state.shipAngle);
+    }
+
+    if (state.hoverGrid) {
+      const [hx, hy] = worldToScreen(state.hoverGrid[0], state.hoverGrid[1]);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.03;
+      if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+      const [px, py] = worldToScreen(pt.x, pt.y);
+      ctx.save();
+      ctx.globalAlpha = pt.life;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    if (state.flashError > 0) {
+      ctx.fillStyle = `rgba(244, 63, 94, ${(state.flashError * 0.22).toFixed(2)})`;
+      ctx.fillRect(0, 0, view.w, view.h);
+      state.flashError = Math.max(0, state.flashError - 0.04);
+    }
+  }
+
+  /* =========================================================================
+     12. MODALS BUILDERS (MISSIONS, ACADEMY, ACHIEVEMENTS)
+     ========================================================================= */
+  function openMissionsModal() {
+    const body = $('cc-mission-list');
+    body.innerHTML = '';
+    const totalStars = Object.values(save.stars).reduce((a, b) => a + b, 0);
+    $('cc-total-stars').textContent = `★ ${totalStars} / 90`;
+
+    const sectors = [
+      { id: 1, name: 'Sector 1: Coordinates, Navigation & Translations (Levels 1–10)' },
+      { id: 2, name: 'Sector 2: Reflections, Rotations & Sequences (Levels 11–20)' },
+      { id: 3, name: 'Sector 3: Combined Transforms, Fuel & Pythagoras (Levels 21–30)' }
+    ];
+    sectors.forEach(sec => {
+      const h = document.createElement('div');
+      h.className = 'cc-sector-title';
+      h.textContent = sec.name;
+      body.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = 'cc-mission-grid';
+      MISSIONS.filter(m => m.sector === sec.id).forEach(m => {
+        const st = save.stars[m.id] || 0;
+        const tile = document.createElement('button');
+        tile.className = 'cc-m-tile' + (state.mode === 'campaign' && state.mission && state.mission.id === m.id ? ' current' : '');
+        tile.innerHTML = `
+          <div class="cc-m-num"><span>M${String(m.id).padStart(2,'0')}</span><span class="cc-stars">${'★'.repeat(st) + '☆'.repeat(3-st)}</span></div>
+          <div class="cc-m-name">${m.title}</div>`;
+        tile.addEventListener('click', () => {
+          state.missionIndex = m.id - 1;
+          loadMission(m, 'campaign');
+          $('cc-modal-missions').classList.remove('open');
+        });
+        grid.appendChild(tile);
+      });
+      body.appendChild(grid);
+    });
+    $('cc-modal-missions').classList.add('open');
+  }
+
+  function openAcademyModal() {
+    const grid = $('cc-acad-grid');
+    grid.innerHTML = '';
+    ACADEMY_MODULES.forEach(mod => {
+      const done = !!save.academyDone[mod.mission.id];
+      const card = document.createElement('div');
+      card.className = 'cc-acad-card';
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>${mod.title}</h3>
+          ${done ? '<span style="color:#10b981;font-size:12px;font-weight:800;">✓ DONE</span>' : ''}
+        </div>
+        <div class="cc-formula-pill">${mod.formula}</div>
+        <p>${mod.desc}</p>
+        <button class="cc-btn cc-btn-primary" style="margin-top:auto;">Launch Interactive Lab</button>`;
+      card.querySelector('button').addEventListener('click', () => {
+        loadMission(mod.mission, 'academy');
+        $('cc-modal-academy').classList.remove('open');
+      });
+      grid.appendChild(card);
+    });
+    $('cc-modal-academy').classList.add('open');
+  }
+
+  function openAchievementsModal() {
+    const grid = $('cc-ach-grid');
+    grid.innerHTML = '';
+    ACHIEVEMENTS.forEach(a => {
+      const u = !!save.achievements[a.id];
+      const card = document.createElement('div');
+      card.className = 'cc-ach-card' + (u ? ' unlocked' : '');
+      card.innerHTML = `
+        <div style="font-weight:800;font-size:13px;color:${u ? '#fcd34d' : '#94a3b8'};">${u ? '🏆 ' : '🔒 '}${a.name}</div>
+        <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">${a.desc}</div>`;
+      grid.appendChild(card);
+    });
+    $('cc-modal-achievements').classList.add('open');
+  }
+
+  /* =========================================================================
+     13. EVENT LISTENERS (MOUSE, TOUCH, KEYBOARD, CONTROLS)
+     ========================================================================= */
+  function getGridFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const [wx, wy] = screenToWorld(clientX - rect.left, clientY - rect.top);
+    const gx = Math.round(wx), gy = Math.round(wy);
+    const R = state.mission ? state.mission.gridRange : 8;
+    if (Math.abs(gx) <= R && Math.abs(gy) <= R) return [gx, gy];
+    return null;
+  }
+
+  canvas.addEventListener('mousemove', e => {
+    const g = getGridFromEvent(e);
+    state.hoverGrid = g;
+    $('cc-cursor-pill').innerHTML = g ? `GRID: <strong>(${g[0]}, ${g[1]})</strong> · ${getQuadrant(g[0], g[1]).split(' ')[0]}` : 'GRID: <strong>—</strong>';
+  });
+  canvas.addEventListener('mouseleave', () => { state.hoverGrid = null; });
+
+  function handleCanvasTap(e) {
+    const g = getGridFromEvent(e);
+    if (!g || !state.mission) return;
+    AudioFX.click();
+
+    if (state.mode === 'sandbox' && state.sandboxTool !== 'fly') {
+      const m = state.mission;
+      const tool = state.sandboxTool;
+      const removeAt = arr => {
+        const i = arr.findIndex(p => ptClose(Array.isArray(p) ? p : p.pos, g));
+        if (i !== -1) arr.splice(i, 1);
+      };
+      if (tool === 'erase') {
+        removeAt(m.asteroids); removeAt(state.collectiblesLeft); removeAt(m.beacons); removeAt(m.wormholes);
+      } else if (tool === 'asteroid') {
+        if (!m.asteroids.some(a => ptClose(a, g))) m.asteroids.push(g);
+      } else if (tool === 'crystal') {
+        if (!state.collectiblesLeft.some(c => ptClose(c, g))) state.collectiblesLeft.push(g);
+      } else if (tool === 'beacon') {
+        m.beacons.push({ pos: g, label: String.fromCharCode(65 + (m.beacons.length % 26)) });
+      } else if (tool === 'wormhole') {
+        m.wormholes.push({ pos: g, transform: { type: 'reflect', axis: 'y' }, label: 'Reflect y-axis' });
+      } else if (tool === 'goal') {
+        m.goal = g;
+      }
+      updateHUD();
+      return;
+    }
+
+    if (state.activeCmdTab === 'goto') {
+      state.cmdDraft.x = g[0];
+      state.cmdDraft.y = g[1];
+      renderCommandInputs();
+    } else if (state.activeCmdTab === 'translate') {
+      const tail = getSimulatedTailPos();
+      state.cmdDraft.dx = g[0] - tail[0];
+      state.cmdDraft.dy = g[1] - tail[1];
+      renderCommandInputs();
+    }
+  }
+  canvas.addEventListener('click', handleCanvasTap);
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      const g = getGridFromEvent(e);
+      state.hoverGrid = g;
+      if (g) $('cc-cursor-pill').innerHTML = `GRID: <strong>(${g[0]}, ${g[1]})</strong>`;
+    }
+  }, { passive: true });
+
+  document.querySelectorAll('#cc-root .cc-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      AudioFX.click();
+      const mode = btn.dataset.mode;
+      if (mode === 'campaign') loadMission(MISSIONS[state.missionIndex] || MISSIONS[0], 'campaign');
+      else if (mode === 'academy') openAcademyModal();
+      else if (mode === 'procedural') $('cc-modal-procedural').classList.add('open');
+      else if (mode === 'sandbox') loadMission(createSandboxMission(state.sandboxFormation), 'sandbox');
+    });
+  });
+
+  document.querySelectorAll('#cc-sandbox-bar [data-sbtool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.sandboxTool = btn.dataset.sbtool;
+      document.querySelectorAll('#cc-sandbox-bar [data-sbtool]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+  $('cc-sb-formation').addEventListener('click', () => {
+    state.sandboxFormation = !state.sandboxFormation;
+    $('cc-sb-formation').textContent = `△ Formation: ${state.sandboxFormation ? 'ON' : 'OFF'}`;
+    loadMission(createSandboxMission(state.sandboxFormation), 'sandbox');
+  });
+  $('cc-sb-clear').addEventListener('click', () => {
+    if (state.mode !== 'sandbox') return;
+    state.mission.asteroids = [];
+    state.collectiblesLeft = [];
+    state.mission.beacons = [];
+    state.mission.wormholes = [];
+    updateHUD();
+  });
+
+  document.querySelectorAll('#cc-cmd-tabs .cc-cmd-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      AudioFX.click();
+      state.activeCmdTab = btn.dataset.cmd;
+      renderCommandTabs();
+      renderCommandInputs();
+    });
+  });
+
+  $('cc-btn-queue').addEventListener('click', () => {
+    AudioFX.click();
+    state.queue.push(getCurrentCmdFromDraft());
+    renderQueueUI();
+    updatePreviewFormula();
+  });
+  $('cc-btn-clear-q').addEventListener('click', () => {
+    state.queue = [];
+    renderQueueUI();
+    updatePreviewFormula();
+  });
+  $('cc-btn-exec').addEventListener('click', () => {
+    const cmd = getCurrentCmdFromDraft();
+    executeSequence([cmd]);
+  });
+  $('cc-btn-run-queue').addEventListener('click', () => {
+    const toRun = [...state.queue];
+    state.queue = [];
+    renderQueueUI();
+    executeSequence(toRun);
+  });
+
+  $('cc-btn-missions').addEventListener('click', openMissionsModal);
+  $('cc-btn-achievements').addEventListener('click', openAchievementsModal);
+  $('cc-btn-hint').addEventListener('click', () => $('cc-hint-box').classList.toggle('visible'));
+
+  function syncSettingButtons() {
+    const pb = $('cc-btn-preview');
+    pb.textContent = `Preview: ${save.settings.preview ? 'ON' : 'OFF'}`;
+    pb.classList.toggle('active-toggle', save.settings.preview);
+    const sb = $('cc-btn-sound');
+    sb.textContent = save.settings.sound ? '🔊 Sound' : '🔇 Muted';
+    sb.classList.toggle('active-toggle', save.settings.sound);
+  }
+  syncSettingButtons();
+
+  $('cc-btn-preview').addEventListener('click', () => {
+    save.settings.preview = !save.settings.preview;
+    persistSave(); syncSettingButtons();
+  });
+  $('cc-btn-sound').addEventListener('click', () => {
+    save.settings.sound = !save.settings.sound;
+    persistSave(); syncSettingButtons();
+  });
+
+  function togglePause() {
+    state.paused = !state.paused;
+    $('cc-pause-curtain').classList.toggle('visible', state.paused);
+  }
+  $('cc-btn-pause').addEventListener('click', togglePause);
+  $('cc-resume-btn').addEventListener('click', togglePause);
+  $('cc-btn-restart').addEventListener('click', () => {
+    if (state.mode === 'campaign') loadMission(MISSIONS[state.missionIndex], 'campaign');
+    else if (state.mission) loadMission(state.mission, state.mode);
+  });
+  $('cc-pause-restart-btn').addEventListener('click', () => {
+    $('cc-btn-restart').click();
+  });
+
+  $('cc-btn-gen-proc').addEventListener('click', () => {
+    const m = generateProceduralMission($('cc-proc-diff').value, $('cc-proc-focus').value);
+    loadMission(m, 'procedural');
+    $('cc-modal-procedural').classList.remove('open');
+  });
+
+  $('cc-vic-replay').addEventListener('click', () => {
+    $('cc-modal-victory').classList.remove('open');
+    $('cc-btn-restart').click();
+  });
+  $('cc-vic-next').addEventListener('click', () => {
+    $('cc-modal-victory').classList.remove('open');
+    if (state.mode === 'campaign') {
+      if (state.missionIndex < MISSIONS.length - 1) {
+        state.missionIndex++;
+        loadMission(MISSIONS[state.missionIndex], 'campaign');
+      } else {
+        openMissionsModal();
+      }
+    } else if (state.mode === 'procedural') {
+      const m = generateProceduralMission($('cc-proc-diff').value, $('cc-proc-focus').value);
+      loadMission(m, 'procedural');
+    } else if (state.mode === 'academy') {
+      openAcademyModal();
+    }
+  });
+
+  document.querySelectorAll('#cc-root .cc-modal-close').forEach(b => {
+    b.addEventListener('click', () => $(b.dataset.close).classList.remove('open'));
+  });
+  document.querySelectorAll('#cc-root .cc-modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.mission && state.mission.queueRequired) $('cc-btn-queue').click();
+        else $('cc-btn-exec').click();
+      }
+      return;
+    }
+    if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+    else if (e.key === 'r' || e.key === 'R') $('cc-btn-restart').click();
+    else if (e.key === 'p' || e.key === 'P') $('cc-btn-preview').click();
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  window.addEventListener('load', () => {
+    loadMission(MISSIONS[0], 'campaign');
+    resizeCanvas();
+    requestAnimationFrame(renderFrame);
+  });
+})();
+</script>
+</body>
+</html>
