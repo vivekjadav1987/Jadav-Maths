@@ -616,12 +616,14 @@ footer #accessTools{width:100%;justify-content:center;margin:18px 0 0;padding-to
 :root[data-scheme=orange]{--brand:#b9521a;--lav:#b9521a;--bg:#fffaf5;--card2:#fdeee2;--line:#f0cfb6;--ink:#3a1d0c;--soft:#7a5740}
 :root[data-scheme=purple]{--brand:#6b3fb0;--lav:#6b3fb0;--bg:#fbf9fe;--card2:#f1eafb;--line:#d6c7ee;--ink:#25163f;--soft:#65577d}
 :root[data-scheme=pink]{--brand:#b0306a;--lav:#b0306a;--bg:#fff8fb;--card2:#fce8f1;--line:#efc3d6;--ink:#3a0f22;--soft:#7a4a60}
+:root[data-scheme=red]{--brand:#c8102e;--lav:#c8102e;--bg:#ffffff;--card:#fff;--card2:#fbe9eb;--line:#1a1a1a;--ink:#000000;--soft:#3a3a3a}
 :root[data-scheme=contrast]{--brand:#002f6c;--lav:#002f6c;--bg:#fff;--card:#fff;--card2:#f2f2f2;--line:#000;--ink:#000;--soft:#1b1b1b}
 html[data-dark=true][data-scheme]{--bg:#111c2b;--card:#202e40;--card2:#293a50;--line:#657b94;--ink:#edf4ff;--soft:#c5d5e8}
 html[data-dark=true][data-scheme=green]{--lav:#8fdcb0}
 html[data-dark=true][data-scheme=orange]{--lav:#ffc196}
 html[data-dark=true][data-scheme=purple]{--lav:#cbb3f5}
 html[data-dark=true][data-scheme=pink]{--lav:#f7a8cb}
+html[data-dark=true][data-scheme=red]{--bg:#000;--card:#141414;--card2:#1f1f1f;--line:#5a2a30;--ink:#fff;--soft:#d9d9d9;--lav:#ff6b7d}
 html[data-dark=true][data-scheme=contrast]{--bg:#000;--card:#000;--card2:#111;--line:#fff;--ink:#fff;--soft:#f0f0f0;--lav:#ffe766;--brand:#002f6c}
 html[data-dark=true][data-scheme=blue]{--lav:#a8d1ff}
 
@@ -2090,7 +2092,7 @@ const accessPrefs=()=>{
  const theme=()=>{root.dataset.dark=String(dark.checked);try{localStorage.setItem('jadav-access-dark',String(dark.checked))}catch(e){}};
  slider.addEventListener('input',size);dark.addEventListener('change',theme);size();theme();
  // Colour scheme popup: changes the colours of the whole site.
- const SCHEMES=[['blue','Ocean blue',['#1a5fb4','#e4f1fc','#ffffff']],['green','Forest green',['#1f7a4d','#e8f6ee','#ffffff']],['orange','Sunset orange',['#b9521a','#fdeee2','#ffffff']],['purple','Royal purple',['#6b3fb0','#f1eafb','#ffffff']],['pink','Berry pink',['#b0306a','#fce8f1','#ffffff']],['contrast','High contrast',['#000000','#ffffff','#002f6c']]];
+ const SCHEMES=[['blue','Ocean blue',['#1a5fb4','#e4f1fc','#ffffff']],['green','Forest green',['#1f7a4d','#e8f6ee','#ffffff']],['orange','Sunset orange',['#b9521a','#fdeee2','#ffffff']],['purple','Royal purple',['#6b3fb0','#f1eafb','#ffffff']],['pink','Berry pink',['#b0306a','#fce8f1','#ffffff']],['red','Red &amp; black',['#c8102e','#000000','#ffffff']],['contrast','High contrast',['#000000','#ffffff','#002f6c']]];
  const pop=$('schemePop'),list=$('schemeList');
  let scheme='blue';try{scheme=localStorage.getItem('jadav-scheme')||(localStorage.getItem('jadav-access-contrast')==='true'?'contrast':'blue')}catch(e){}
  const setScheme=k=>{scheme=SCHEMES.some(x=>x[0]===k)?k:'blue';root.dataset.scheme=scheme;delete root.dataset.contrast;try{localStorage.setItem('jadav-scheme',scheme)}catch(e){}
