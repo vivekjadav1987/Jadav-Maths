@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maths Golf — Interactive Geometry & Bearings Mini-Golf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: #f0f5f1;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-mono-num {
+      font-family: var(--font-mono);
+    }
+    /* Custom tactile button styling for game actions */
+    .btn-shoot {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 0 #047857, 0 8px 16px -4px rgba(16, 185, 129, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-shoot:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn-shoot:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #047857, 0 2px 6px -2px rgba(16, 185, 129, 0.4);
+    }
+    .btn-shoot:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 #64748b;
+      background: #94a3b8;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    /* Custom scrollbar for sidebar & modals */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-inner">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 21V4l12 4-12 4" />
+            <circle cx="17" cy="18" r="2.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">Maths Golf</h1>
+          <p class="text-[11px] text-emerald-300 font-medium hidden sm:block">Bearings · Coordinates · Geometry</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="flex items-center bg-slate-800 p-1 rounded-xl gap-1">
+        <button id="tab-courses" onclick="switchAppMode('courses')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-600 text-white">
+          30 Courses
+        </button>
+        <button id="tab-practice" onclick="switchAppMode('practice')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          Practice Lab
+        </button>
+        <button id="tab-procedural" onclick="switchAppMode('procedural')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          Endless Mode
+        </button>
+      </nav>
+
+      <!-- Utility Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openCourseModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-amber-300 transition border border-slate-700" title="View all 30 courses & badges">
+          <span>★</span>
+          <span id="header-stars">0/90</span>
+        </button>
+        <button onclick="toggleMathDrawer()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white transition shadow-sm">
+          ? Hint &amp; Maths
+        </button>
+        <button id="btn-mute" onclick="toggleMute()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" title="Toggle Sound">
+          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+    <!-- LEFT / CENTER: GAME CANVAS STAGE -->
+    <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-2.5">
+
+      <!-- Top HUD Strip above Canvas -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="hud-tier-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">Beginner</span>
+          <h2 id="hud-course-title" class="text-sm sm:text-base font-extrabold text-slate-900">1. First Putt</h2>
+          <span id="hud-math-tag" class="hidden sm:inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">Cardinal Bearings</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm">
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+            <span class="text-slate-500 font-medium">Scale:</span>
+            <span id="hud-scale" class="font-mono-num font-bold text-slate-800">1 sq = 1 m</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+            <span class="text-emerald-700 font-medium">Par</span>
+            <span id="hud-par" class="font-mono-num font-bold text-emerald-900">1</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+            <span class="text-amber-700 font-medium">Strokes</span>
+            <span id="hud-strokes" class="font-mono-num font-bold text-amber-900">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="canvas-wrapper" class="relative flex-1 min-h-[360px] sm:min-h-[480px] lg:min-h-[540px] bg-slate-900 rounded-2xl shadow-lg overflow-hidden border-2 border-slate-800">
+        <canvas id="golf-canvas"></canvas>
+
+        <!-- Floating Status Toast inside Canvas -->
+        <div id="canvas-toast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/90 text-white text-xs sm:text-sm font-bold shadow-lg opacity-0 transition-opacity duration-200 border border-slate-700 whitespace-nowrap">
+          Water Hazard! +1 Penalty Stroke
+        </div>
+
+        <!-- Practice Mode Drag Hint Banner -->
+        <div id="practice-banner" class="hidden absolute bottom-3 left-3 px-3 py-1.5 rounded-xl bg-slate-900/85 text-emerald-300 text-xs font-semibold border border-slate-700 backdrop-blur-sm">
+          Practice Lab: Click &amp; drag the Ball or Hole to reposition!
+        </div>
+      </div>
+
+      <!-- Bottom Quick Course Navigation & Surface Legend -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3 text-slate-600 font-medium">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Turf (1.0×)</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-300 border border-amber-400 inline-block"></span> Sand (0.4×)</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sky-200 border border-sky-400 inline-block"></span> Ice (1.8×)</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-blue-500 inline-block"></span> Water (+1)</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-violet-500 inline-block"></span> Boost</span>
+        </div>
+        <div id="course-nav-buttons" class="flex items-center gap-1.5">
+          <button onclick="prevCourse()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">← Prev</button>
+          <button onclick="openCourseModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">All 30</button>
+          <button onclick="nextCourse()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: MATHEMATICAL CONTROLS -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+
+      <!-- Mode-Specific Controls (Practice or Procedural) -->
+      <div id="panel-practice-tools" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">Practice Lab Setup</span>
+          <span class="text-[11px] text-indigo-600 font-semibold">Drag Ball / Hole</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="loadPracticePreset('turf')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-200 text-xs font-semibold text-slate-700">Open Turf</button>
+          <button onclick="loadPracticePreset('bank')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-200 text-xs font-semibold text-slate-700">Bank Wall</button>
+          <button onclick="loadPracticePreset('sand')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-200 text-xs font-semibold text-slate-700">Sand &amp; Ice</button>
+          <button onclick="loadPracticePreset('bumper')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-200 text-xs font-semibold text-slate-700">45° Bumper</button>
+        </div>
+      </div>
+
+      <div id="panel-procedural-tools" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Endless Generator</span>
+          <span class="text-[11px] font-mono-num font-bold text-amber-800">Seed: <span id="proc-seed-display">1042</span></span>
+        </div>
+        <div class="flex gap-1.5">
+          <select id="proc-difficulty" class="flex-1 rounded-lg border border-amber-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700">
+            <option value="easy">Easy (1:1 Scale)</option>
+            <option value="medium" selected>Medium (4-Quad)</option>
+            <option value="hard">Hard (Scale ×2)</option>
+          </select>
+          <button onclick="generateProceduralCourse()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+            New Course
+          </button>
+        </div>
+      </div>
+
+      <!-- Coordinates Readout Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Coordinates</h3>
+          <span id="hud-best" class="text-[11px] font-semibold text-slate-400">Best: —</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-white border-2 border-slate-800 shadow-sm"></span>
+              <span class="text-xs font-semibold text-slate-600">Ball</span>
+            </div>
+            <span id="coord-ball" class="font-mono-num text-sm font-bold text-slate-900">(0, 0)</span>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-slate-900 border-2 border-emerald-500"></span>
+              <span class="text-xs font-semibold text-emerald-800">Hole</span>
+            </div>
+            <span id="coord-hole" class="font-mono-num text-sm font-bold text-emerald-950">(8, 0)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shot Calculator / Mathematical Input Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex-1 flex flex-col justify-between gap-3">
+        <div class="space-y-3">
+          <!-- Input Mode Selector -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Input Method</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+              <button id="mode-bearing" onclick="setInputMode('bearing')" class="py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">Bearing</button>
+              <button id="mode-angle" onclick="setInputMode('angle')" class="py-1.5 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800">Std Angle</button>
+              <button id="mode-vector" onclick="setInputMode('vector')" class="py-1.5 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800">Vector</button>
+            </div>
+          </div>
+
+          <!-- BEARING / STANDARD ANGLE INPUTS -->
+          <div id="inputs-polar" class="space-y-3">
+            <!-- Direction + Mini Compass -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <label id="label-direction" for="input-direction" class="text-xs font-bold text-slate-700">Bearing (000°–360° CW from N)</label>
+                <span id="dir-cardinal-hint" class="text-[11px] font-mono-num font-bold text-emerald-600">E</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <!-- Live Mini Compass SVG -->
+                <svg id="mini-compass" class="w-12 h-12 shrink-0" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+                  <text x="24" y="10" text-anchor="middle" font-size="7" font-weight="800" fill="#ef4444">N</text>
+                  <text x="39" y="26.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#64748b">E</text>
+                  <text x="24" y="42" text-anchor="middle" font-size="6.5" font-weight="700" fill="#64748b">S</text>
+                  <text x="9" y="26.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#64748b">W</text>
+                  <g id="compass-needle" transform="rotate(90 24 24)">
+                    <line x1="24" y1="24" x2="24" y2="9" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" />
+                    <polygon points="24,6 21,12 27,12" fill="#10b981" />
+                  </g>
+                  <circle cx="24" cy="24" r="2.5" fill="#0f172a" />
+                </svg>
+
+                <div class="flex-1">
+                  <div class="relative">
+                    <input id="input-direction" type="number" step="0.5" value="090" class="w-full font-mono-num text-lg font-bold bg-white border-2 border-slate-300 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-1.5 pr-8 text-slate-900" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">°</span>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1 mt-1.5">
+                    <button onclick="nudgeDirection(-15)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">-15°</button>
+                    <button onclick="nudgeDirection(-1)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">-1°</button>
+                    <button onclick="nudgeDirection(1)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">+1°</button>
+                    <button onclick="nudgeDirection(15)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">+15°</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Distance Input -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="input-distance" class="text-xs font-bold text-slate-700">Shot Distance (Metres)</label>
+                <span class="text-[11px] text-slate-500 font-medium">Exact on turf</span>
+              </div>
+              <div class="relative">
+                <input id="input-distance" type="number" step="0.1" min="0.1" max="100" value="6" class="w-full font-mono-num text-lg font-bold bg-white border-2 border-slate-300 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-1.5 pr-10 text-slate-900" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">m</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1 mt-1.5">
+                <button onclick="nudgeDistance(-2)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">-2m</button>
+                <button onclick="nudgeDistance(-0.5)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">-0.5</button>
+                <button onclick="nudgeDistance(0.5)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">+0.5</button>
+                <button onclick="nudgeDistance(2)" class="py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-[11px] font-bold text-slate-700">+2m</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VECTOR (Δx, Δy) INPUTS -->
+          <div id="inputs-vector" class="hidden space-y-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Displacement Vector (Metres)</span>
+              <span id="vector-mag-display" class="text-[11px] font-mono-num font-bold text-emerald-700">|v| = 6.0 m</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="input-dx" class="block text-[11px] font-bold text-slate-500 mb-1">Δx (East + / West −)</label>
+                <input id="input-dx" type="number" step="0.5" value="6" class="w-full font-mono-num text-base font-bold bg-white border-2 border-slate-300 focus:border-emerald-500 focus:outline-none rounded-xl px-2.5 py-1.5 text-slate-900" />
+              </div>
+              <div>
+                <label for="input-dy" class="block text-[11px] font-bold text-slate-500 mb-1">Δy (North + / South −)</label>
+                <input id="input-dy" type="number" step="0.5" value="0" class="w-full font-mono-num text-base font-bold bg-white border-2 border-slate-300 focus:border-emerald-500 focus:outline-none rounded-xl px-2.5 py-1.5 text-slate-900" />
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">Enter positive or negative metres to move horizontally (Δx) and vertically (Δy).</p>
+          </div>
+
+          <!-- Visual Helper Toggles -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none bg-slate-100 px-2.5 py-1.5 rounded-lg">
+              <input id="toggle-grid" type="checkbox" checked class="accent-emerald-600 rounded" />
+              Grid
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none bg-slate-100 px-2.5 py-1.5 rounded-lg">
+              <input id="toggle-protractor" type="checkbox" checked class="accent-emerald-600 rounded" />
+              Protractor
+            </label>
+            <label id="wrap-toggle-ray" class="hidden flex items-center gap-1.5 text-xs font-semibold text-indigo-700 cursor-pointer select-none bg-indigo-100 px-2.5 py-1.5 rounded-lg">
+              <input id="toggle-ray" type="checkbox" checked class="accent-indigo-600 rounded" />
+              Bounce Ray
+            </label>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <button id="btn-shoot" onclick="takeShot()" class="btn-shoot w-full py-3 rounded-xl text-white font-extrabold text-base tracking-wide flex items-center justify-center gap-2">
+            <span>SHOOT!</span>
+            <span class="text-xs font-semibold opacity-80">(Enter)</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="undoShot()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              ↺ Undo Shot
+            </button>
+            <button onclick="resetHole()" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              ⟳ Reset Hole
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== MATH REFERENCE & HINT DRAWER ==================== -->
+  <div id="math-drawer" class="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 bg-indigo-700 text-white flex items-center justify-between">
+      <h3 class="font-extrabold text-base">Maths Reference &amp; Hint</h3>
+      <button onclick="toggleMathDrawer()" class="p-1 rounded-lg hover:bg-indigo-600 text-white font-bold">✕</button>
+    </div>
+    <div class="p-4 overflow-y-auto space-y-4 text-sm text-slate-700 flex-1">
+      <!-- Current Course Hint -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">Course Hint</h4>
+        <p id="drawer-hint-text" class="text-slate-800 font-medium leading-relaxed">Calculate the horizontal distance from the ball to the hole, then aim due East (090°).</p>
+      </div>
+
+      <!-- Bearings -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+        <h4 class="font-bold text-slate-900">1. Three-Figure Bearings</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs">
+          <li>Always measured <strong>clockwise from North (000°)</strong>.</li>
+          <li><strong>North</strong> = 000°, <strong>East</strong> = 090°, <strong>South</strong> = 180°, <strong>West</strong> = 270°.</li>
+          <li><strong>NE</strong> = 045°, <strong>SE</strong> = 135°, <strong>SW</strong> = 225°, <strong>NW</strong> = 315°.</li>
+        </ul>
+      </div>
+
+      <!-- Pythagoras -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+        <h4 class="font-bold text-slate-900">2. Distance (Pythagoras)</h4>
+        <p class="text-xs">To find the straight-line distance between <span class="font-mono-num">(x₁, y₁)</span> and <span class="font-mono-num">(x₂, y₂)</span>:</p>
+        <div class="bg-white border border-slate-200 rounded-lg p-2 text-center font-mono-num text-xs font-bold text-indigo-700">
+          d = √( (x₂ − x₁)² + (y₂ − y₁)² ) × Scale
+        </div>
+      </div>
+
+      <!-- Reflections -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+        <h4 class="font-bold text-slate-900">3. Bank Shots &amp; Reflections</h4>
+        <p class="text-xs"><strong>Angle of Incidence = Angle of Reflection.</strong></p>
+        <p class="text-xs">Tip: Imagine reflecting the hole across the wall like a mirror, then aim straight at the mirror image!</p>
+      </div>
+
+      <!-- Surfaces -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+        <h4 class="font-bold text-slate-900">4. Surface Multipliers</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs">
+          <li><strong>Normal Turf</strong>: 1.0× (10 m shot travels 10 m)</li>
+          <li><strong>Sand Trap</strong>: 0.4× (slows down 2.5× faster)</li>
+          <li><strong>Ice Patch</strong>: 1.8× (glides 80% farther!)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COURSE SELECTOR MODAL ==================== -->
+  <div id="course-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Select a Course (30 Holes)</h3>
+          <p class="text-xs text-slate-300">Earn 3 stars by finishing at or under Par!</p>
+        </div>
+        <button onclick="closeCourseModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+
+      <!-- Achievements Strip -->
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-extrabold text-slate-500 uppercase tracking-wider mr-1">Badges:</span>
+        <div id="badges-container" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Course Grid -->
+      <div id="course-grid-container" class="p-5 overflow-y-auto space-y-6 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== HOLE COMPLETE MODAL ==================== -->
+  <div id="win-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 text-center space-y-4 animate-pop">
+      <div id="win-stars" class="text-4xl tracking-widest text-amber-400">★★★</div>
+      <div>
+        <div id="win-term" class="text-2xl font-extrabold text-emerald-600">Hole-in-One!</div>
+        <p id="win-subtitle" class="text-sm text-slate-500 font-medium mt-0.5">Course 1: First Putt</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <div>
+          <div class="text-xs font-bold text-slate-400 uppercase">Strokes</div>
+          <div id="win-strokes" class="font-mono-num text-2xl font-extrabold text-slate-900">1</div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-slate-400 uppercase">Par</div>
+          <div id="win-par" class="font-mono-num text-2xl font-extrabold text-emerald-700">1</div>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="replayCurrentHole()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+          Replay
+        </button>
+        <button id="win-next-btn" onclick="proceedAfterWin()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition">
+          Next Course →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME SCRIPT ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. SOUND ENGINE (Web Audio API — Zero External Files)
+     *************************************************************************/
+    const Sound = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playPutt() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      },
+      playBounce() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      },
+      playSplash() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.28;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(260, now + 0.25);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        noise.connect(filter).connect(gain).connect(this.ctx.destination);
+        noise.start(now);
+      },
+      playCup() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.08;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      }
+    };
+
+    /*************************************************************************
+     * 2. 30 HAND-CRAFTED COURSES (Beginner 1-10, Interm 11-20, Adv 21-30)
+     *************************************************************************/
+    const COURSES = [
+      // ==================== BEGINNER (1–10) ====================
+      {
+        id: 1, tier: 'Beginner', name: 'First Putt', par: 1, scale: 1,
+        mathFocus: 'East Bearing (090°)', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 8 },
+        start: { x: 2, y: 4 }, hole: { x: 10, y: 4 },
+        hint: 'The ball is at (2, 4) and the hole is at (10, 4). Subtract the x-coordinates to find the distance, and aim due East (090°).'
+      },
+      {
+        id: 2, tier: 'Beginner', name: 'Due North', par: 1, scale: 1,
+        mathFocus: 'North Bearing (000°)', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 10, minY: 0, maxY: 10 },
+        start: { x: 5, y: 1 }, hole: { x: 5, y: 9 },
+        hint: 'Both points share x = 5. Aim straight North (000°) and calculate 9 − 1 for the distance.'
+      },
+      {
+        id: 3, tier: 'Beginner', name: 'Diagonal Drive', par: 2, scale: 1,
+        mathFocus: '45° & Pythagoras', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 10, minY: 0, maxY: 10 },
+        start: { x: 2, y: 2 }, hole: { x: 8, y: 8 },
+        hint: 'Δx = 6 and Δy = 6, so the bearing is 045° (NE). Use Pythagoras: √(6² + 6²) ≈ 8.5 m!'
+      },
+      {
+        id: 4, tier: 'Beginner', name: 'The Bunker', par: 2, scale: 1,
+        mathFocus: 'Sand Friction (0.4×)', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 8 },
+        start: { x: 2, y: 4 }, hole: { x: 10, y: 4 },
+        zones: [{ type: 'sand', x: 5, y: 2.5, w: 2.5, h: 3 }],
+        hint: 'You can either go around the sand trap in 2 shots, or shoot straight through it with extra power (sand slows you down 2.5×).'
+      },
+      {
+        id: 5, tier: 'Beginner', name: 'Corner Turn', par: 2, scale: 1,
+        mathFocus: '2-Shot Cardinal Route', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 10 },
+        start: { x: 2, y: 2 }, hole: { x: 10, y: 8 },
+        walls: [{ x1: 5, y1: 0, x2: 5, y2: 6 }],
+        hint: 'A wall blocks the direct path! Shoot North (000°) to (2, 8), then East (090°) to (10, 8).'
+      },
+      {
+        id: 6, tier: 'Beginner', name: 'Westward Bound', par: 2, scale: 1,
+        mathFocus: '270° & 180° Bearings', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 8 },
+        start: { x: 10, y: 6 }, hole: { x: 2, y: 2 },
+        walls: [{ x1: 6, y1: 3, x2: 12, y2: 3 }],
+        hint: 'Head West (270°) past x = 6, then South (180°) or SW to reach (2, 2).'
+      },
+      {
+        id: 7, tier: 'Beginner', name: "Pythagoras' Fairway", par: 2, scale: 1,
+        mathFocus: '3-4-5 Right Triangle', defaultMode: 'angle',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 10 },
+        start: { x: 2, y: 1 }, hole: { x: 8, y: 9 },
+        zones: [{ type: 'sand', x: 1, y: 5, w: 3, h: 4 }],
+        hint: 'Δx = 6 and Δy = 8. By Pythagoras, √(6² + 8²) = 10 m exactly! Standard angle is about 53° (Bearing 037°).'
+      },
+      {
+        id: 8, tier: 'Beginner', name: 'Twin Bunkers', par: 2, scale: 1,
+        mathFocus: 'Precision Aiming', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 8 },
+        start: { x: 2, y: 4 }, hole: { x: 12, y: 4 },
+        zones: [
+          { type: 'sand', x: 5, y: 5.2, w: 4, h: 2.3 },
+          { type: 'sand', x: 5, y: 0.5, w: 4, h: 2.3 }
+        ],
+        hint: 'There is a clean corridor right down y = 4. Aim accurately at 090° for 10 m!'
+      },
+      {
+        id: 9, tier: 'Beginner', name: 'The Courtyard', par: 2, scale: 1,
+        mathFocus: 'Planning Waypoints', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 10 },
+        start: { x: 2, y: 5 }, hole: { x: 10, y: 5 },
+        walls: [
+          { x1: 6, y1: 2.5, x2: 6, y2: 7.5 }
+        ],
+        hint: 'Aim around the central wall—for example to (6, 9) first, then down to (10, 5).'
+      },
+      {
+        id: 10, tier: 'Beginner', name: "Beginner's Final", par: 3, scale: 1,
+        mathFocus: 'Combined Bearings', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 10 },
+        start: { x: 2, y: 2 }, hole: { x: 12, y: 2 },
+        walls: [{ x1: 7, y1: 0, x2: 7, y2: 6.5 }],
+        zones: [{ type: 'sand', x: 9, y: 5, w: 3, h: 3 }],
+        hint: 'Go North over the wall at x = 7, then angle SE past the sand trap to (12, 2).'
+      },
+
+      // ==================== INTERMEDIATE (11–20) ====================
+      {
+        id: 11, tier: 'Intermediate', name: 'Negative Territory', par: 2, scale: 1,
+        mathFocus: '4-Quadrant Coordinates', defaultMode: 'bearing',
+        bounds: { minX: -6, maxX: 6, minY: -5, maxY: 5 },
+        start: { x: -4, y: -3 }, hole: { x: 4, y: 3 },
+        hint: 'From (−4, −3) to (4, 3): Δx = 8, Δy = 6. Distance = √(8² + 6²) = 10 m! Bearing ≈ 053°.'
+      },
+      {
+        id: 12, tier: 'Intermediate', name: 'First Bank Shot', par: 2, scale: 1,
+        mathFocus: 'Wall Reflection', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 8 },
+        start: { x: 2, y: 2 }, hole: { x: 10, y: 2 },
+        walls: [{ x1: 6, y1: 0, x2: 6, y2: 5.5 }],
+        hint: 'You can bounce off the top wall (y = 8) at (6, 8) using 034°, or play a safe 2-shot around the wall.'
+      },
+      {
+        id: 13, tier: 'Intermediate', name: 'Lake Crossing', par: 2, scale: 1,
+        mathFocus: 'Water Hazards', defaultMode: 'bearing',
+        bounds: { minX: -6, maxX: 6, minY: -5, maxY: 5 },
+        start: { x: -4, y: 0 }, hole: { x: 4, y: 0 },
+        zones: [{ type: 'water', x: -1.8, y: -2.2, w: 3.6, h: 4.4 }],
+        hint: 'Avoid the lake in the center! Go to (0, 3.5) or (0, −3.5) first, then into (4, 0).'
+      },
+      {
+        id: 14, tier: 'Intermediate', name: 'Slippery Slope', par: 2, scale: 1,
+        mathFocus: 'Ice Glide (1.8×)', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 8 },
+        start: { x: 2, y: 4 }, hole: { x: 12, y: 4 },
+        zones: [{ type: 'ice', x: 4, y: 2, w: 6, h: 4 }],
+        hint: 'The ball glides 1.8× farther on ice! A 10 m shot will overshoot—try around 7 m to 7.5 m.'
+      },
+      {
+        id: 15, tier: 'Intermediate', name: 'Three-Figure Bearings', par: 2, scale: 1,
+        mathFocus: '135° & 225° Bearings', defaultMode: 'bearing',
+        bounds: { minX: -6, maxX: 6, minY: -6, maxY: 6 },
+        start: { x: -4, y: 4 }, hole: { x: -4, y: -4 },
+        walls: [{ x1: -6, y1: 0, x2: 1, y2: 0 }],
+        hint: 'Shoot SE (135°) to (2, −2) or (3, 1), then SW (225°) to (−4, −4).'
+      },
+      {
+        id: 16, tier: 'Intermediate', name: 'The Island Green', par: 3, scale: 1,
+        mathFocus: 'Precision Bridge', defaultMode: 'bearing',
+        bounds: { minX: -7, maxX: 7, minY: -5, maxY: 5 },
+        start: { x: -5, y: 0 }, hole: { x: 4.5, y: 0 },
+        zones: [
+          { type: 'water', x: -1.5, y: 1.4, w: 3.5, h: 3.6 },
+          { type: 'water', x: -1.5, y: -5, w: 3.5, h: 3.6 }
+        ],
+        hint: 'Thread the needle straight East (090°) across the narrow bridge between the two lakes!'
+      },
+      {
+        id: 17, tier: 'Intermediate', name: 'Mirror Wall', par: 2, scale: 1,
+        mathFocus: 'Reflection Geometry', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 10 },
+        start: { x: 2, y: 2 }, hole: { x: 2, y: 8 },
+        walls: [{ x1: 0, y1: 5, x2: 8.5, y2: 5 }],
+        hint: 'Bounce off the right wall (x = 12) at (12, 5) to reflect straight back to (2, 8)!'
+      },
+      {
+        id: 18, tier: 'Intermediate', name: 'Vector Valley', par: 2, scale: 1,
+        mathFocus: 'Vectors (Δx, Δy)', defaultMode: 'vector',
+        bounds: { minX: -6, maxX: 6, minY: -5, maxY: 5 },
+        start: { x: 4, y: 3 }, hole: { x: -4, y: -3 },
+        zones: [{ type: 'sand', x: -1.5, y: -1.5, w: 3, h: 3 }],
+        hint: 'In Vector Mode, negative Δx goes West and negative Δy goes South. Try (−8, 0) then (0, −6) to dodge the sand!'
+      },
+      {
+        id: 19, tier: 'Intermediate', name: 'Ice & Sand', par: 2, scale: 1,
+        mathFocus: 'Combined Friction', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 8 },
+        start: { x: 1.5, y: 4 }, hole: { x: 12.5, y: 4 },
+        zones: [
+          { type: 'ice', x: 3.5, y: 2, w: 4, h: 4 },
+          { type: 'sand', x: 8.5, y: 2, w: 2.5, h: 4 }
+        ],
+        hint: 'Ice speeds you up, then sand slows you down! Estimate the combined effect or route around.'
+      },
+      {
+        id: 20, tier: 'Intermediate', name: 'Intermediate Classic', par: 3, scale: 1,
+        mathFocus: 'Multi-Shot Strategy', defaultMode: 'bearing',
+        bounds: { minX: -7, maxX: 7, minY: -5, maxY: 5 },
+        start: { x: -5, y: -3 }, hole: { x: 5, y: 3 },
+        walls: [{ x1: -1, y1: -5, x2: -1, y2: 1.5 }],
+        zones: [
+          { type: 'water', x: 1.5, y: -5, w: 3, h: 5 },
+          { type: 'sand', x: 1, y: 2.5, w: 2.5, h: 2.5 }
+        ],
+        hint: 'Head North past the wall, then East over the top of the water hazard while skirting the sand.'
+      },
+
+      // ==================== ADVANCED (21–30) ====================
+      {
+        id: 21, tier: 'Advanced', name: '45° Bumper', par: 1, scale: 1,
+        mathFocus: '45° Specular Reflection', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 10 },
+        start: { x: 3, y: 2 }, hole: { x: 9, y: 8 },
+        walls: [
+          { x1: 6, y1: 0, x2: 6, y2: 6 },
+          { x1: 1.5, y1: 6.5, x2: 4.5, y2: 9.5 } // 45° reflector at (3, 8)
+        ],
+        hint: 'Shoot due North (000°) into the 45° bumper at (3, 8)! It will reflect your ball 90° East straight into (9, 8). Total distance = 6 + 6 = 12 m!'
+      },
+      {
+        id: 22, tier: 'Advanced', name: 'Scale Factor ×2', par: 2, scale: 2,
+        mathFocus: 'Scale: 1 sq = 2 m', defaultMode: 'bearing',
+        bounds: { minX: -5, maxX: 5, minY: -4, maxY: 4 },
+        start: { x: -3, y: -2 }, hole: { x: 3, y: 2 },
+        zones: [{ type: 'water', x: -1, y: -4, w: 2, h: 4.2 }],
+        hint: 'Watch the scale: 1 grid square = 2 metres! Multiply your grid distances by 2.'
+      },
+      {
+        id: 23, tier: 'Advanced', name: 'The Gatekeeper', par: 2, scale: 1,
+        mathFocus: 'Timing Moving Obstacles', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 8 },
+        start: { x: 2, y: 4 }, hole: { x: 12, y: 4 },
+        movers: [{ x1: 7, y1: 1.5, x2: 7, y2: 6.5, w: 1.0, h: 2.2, period: 4.0, phase: 0 }],
+        hint: 'Time your 090°, 10 m shot so the ball passes x = 7 when the sliding gate is at the top or bottom!'
+      },
+      {
+        id: 24, tier: 'Advanced', name: 'Double Bank', par: 2, scale: 1,
+        mathFocus: 'Double 45° Reflection', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 12, minY: 0, maxY: 10 },
+        start: { x: 2, y: 2 }, hole: { x: 10, y: 2 },
+        walls: [
+          { x1: 6, y1: 0, x2: 6, y2: 6 },
+          { x1: 0.5, y1: 6.5, x2: 3.5, y2: 9.5 },  // Top-left 45° at (2, 8)
+          { x1: 8.5, y1: 9.5, x2: 11.5, y2: 6.5 }  // Top-right 45° at (10, 8)
+        ],
+        hint: 'A 000° shot of 6 + 8 + 6 = 20 m bounces off BOTH 45° bumpers for a legendary Hole-in-One!'
+      },
+      {
+        id: 25, tier: 'Advanced', name: 'Boost Ramp', par: 2, scale: 1,
+        mathFocus: 'Directional Slopes', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 8 },
+        start: { x: 2, y: 4 }, hole: { x: 12, y: 4 },
+        zones: [
+          { type: 'boost', x: 4, y: 2.5, w: 3, h: 3, dx: 1, dy: 0, force: 9 },
+          { type: 'sand', x: 9, y: 2.5, w: 1.5, h: 3 }
+        ],
+        hint: 'The purple boost pad pushes your ball East! Use less initial distance than normal.'
+      },
+      {
+        id: 26, tier: 'Advanced', name: 'Scale Factor ×2.5', par: 3, scale: 2.5,
+        mathFocus: 'Scale: 1 sq = 2.5 m', defaultMode: 'bearing',
+        bounds: { minX: -6, maxX: 6, minY: -4, maxY: 4 },
+        start: { x: -4, y: -2 }, hole: { x: 4, y: 2 },
+        walls: [{ x1: 0, y1: -4, x2: 0, y2: 1 }],
+        zones: [{ type: 'water', x: 1.5, y: -4, w: 3, h: 3.5 }],
+        hint: '1 grid square = 2.5 m! Moving 4 grid units requires 4 × 2.5 = 10 m.'
+      },
+      {
+        id: 27, tier: 'Advanced', name: 'Twin Sliders', par: 3, scale: 1,
+        mathFocus: 'Phase & Timing', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 8 },
+        start: { x: 1.5, y: 4 }, hole: { x: 12.5, y: 4 },
+        movers: [
+          { x1: 5.5, y1: 1.5, x2: 5.5, y2: 6.5, w: 0.9, h: 2.0, period: 3.8, phase: 0 },
+          { x1: 9.0, y1: 1.5, x2: 9.0, y2: 6.5, w: 0.9, h: 2.0, period: 3.8, phase: Math.PI }
+        ],
+        hint: 'The two sliders move in opposite phases. Shoot when the first slider clears the center!'
+      },
+      {
+        id: 28, tier: 'Advanced', name: 'Frozen River', par: 2, scale: 1,
+        mathFocus: 'Ice Precision', defaultMode: 'bearing',
+        bounds: { minX: 0, maxX: 14, minY: 0, maxY: 8 },
+        start: { x: 2, y: 4 }, hole: { x: 10, y: 4 },
+        zones: [
+          { type: 'ice', x: 4, y: 1.5, w: 4.5, h: 5 },
+          { type: 'water', x: 11.5, y: 0, w: 2.5, h: 8 }
+        ],
+        hint: 'Water lies right behind the hole! Account for the 1.8× ice glide so you stop at x = 10.'
+      },
+      {
+        id: 29, tier: 'Advanced', name: 'Geometric Shortcut', par: 2, scale: 1,
+        mathFocus: 'Route Optimisation', defaultMode: 'bearing',
+        bounds: { minX: -6, maxX: 6, minY: -5, maxY: 5 },
+        start: { x: -4, y: -3 }, hole: { x: 4, y: -3 },
+        walls: [
+          { x1: 0, y1: -5, x2: 0, y2: 1.5 },
+          { x1: -2, y1: 2, x2: 2, y2: 2 } // Horizontal top reflector at y=2? No, outer top wall at y=5 works!
+        ],
+        zones: [{ type: 'water', x: -5, y: 2.2, w: 3, h: 2.5 }],
+        hint: 'Bounce off the top wall at (0, 5) or play a clean 2-shot over the central barrier.'
+      },
+      {
+        id: 30, tier: 'Advanced', name: 'Grand Championship', par: 3, scale: 2,
+        mathFocus: 'Mastery Challenge', defaultMode: 'bearing',
+        bounds: { minX: -6, maxX: 6, minY: -5, maxY: 5 },
+        start: { x: -4.5, y: -3 }, hole: { x: 4.5, y: 3 },
+        walls: [
+          { x1: -1.5, y1: -5, x2: -1.5, y2: 1 },
+          { x1: 2, y1: -1, x2: 2, y2: 5 }
+        ],
+        zones: [
+          { type: 'water', x: -1.3, y: -5, w: 3.1, h: 2.5 },
+          { type: 'ice', x: -1.2, y: 1.5, w: 2.8, h: 3 },
+          { type: 'sand', x: 2.5, y: -3.5, w: 2.5, h: 2.5 }
+        ],
+        movers: [
+          { x1: 0.25, y1: -1.5, x2: 0.25, y2: 1.0, w: 0.7, h: 1.4, period: 3.6, phase: 0 }
+        ],
+        hint: 'Scale is 1 sq = 2 m! Navigate North around the first wall, cross the center past the slider, then finish into (4.5, 3).'
+      }
+    ];
+
+    /*************************************************************************
+     * 3. GAME STATE & PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY = 'maths_golf_progress_v1';
+    let progress = loadProgress();
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { bestStrokes: {}, stars: {}, badges: {} };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+      updateHeaderStars();
+    }
+
+    const BADGE_DEFS = [
+      { id: 'hole_in_one', name: 'Hole-in-One Club', icon: '⛳' },
+      { id: 'bank_master', name: 'Bank Shot Master', icon: '📐' },
+      { id: 'beginner_clear', name: 'Beginner Pro', icon: '🌱' },
+      { id: 'interm_clear', name: 'Bearings Ace', icon: '🧭' },
+      { id: 'champion', name: 'Course Champion', icon: '🏆' }
+    ];
+
+    // Runtime State
+    let appMode = 'courses'; // 'courses' | 'practice' | 'procedural'
+    let currentCourseIndex = 0;
+    let activeCourse = null;
+    let inputMode = 'bearing'; // 'bearing' | 'angle' | 'vector'
+
+    // Physics Constants
+    const TURF_DECEL = 4.2; // grid units / s^2 (exact distance calibration!)
+    const BALL_RADIUS = 0.24; // grid units
+    const HOLE_RADIUS = 0.42; // grid units
+    const CAPTURE_SPEED = 7.5; // grid units / s
+    const SUBSTEPS = 8;
+
+    let ball = { x: 0, y: 0, vx: 0, vy: 0, moving: false, inHole: false };
+    let strokes = 0;
+    let historyStack = []; // for Undo
+    let lastShotPos = { x: 0, y: 0 };
+    let prevTrail = [];
+    let currentTrail = [];
+    let bounceMarkers = []; // { x, y, angleDeg, alpha }
+    let particles = [];
+    let simTime = 0;
+    let shotHadBounce = false;
+
+    // Practice Mode Dragging
+    let draggingTarget = null; // 'ball' | 'hole' | null
+
+    // Canvas & Transform
+    const canvas = document.getElementById('golf-canvas');
+    const ctx = canvas.getContext('2d');
+    let view = { scalePx: 50, offsetX: 0, offsetY: 0, width: 800, height: 500 };
+
+    /*************************************************************************
+     * 4. COURSE LOADING & PROCEDURAL GENERATOR
+     *************************************************************************/
+    function cloneCourse(c) {
+      return JSON.parse(JSON.stringify(c));
+    }
+
+    function loadCourse(courseObj) {
+      activeCourse = cloneCourse(courseObj);
+      if (!activeCourse.walls) activeCourse.walls = [];
+      if (!activeCourse.zones) activeCourse.zones = [];
+      if (!activeCourse.movers) activeCourse.movers = [];
+
+      ball = {
+        x: activeCourse.start.x,
+        y: activeCourse.start.y,
+        vx: 0, vy: 0,
+        moving: false, inHole: false
+      };
+      lastShotPos = { x: ball.x, y: ball.y };
+      strokes = 0;
+      historyStack = [];
+      prevTrail = [];
+      currentTrail = [];
+      bounceMarkers = [];
+      particles = [];
+      shotHadBounce = false;
+
+      if (activeCourse.defaultMode) setInputMode(activeCourse.defaultMode);
+
+      // Update HUD
+      document.getElementById('hud-course-title').textContent =
+        appMode === 'courses' ? `${activeCourse.id}. ${activeCourse.name}` : activeCourse.name;
+      const tierBadge = document.getElementById('hud-tier-badge');
+      tierBadge.textContent = activeCourse.tier;
+      tierBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ' + (
+        activeCourse.tier === 'Beginner' ? 'bg-emerald-100 text-emerald-800' :
+        activeCourse.tier === 'Intermediate' ? 'bg-sky-100 text-sky-800' :
+        activeCourse.tier === 'Advanced' ? 'bg-purple-100 text-purple-800' :
+        'bg-amber-100 text-amber-800'
+      );
+      document.getElementById('hud-math-tag').textContent = activeCourse.mathFocus || 'Geometry';
+      document.getElementById('hud-scale').textContent = `1 sq = ${activeCourse.scale} m`;
+      document.getElementById('hud-par').textContent = activeCourse.par;
+      document.getElementById('drawer-hint-text').textContent = activeCourse.hint || 'Calculate the direction and distance from the ball to the hole.';
+
+      updateHUD();
+      resizeCanvas();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-strokes').textContent = strokes;
+      document.getElementById('coord-ball').textContent = `(${fmtNum(ball.x)}, ${fmtNum(ball.y)})`;
+      document.getElementById('coord-hole').textContent = `(${fmtNum(activeCourse.hole.x)}, ${fmtNum(activeCourse.hole.y)})`;
+      const best = appMode === 'courses' ? progress.bestStrokes[activeCourse.id] : null;
+      document.getElementById('hud-best').textContent = best ? `Best: ${best}` : 'Best: —';
+      document.getElementById('btn-shoot').disabled = ball.moving || ball.inHole;
+    }
+
+    function fmtNum(n) {
+      const r = Math.round(n * 10) / 10;
+      return Object.is(r, -0) ? '0' : r.toString();
+    }
+
+    // Seeded PRNG (Mulberry32)
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function distPointToSeg(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function generateProceduralCourse(customSeed) {
+      const diff = document.getElementById('proc-difficulty').value;
+      const seed = customSeed || Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('proc-seed-display').textContent = seed;
+      const rand = mulberry32(seed);
+
+      const isFourQuad = diff !== 'easy';
+      const bounds = isFourQuad
+        ? { minX: -6, maxX: 6, minY: -5, maxY: 5 }
+        : { minX: 0, maxX: 12, minY: 0, maxY: 8 };
+      const scale = diff === 'hard' ? 2 : 1;
+
+      // Pick start on left, hole on right, and a guaranteed clear waypoint
+      const start = {
+        x: Math.round(bounds.minX + 1.5 + rand() * 1.5),
+        y: Math.round(bounds.minY + 1.5 + rand() * (bounds.maxY - bounds.minY - 3))
+      };
+      const hole = {
+        x: Math.round(bounds.maxX - 1.5 - rand() * 1.5),
+        y: Math.round(bounds.minY + 1.5 + rand() * (bounds.maxY - bounds.minY - 3))
+      };
+      const mid = {
+        x: Math.round((start.x + hole.x) / 2 + (rand() - 0.5) * 2),
+        y: Math.round(bounds.minY + 1.5 + rand() * (bounds.maxY - bounds.minY - 3))
+      };
+
+      // Safe corridor segments: start -> mid -> hole
+      const corridor = [
+        [start.x, start.y, mid.x, mid.y],
+        [mid.x, mid.y, hole.x, hole.y]
+      ];
+      const isClear = (cx, cy, r) => {
+        for (const [x1, y1, x2, y2] of corridor) {
+          if (distPointToSeg(cx, cy, x1, y1, x2, y2) < r + 1.35) return false;
+        }
+        return true;
+      };
+
+      const zones = [];
+      const walls = [];
+      const movers = [];
+
+      // Try placing hazards outside guaranteed safe corridor
+      const zoneTypes = diff === 'easy' ? ['sand'] : ['water', 'sand', 'ice'];
+      for (let i = 0; i < 18 && zones.length < (diff === 'easy' ? 2 : 4); i++) {
+        const w = 1.8 + rand() * 1.6;
+        const h = 1.8 + rand() * 1.6;
+        const x = bounds.minX + 1 + rand() * (bounds.maxX - bounds.minX - w - 2);
+        const y = bounds.minY + 1 + rand() * (bounds.maxY - bounds.minY - h - 2);
+        const cx = x + w / 2, cy = y + h / 2;
+        if (isClear(cx, cy, Math.hypot(w / 2, h / 2))) {
+          zones.push({
+            type: zoneTypes[Math.floor(rand() * zoneTypes.length)],
+            x: Math.round(x * 2) / 2, y: Math.round(y * 2) / 2,
+            w: Math.round(w * 2) / 2, h: Math.round(h * 2) / 2
+          });
+        }
+      }
+
+      // Try placing 1 internal wall outside corridor
+      for (let i = 0; i < 15 && walls.length < 1; i++) {
+        const wx = Math.round(bounds.minX + 3 + rand() * (bounds.maxX - bounds.minX - 6));
+        const wy1 = Math.round(bounds.minY + 1 + rand() * 3);
+        const wy2 = wy1 + 3;
+        if (wy2 < bounds.maxY - 0.5 && isClear(wx, (wy1 + wy2) / 2, 1.8)) {
+          walls.push({ x1: wx, y1: wy1, x2: wx, y2: wy2 });
+        }
+      }
+
+      const par = diff === 'easy' ? 2 : (diff === 'medium' ? 2 : 3);
+      loadCourse({
+        id: 'proc-' + seed,
+        tier: 'Endless',
+        name: `Endless #${seed}`,
+        par, scale,
+        mathFocus: diff === 'hard' ? 'Scale ×2 & Bearings' : 'Procedural Challenge',
+        defaultMode: 'bearing',
+        bounds, start, hole, zones, walls, movers,
+        hint: `This course was procedurally generated with a guaranteed safe route! Remember 1 square = ${scale} m.`
+      });
+    }
+
+    function loadPracticePreset(preset) {
+      const base = {
+        id: 'practice', tier: 'Practice', name: 'Practice Lab', par: 2, scale: 1,
+        mathFocus: 'Free Exploration',
+        bounds: { minX: -6, maxX: 6, minY: -5, maxY: 5 },
+        start: { x: -4, y: -2 }, hole: { x: 4, y: 2 },
+        walls: [], zones: [], movers: [],
+        hint: 'Drag the ball or hole anywhere on the grid. Toggle "Bounce Ray" to visualize reflections!'
+      };
+      if (preset === 'bank') {
+        base.walls = [{ x1: 0, y1: -5, x2: 0, y2: 1.5 }];
+        base.start = { x: -4, y: -2 }; base.hole = { x: 4, y: -2 };
+      } else if (preset === 'sand') {
+        base.zones = [
+          { type: 'sand', x: -2, y: -3, w: 2.5, h: 3 },
+          { type: 'ice', x: 1, y: 0, w: 3, h: 3 }
+        ];
+      } else if (preset === 'bumper') {
+        base.walls = [
+          { x1: 0, y1: -5, x2: 0, y2: 1 },
+          { x1: -5.5, y1: 1.5, x2: -2.5, y2: 4.5 }
+        ];
+        base.start = { x: -4, y: -3 }; base.hole = { x: 4, y: 3 };
+      }
+      loadCourse(base);
+    }
+
+    /*************************************************************************
+     * 5. INPUT CONTROLS & MATHEMATICAL CONVERSION
+     *************************************************************************/
+    function setInputMode(mode) {
+      inputMode = mode;
+      ['bearing', 'angle', 'vector'].forEach(m => {
+        const btn = document.getElementById('mode-' + m);
+        btn.className = m === mode
+          ? 'py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm'
+          : 'py-1.5 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800';
+      });
+      document.getElementById('inputs-polar').classList.toggle('hidden', mode === 'vector');
+      document.getElementById('inputs-vector').classList.toggle('hidden', mode !== 'vector');
+      if (mode === 'bearing') {
+        document.getElementById('label-direction').textContent = 'Bearing (000°–360° CW from N)';
+      } else if (mode === 'angle') {
+        document.getElementById('label-direction').textContent = 'Standard Angle (0° East, CCW)';
+      }
+      updateCompassUI();
+    }
+
+    function getShotParams() {
+      // Returns { rad, distMetres } where rad is standard math radians (0 = East, +CCW)
+      if (inputMode === 'vector') {
+        const dx = parseFloat(document.getElementById('input-dx').value) || 0;
+        const dy = parseFloat(document.getElementById('input-dy').value) || 0;
+        const distMetres = Math.hypot(dx, dy);
+        const rad = Math.atan2(dy, dx);
+        return { rad, distMetres };
+      } else {
+        const deg = parseFloat(document.getElementById('input-direction').value) || 0;
+        const distMetres = Math.max(0, parseFloat(document.getElementById('input-distance').value) || 0);
+        // Bearing: 0° = North (90° math), clockwise -> mathDeg = 90 - bearing
+        const mathDeg = inputMode === 'bearing' ? (90 - deg) : deg;
+        return { rad: (mathDeg * Math.PI) / 180, distMetres };
+      }
+    }
+
+    function updateCompassUI() {
+      if (inputMode === 'vector') {
+        const dx = parseFloat(document.getElementById('input-dx').value) || 0;
+        const dy = parseFloat(document.getElementById('input-dy').value) || 0;
+        document.getElementById('vector-mag-display').textContent = `|v| = ${Math.hypot(dx, dy).toFixed(1)} m`;
+        return;
+      }
+      const deg = parseFloat(document.getElementById('input-direction').value) || 0;
+      const bearing = inputMode === 'bearing' ? ((deg % 360) + 360) % 360 : (((90 - deg) % 360) + 360) % 360;
+      document.getElementById('compass-needle').setAttribute('transform', `rotate(${bearing} 24 24)`);
+      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      document.getElementById('dir-cardinal-hint').textContent = dirs[Math.round(bearing / 45) % 8];
+    }
+
+    function nudgeDirection(delta) {
+      const el = document.getElementById('input-direction');
+      let val = (parseFloat(el.value) || 0) + delta;
+      val = ((val % 360) + 360) % 360;
+      el.value = inputMode === 'bearing' ? String(Math.round(val * 10) / 10).padStart(3, '0') : Math.round(val * 10) / 10;
+      updateCompassUI();
+    }
+
+    function nudgeDistance(delta) {
+      const el = document.getElementById('input-distance');
+      let val = Math.max(0.5, (parseFloat(el.value) || 0) + delta);
+      el.value = Math.round(val * 10) / 10;
+    }
+
+    ['input-direction', 'input-distance', 'input-dx', 'input-dy'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCompassUI);
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') takeShot();
+      });
+    });
+
+    function takeShot() {
+      if (ball.moving || ball.inHole) return;
+      const { rad, distMetres } = getShotParams();
+      if (distMetres <= 0.05) {
+        showToast('Enter a distance greater than 0 m!');
+        return;
+      }
+
+      // Save undo state
+      historyStack.push({ x: ball.x, y: ball.y, strokes });
+      lastShotPos = { x: ball.x, y: ball.y };
+      prevTrail = currentTrail.slice();
+      currentTrail = [{ x: ball.x, y: ball.y }];
+      bounceMarkers = [];
+      shotHadBounce = false;
+
+      // Exact kinematic calibration: D_units = v0^2 / (2 * TURF_DECEL)
+      const distUnits = distMetres / activeCourse.scale;
+      const v0 = Math.sqrt(2 * TURF_DECEL * distUnits);
+
+      ball.vx = Math.cos(rad) * v0;
+      ball.vy = Math.sin(rad) * v0;
+      ball.moving = true;
+      strokes++;
+      Sound.playPutt();
+      updateHUD();
+    }
+
+    function undoShot() {
+      if (historyStack.length === 0) return;
+      const prev = historyStack.pop();
+      ball.x = prev.x;
+      ball.y = prev.y;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.moving = false;
+      ball.inHole = false;
+      strokes = prev.strokes;
+      currentTrail = [];
+      updateHUD();
+    }
+
+    function resetHole() {
+      loadCourse(activeCourse);
+    }
+
+    /*************************************************************************
+     * 6. PHYSICS ENGINE (60fps + Sub-Stepping)
+     *************************************************************************/
+    function getMoverRect(m, t) {
+      const s = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / m.period + (m.phase || 0));
+      const cx = m.x1 + (m.x2 - m.x1) * s;
+      const cy = m.y1 + (m.y2 - m.y1) * s;
+      return { x: cx - m.w / 2, y: cy - m.h / 2, w: m.w, h: m.h };
+    }
+
+    function getAllWallSegments(t) {
+      const b = activeCourse.bounds;
+      const segs = [
+        { x1: b.minX, y1: b.minY, x2: b.maxX, y2: b.minY },
+        { x1: b.maxX, y1: b.minY, x2: b.maxX, y2: b.maxY },
+        { x1: b.maxX, y1: b.maxY, x2: b.minX, y2: b.maxY },
+        { x1: b.minX, y1: b.maxY, x2: b.minX, y2: b.minY }
+      ];
+      for (const w of activeCourse.walls) segs.push(w);
+      for (const m of activeCourse.movers) {
+        const r = getMoverRect(m, t);
+        segs.push({ x1: r.x, y1: r.y, x2: r.x + r.w, y2: r.y });
+        segs.push({ x1: r.x + r.w, y1: r.y, x2: r.x + r.w, y2: r.y + r.h });
+        segs.push({ x1: r.x + r.w, y1: r.y + r.h, x2: r.x, y2: r.y + r.h });
+        segs.push({ x1: r.x, y1: r.y + r.h, x2: r.x, y2: r.y });
+      }
+      return segs;
+    }
+
+    function stepPhysics(dt) {
+      simTime += dt;
+      if (!ball.moving || ball.inHole) return;
+
+      const subDt = dt / SUBSTEPS;
+      const segs = getAllWallSegments(simTime);
+
+      for (let s = 0; s < SUBSTEPS; s++) {
+        // 1. Check zones (Water, Sand, Ice, Boost)
+        let frictionMult = 1.0;
+        for (const z of activeCourse.zones) {
+          if (ball.x >= z.x && ball.x <= z.x + z.w && ball.y >= z.y && ball.y <= z.y + z.h) {
+            if (z.type === 'water') {
+              handleWaterHazard();
+              return;
+            } else if (z.type === 'sand') {
+              frictionMult = 2.5; // 1 / 2.5 = 0.4x distance
+            } else if (z.type === 'ice') {
+              frictionMult = 1 / 1.8; // 1.8x distance
+            } else if (z.type === 'boost') {
+              ball.vx += z.dx * z.force * subDt;
+              ball.vy += z.dy * z.force * subDt;
+            }
+          }
+        }
+
+        // 2. Move ball
+        ball.x += ball.vx * subDt;
+        ball.y += ball.vy * subDt;
+
+        // 3. Wall & Mover collisions
+        for (const seg of segs) {
+          const dx = seg.x2 - seg.x1;
+          const dy = seg.y2 - seg.y1;
+          const lenSq = dx * dx + dy * dy;
+          if (lenSq === 0) continue;
+          let t = ((ball.x - seg.x1) * dx + (ball.y - seg.y1) * dy) / lenSq;
+          t = Math.max(0, Math.min(1, t));
+          const cx = seg.x1 + t * dx;
+          const cy = seg.y1 + t * dy;
+          const distX = ball.x - cx;
+          const distY = ball.y - cy;
+          const dist = Math.hypot(distX, distY);
+
+          if (dist < BALL_RADIUS && dist > 1e-6) {
+            const nx = distX / dist;
+            const ny = distY / dist;
+            // Push out
+            ball.x += nx * (BALL_RADIUS - dist);
+            ball.y += ny * (BALL_RADIUS - dist);
+
+            const vn = ball.vx * nx + ball.vy * ny;
+            if (vn < 0) {
+              // Calculate incidence angle for visual feedback
+              const speed = Math.hypot(ball.vx, ball.vy);
+              const cosInc = Math.min(1, Math.abs(vn) / (speed || 1));
+              const incDeg = Math.round((Math.acos(cosInc) * 180) / Math.PI);
+
+              // Reflect
+              const restitution = 0.98;
+              ball.vx = (ball.vx - 2 * vn * nx) * restitution;
+              ball.vy = (ball.vy - 2 * vn * ny) * restitution;
+              shotHadBounce = true;
+              Sound.playBounce();
+              bounceMarkers.push({ x: cx, y: cy, angleDeg: incDeg, alpha: 1.0 });
+            }
+          }
+        }
+
+        // 4. Apply constant kinetic friction
+        const speed = Math.hypot(ball.vx, ball.vy);
+        const decel = TURF_DECEL * frictionMult * subDt;
+        if (speed <= decel) {
+          ball.vx = 0;
+          ball.vy = 0;
+          ball.moving = false;
+          updateHUD();
+          break;
+        } else {
+          const scaleV = (speed - decel) / speed;
+          ball.vx *= scaleV;
+          ball.vy *= scaleV;
+        }
+
+        // 5. Check Hole Capture
+        const distHole = Math.hypot(ball.x - activeCourse.hole.x, ball.y - activeCourse.hole.y);
+        if (distHole < HOLE_RADIUS && speed < CAPTURE_SPEED) {
+          handleHoleComplete();
+          return;
+        }
+      }
+
+      // Record trail
+      const last = currentTrail[currentTrail.length - 1];
+      if (!last || Math.hypot(ball.x - last.x, ball.y - last.y) > 0.18) {
+        currentTrail.push({ x: ball.x, y: ball.y });
+      }
+    }
+
+    function handleWaterHazard() {
+      Sound.playSplash();
+      spawnParticles(ball.x, ball.y, '#38bdf8', 22);
+      strokes += 1; // +1 Penalty
+      ball.x = lastShotPos.x;
+      ball.y = lastShotPos.y;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.moving = false;
+      showToast('Water Hazard! +1 Penalty Stroke');
+      updateHUD();
+    }
+
+    function handleHoleComplete() {
+      ball.x = activeCourse.hole.x;
+      ball.y = activeCourse.hole.y;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.moving = false;
+      ball.inHole = true;
+      Sound.playCup();
+      spawnParticles(ball.x, ball.y, '#fbbf24', 35);
+      spawnParticles(ball.x, ball.y, '#10b981', 25);
+
+      // Compute Golf Term & Stars
+      const diff = strokes - activeCourse.par;
+      let term = 'Par';
+      if (strokes === 1) term = 'Hole-in-One!';
+      else if (diff <= -2) term = 'Eagle!';
+      else if (diff === -1) term = 'Birdie!';
+      else if (diff === 0) term = 'Par';
+      else if (diff === 1) term = 'Bogey';
+      else term = `+${diff} Over Par`;
+
+      const stars = diff <= 0 ? 3 : (diff === 1 ? 2 : 1);
+
+      // Save progress for official courses
+      if (appMode === 'courses') {
+        const cid = activeCourse.id;
+        if (!progress.bestStrokes[cid] || strokes < progress.bestStrokes[cid]) {
+          progress.bestStrokes[cid] = strokes;
+        }
+        if (!progress.stars[cid] || stars > progress.stars[cid]) {
+          progress.stars[cid] = stars;
+        }
+        // Badges
+        if (strokes === 1) progress.badges.hole_in_one = true;
+        if (shotHadBounce) progress.badges.bank_master = true;
+        if (COURSES.slice(0, 10).every(c => progress.stars[c.id])) progress.badges.beginner_clear = true;
+        if (COURSES.slice(10, 20).every(c => progress.stars[c.id])) progress.badges.interm_clear = true;
+        if (COURSES.every(c => progress.stars[c.id])) progress.badges.champion = true;
+        saveProgress();
+      }
+
+      updateHUD();
+
+      // Show Win Modal
+      document.getElementById('win-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('win-term').textContent = term;
+      document.getElementById('win-subtitle').textContent = activeCourse.name;
+      document.getElementById('win-strokes').textContent = strokes;
+      document.getElementById('win-par').textContent = activeCourse.par;
+      document.getElementById('win-next-btn').textContent =
+        appMode === 'procedural' ? 'New Endless Course →' :
+        appMode === 'practice' ? 'Continue Practice' : 'Next Course →';
+      setTimeout(() => document.getElementById('win-modal').classList.remove('hidden'), 450);
+    }
+
+    function spawnParticles(wx, wy, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4.5;
+        particles.push({
+          x: wx, y: wy,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          life: 0.7 + Math.random() * 0.5, maxLife: 1.2,
+          color, size: 3 + Math.random() * 4
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 7. RENDERING ENGINE (HTML5 Canvas)
+     *************************************************************************/
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      view.width = rect.width;
+      view.height = rect.height;
+
+      if (!activeCourse) return;
+      const b = activeCourse.bounds;
+      const worldW = b.maxX - b.minX;
+      const worldH = b.maxY - b.minY;
+      const pad = 42;
+      view.scalePx = Math.min((view.width - pad * 2) / worldW, (view.height - pad * 2) / worldH);
+      view.offsetX = (view.width - worldW * view.scalePx) / 2 - b.minX * view.scalePx;
+      view.offsetY = (view.height + worldH * view.scalePx) / 2 + b.minY * view.scalePx;
+    }
+
+    function w2sX(wx) { return view.offsetX + wx * view.scalePx; }
+    function w2sY(wy) { return view.offsetY - wy * view.scalePx; }
+    function s2wX(sx) { return (sx - view.offsetX) / view.scalePx; }
+    function s2wY(sy) { return (view.offsetY - sy) / view.scalePx; }
+
+    function render() {
+      if (!activeCourse) return;
+      const b = activeCourse.bounds;
+      ctx.clearRect(0, 0, view.width, view.height);
+
+      // Background outside fairway
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, view.width, view.height);
+
+      // Fairway rectangle
+      const fx = w2sX(b.minX), fy = w2sY(b.maxY);
+      const fw = (b.maxX - b.minX) * view.scalePx;
+      const fh = (b.maxY - b.minY) * view.scalePx;
+
+      // Mowed grass stripes
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(fx, fy, fw, fh);
+      ctx.clip();
+      for (let x = b.minX; x < b.maxX; x++) {
+        ctx.fillStyle = Math.abs(Math.floor(x)) % 2 === 0 ? '#16a34a' : '#15803d';
+        ctx.fillRect(w2sX(x), fy, view.scalePx + 1, fh);
+      }
+
+      // Zones (Sand, Ice, Water, Boost)
+      for (const z of activeCourse.zones) {
+        const zx = w2sX(z.x), zy = w2sY(z.y + z.h);
+        const zw = z.w * view.scalePx, zh = z.h * view.scalePx;
+        if (z.type === 'sand') {
+          ctx.fillStyle = '#fde68a';
+          ctx.fillRect(zx, zy, zw, zh);
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(zx, zy, zw, zh);
+        } else if (z.type === 'ice') {
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.88)';
+          ctx.fillRect(zx, zy, zw, zh);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(zx, zy, zw, zh);
+        } else if (z.type === 'water') {
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(zx, zy, zw, zh);
+          // Animated ripples
+          ctx.strokeStyle = 'rgba(147, 197, 253, 0.5)';
+          ctx.lineWidth = 1.5;
+          const wave = Math.sin(simTime * 3) * 4;
+          for (let ry = zy + 10; ry < zy + zh - 6; ry += 14) {
+            ctx.beginPath();
+            ctx.moveTo(zx + 6 + wave, ry);
+            ctx.lineTo(zx + zw - 6 + wave, ry);
+            ctx.stroke();
+          }
+        } else if (z.type === 'boost') {
+          ctx.fillStyle = 'rgba(139, 92, 246, 0.65)';
+          ctx.fillRect(zx, zy, zw, zh);
+          ctx.strokeStyle = '#c4b5fd';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(zx, zy, zw, zh);
+          // Chevrons
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 16px Inter';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const arrow = z.dx > 0 ? '»' : z.dx < 0 ? '«' : z.dy > 0 ? '▲' : '▼';
+          ctx.fillText(arrow, zx + zw / 2, zy + zh / 2);
+        }
+      }
+
+      // Coordinate Grid
+      if (document.getElementById('toggle-grid').checked) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 1;
+        for (let x = Math.ceil(b.minX); x <= Math.floor(b.maxX); x++) {
+          ctx.beginPath();
+          ctx.moveTo(w2sX(x), fy);
+          ctx.lineTo(w2sX(x), fy + fh);
+          ctx.stroke();
+        }
+        for (let y = Math.ceil(b.minY); y <= Math.floor(b.maxY); y++) {
+          ctx.beginPath();
+          ctx.moveTo(fx, w2sY(y));
+          ctx.lineTo(fx + fw, w2sY(y));
+          ctx.stroke();
+        }
+        // Highlight X=0 and Y=0 axes if inside bounds
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2;
+        if (b.minX < 0 && b.maxX > 0) {
+          ctx.beginPath(); ctx.moveTo(w2sX(0), fy); ctx.lineTo(w2sX(0), fy + fh); ctx.stroke();
+        }
+        if (b.minY < 0 && b.maxY > 0) {
+          ctx.beginPath(); ctx.moveTo(fx, w2sY(0)); ctx.lineTo(fx + fw, w2sY(0)); ctx.stroke();
+        }
+      }
+
+      // Previous shot dotted trail
+      drawTrail(prevTrail, 'rgba(255,255,255,0.35)', [4, 5]);
+      drawTrail(currentTrail, 'rgba(254, 240, 138, 0.85)', [3, 4]);
+
+      // Moving Obstacles & Tracks
+      for (const m of activeCourse.movers) {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.4)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(w2sX(m.x1), w2sY(m.y1));
+        ctx.lineTo(w2sX(m.x2), w2sY(m.y2));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const r = getMoverRect(m, simTime);
+        ctx.fillStyle = '#f97316';
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 2;
+        ctx.fillRect(w2sX(r.x), w2sY(r.y + r.h), r.w * view.scalePx, r.h * view.scalePx);
+        ctx.strokeRect(w2sX(r.x), w2sY(r.y + r.h), r.w * view.scalePx, r.h * view.scalePx);
+      }
+
+      // Internal Walls & Angled Bumpers
+      ctx.lineCap = 'round';
+      for (const w of activeCourse.walls) {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(w2sX(w.x1), w2sY(w.y1));
+        ctx.lineTo(w2sX(w.x2), w2sY(w.y2));
+        ctx.stroke();
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(w2sX(w.x1), w2sY(w.y1));
+        ctx.lineTo(w2sX(w.x2), w2sY(w.y2));
+        ctx.stroke();
+      }
+
+      // Hole / Cup
+      const hx = w2sX(activeCourse.hole.x), hy = w2sY(activeCourse.hole.y);
+      ctx.beginPath();
+      ctx.arc(hx, hy, HOLE_RADIUS * view.scalePx, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.stroke();
+
+      // Flagstick
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx, hy - 26);
+      ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(hx, hy - 26);
+      ctx.lineTo(hx + 16, hy - 20);
+      ctx.lineTo(hx, hy - 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Protractor & Subtle Aim Tick (when stationary)
+      if (!ball.moving && !ball.inHole && document.getElementById('toggle-protractor').checked) {
+        const bx = w2sX(ball.x), by = w2sY(ball.y);
+        const { rad } = getShotParams();
+        const rPx = Math.max(26, view.scalePx * 0.95);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, rPx, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // North tick
+        ctx.fillStyle = '#f87171';
+        ctx.font = 'bold 10px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('N', bx, by - rPx - 4);
+
+        // Short directional arrow
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(rad) * (rPx + 6), by - Math.sin(rad) * (rPx + 6));
+        ctx.stroke();
+
+        // Practice Mode Optional Reflection Ray
+        if (appMode === 'practice' && document.getElementById('toggle-ray').checked) {
+          drawPracticeRay(ball.x, ball.y, rad);
+        }
+      }
+
+      // Golf Ball
+      const bx = w2sX(ball.x), by = w2sY(ball.y);
+      ctx.beginPath();
+      ctx.arc(bx + 2, by + 2, BALL_RADIUS * view.scalePx, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(bx, by, BALL_RADIUS * view.scalePx, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#1e293b';
+      ctx.stroke();
+
+      // Bounce Angle Indicators
+      for (const bm of bounceMarkers) {
+        ctx.fillStyle = `rgba(254, 240, 138, ${bm.alpha})`;
+        ctx.font = 'bold 11px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${bm.angleDeg}°`, w2sX(bm.x), w2sY(bm.y) - 10);
+      }
+
+      // Particles
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(w2sX(p.x), w2sY(p.y), p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+
+      // Outer Fairway Border
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(fx, fy, fw, fh);
+
+      // Axis Labels outside Fairway
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 11px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let x = Math.ceil(b.minX); x <= Math.floor(b.maxX); x++) {
+        ctx.fillText(x.toString(), w2sX(x), fy + fh + 8);
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let y = Math.ceil(b.minY); y <= Math.floor(b.maxY); y++) {
+        ctx.fillText(y.toString(), fx - 8, w2sY(y));
+      }
+
+      // Compass Rose in top-right corner of canvas
+      drawCanvasCompass(view.width - 34, 34);
+    }
+
+    function drawTrail(pts, color, dash) {
+      if (pts.length < 2) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(w2sX(pts[0].x), w2sY(pts[0].y));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(w2sX(pts[i].x), w2sY(pts[i].y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function drawPracticeRay(ox, oy, rad) {
+      let rx = ox, ry = oy, dx = Math.cos(rad), dy = Math.sin(rad);
+      const segs = getAllWallSegments(simTime);
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(w2sX(rx), w2sY(ry));
+
+      for (let bounce = 0; bounce < 2; bounce++) {
+        let bestT = 30, hitSeg = null;
+        for (const s of segs) {
+          const sx = s.x2 - s.x1, sy = s.y2 - s.y1;
+          const denom = dx * sy - dy * sx;
+          if (Math.abs(denom) < 1e-6) continue;
+          const t = ((s.x1 - rx) * sy - (s.y1 - ry) * sx) / denom;
+          const u = ((s.x1 - rx) * dy - (s.y1 - ry) * dx) / denom;
+          if (t > 0.05 && t < bestT && u >= 0 && u <= 1) {
+            bestT = t; hitSeg = s;
+          }
+        }
+        rx += dx * bestT; ry += dy * bestT;
+        ctx.lineTo(w2sX(rx), w2sY(ry));
+        if (!hitSeg) break;
+        const sx = hitSeg.x2 - hitSeg.x1, sy = hitSeg.y2 - hitSeg.y1;
+        const len = Math.hypot(sx, sy);
+        let nx = -sy / len, ny = sx / len;
+        if (dx * nx + dy * ny > 0) { nx = -nx; ny = -ny; }
+        const dot = dx * nx + dy * ny;
+        dx = dx - 2 * dot * nx;
+        dy = dy - 2 * dot * ny;
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function drawCanvasCompass(cx, cy) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = 'bold 9px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f87171'; ctx.fillText('N', cx, cy - 13);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText('E', cx + 13, cy);
+      ctx.fillText('S', cx, cy + 13); ctx.fillText('W', cx - 13, cy);
+      ctx.restore();
+    }
+
+    /*************************************************************************
+     * 8. PRACTICE MODE DRAG-TO-REPOSITION
+     *************************************************************************/
+    function getPointerWorld(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: s2wX(clientX - rect.left), y: s2wY(clientY - rect.top) };
+    }
+
+    canvas.addEventListener('mousedown', startDrag);
+    canvas.addEventListener('touchstart', startDrag, { passive: false });
+    window.addEventListener('mousemove', moveDrag);
+    window.addEventListener('touchmove', moveDrag, { passive: false });
+    window.addEventListener('mouseup', () => draggingTarget = null);
+    window.addEventListener('touchend', () => draggingTarget = null);
+
+    function startDrag(e) {
+      if (appMode !== 'practice' || ball.moving) return;
+      const pt = getPointerWorld(e);
+      if (Math.hypot(pt.x - ball.x, pt.y - ball.y) < 0.7) {
+        draggingTarget = 'ball';
+      } else if (Math.hypot(pt.x - activeCourse.hole.x, pt.y - activeCourse.hole.y) < 0.8) {
+        draggingTarget = 'hole';
+      }
+    }
+
+    function moveDrag(e) {
+      if (!draggingTarget) return;
+      e.preventDefault();
+      const pt = getPointerWorld(e);
+      const b = activeCourse.bounds;
+      const cx = Math.max(b.minX + 0.5, Math.min(b.maxX - 0.5, Math.round(pt.x * 2) / 2));
+      const cy = Math.max(b.minY + 0.5, Math.min(b.maxY - 0.5, Math.round(pt.y * 2) / 2));
+      if (draggingTarget === 'ball') {
+        ball.x = cx; ball.y = cy; ball.inHole = false;
+        lastShotPos = { x: cx, y: cy };
+      } else {
+        activeCourse.hole.x = cx; activeCourse.hole.y = cy;
+      }
+      updateHUD();
+    }
+
+    /*************************************************************************
+     * 9. UI NAVIGATION, MODALS & ANIMATION LOOP
+     *************************************************************************/
+    function switchAppMode(mode) {
+      appMode = mode;
+      ['courses', 'practice', 'procedural'].forEach(m => {
+        const btn = document.getElementById('tab-' + m);
+        btn.className = m === mode
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
+      });
+      document.getElementById('panel-practice-tools').classList.toggle('hidden', mode !== 'practice');
+      document.getElementById('panel-procedural-tools').classList.toggle('hidden', mode !== 'procedural');
+      document.getElementById('practice-banner').classList.toggle('hidden', mode !== 'practice');
+      document.getElementById('wrap-toggle-ray').classList.toggle('hidden', mode !== 'practice');
+      document.getElementById('course-nav-buttons').classList.toggle('hidden', mode !== 'courses');
+
+      if (mode === 'courses') loadCourse(COURSES[currentCourseIndex]);
+      else if (mode === 'practice') loadPracticePreset('turf');
+      else generateProceduralCourse();
+    }
+
+    function prevCourse() {
+      currentCourseIndex = (currentCourseIndex - 1 + COURSES.length) % COURSES.length;
+      loadCourse(COURSES[currentCourseIndex]);
+    }
+
+    function nextCourse() {
+      currentCourseIndex = (currentCourseIndex + 1) % COURSES.length;
+      loadCourse(COURSES[currentCourseIndex]);
+    }
+
+    function replayCurrentHole() {
+      document.getElementById('win-modal').classList.add('hidden');
+      resetHole();
+    }
+
+    function proceedAfterWin() {
+      document.getElementById('win-modal').classList.add('hidden');
+      if (appMode === 'courses') nextCourse();
+      else if (appMode === 'procedural') generateProceduralCourse();
+      else resetHole();
+    }
+
+    function toggleMathDrawer() {
+      document.getElementById('math-drawer').classList.toggle('translate-x-full');
+    }
+
+    function toggleMute() {
+      Sound.muted = !Sound.muted;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', Sound.muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !Sound.muted);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('canvas-toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function updateHeaderStars() {
+      const total = Object.values(progress.stars).reduce((a, b) => a + b, 0);
+      document.getElementById('header-stars').textContent = `${total}/90`;
+    }
+
+    function openCourseModal() {
+      // Render Badges
+      const bCont = document.getElementById('badges-container');
+      bCont.innerHTML = BADGE_DEFS.map(b => {
+        const earned = progress.badges[b.id];
+        return `<span class="px-2 py-0.5 rounded-full font-semibold border ${
+          earned ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-400 opacity-60'
+        }">${b.icon} ${b.name}</span>`;
+      }).join('');
+
+      // Render 30 Courses grouped by Tier
+      const tiers = ['Beginner', 'Intermediate', 'Advanced'];
+      const grid = document.getElementById('course-grid-container');
+      grid.innerHTML = tiers.map(tier => {
+        const list = COURSES.filter(c => c.tier === tier);
+        const cards = list.map(c => {
+          const st = progress.stars[c.id] || 0;
+          const best = progress.bestStrokes[c.id];
+          const isCurrent = appMode === 'courses' && COURSES[currentCourseIndex].id === c.id;
+          return `
+            <button onclick="selectCourseFromModal(${c.id - 1})" class="text-left p-3 rounded-xl border-2 transition hover:shadow-md ${
+              isCurrent ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-slate-300'
+            }">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono-num text-xs font-extrabold text-slate-400">#${c.id}</span>
+                <span class="text-xs tracking-tighter ${st ? 'text-amber-400' : 'text-slate-300'}">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>
+              </div>
+              <div class="text-xs font-extrabold text-slate-900 truncate">${c.name}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Par ${c.par} ${best ? `· Best ${best}` : ''}</div>
+            </button>
+          `;
+        }).join('');
+        return `
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">${tier} Courses</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">${cards}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('course-modal').classList.remove('hidden');
+    }
+
+    function closeCourseModal() {
+      document.getElementById('course-modal').classList.add('hidden');
+    }
+
+    function selectCourseFromModal(idx) {
+      currentCourseIndex = idx;
+      closeCourseModal();
+      switchAppMode('courses');
+    }
+
+    // Main Animation Loop
+    let lastTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      stepPhysics(dt);
+
+      // Update particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function() {
+      updateHeaderStars();
+      loadCourse(COURSES[0]);
+      updateCompassUI();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
