@@ -630,7 +630,16 @@ footer .fcols{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr
 footer .fcols>.logo{grid-column:1;grid-row:1;justify-self:start}
 footer .fcols>#accessTools{grid-column:2;grid-row:1;width:auto;margin:0;padding:0;border:0;flex-wrap:nowrap}
 footer .fcols>nav{grid-column:3;grid-row:1;justify-self:end}
-@media(max-width:900px){footer .fcols{grid-template-columns:minmax(0,1fr) auto}footer .fcols>#accessTools{grid-column:1/-1;grid-row:2;justify-self:center;flex-wrap:wrap}footer .fcols>nav{grid-column:2}}
+@media(max-width:1050px){footer .fcols{grid-template-columns:minmax(0,1fr) auto}footer .fcols>#accessTools{grid-column:1/-1;grid-row:2;justify-self:center;flex-wrap:wrap}footer .fcols>nav{grid-column:2}}
+
+/* Background colour popup (Vivek) */
+.bg-body{padding:16px 18px 20px;display:grid;gap:16px}
+.bg-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.bg-grid button{aspect-ratio:1;border-radius:10px;border:2px solid var(--line);cursor:pointer;padding:0}
+.bg-grid button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.bg-slide{display:flex;align-items:center;gap:10px;font-size:.95rem}.bg-slide input{flex:1;accent-color:var(--brand)}
+#bgReset{justify-self:start}
+#bgDot{background:var(--bg);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -662,8 +671,9 @@ footer .fcols>nav{grid-column:3;grid-row:1;justify-self:end}
 <footer class="band"><div class="wrap fcols">
 <a class="logo" href="#home" style="margin:0;font-size:0.59375rem">© Jadav Maths</a>
 <nav aria-label="Footer"><a class="sitemap-link" href="#sitemap">Sitemap</a></nav>
-<div id="accessTools" role="group" aria-label="Accessibility"><label for="accessSize">Text size <input type="range" id="accessSize" min="100" max="150" step="5" value="100" aria-label="Text size"></label><output id="accessSizeValue" for="accessSize">100%</output><label><input type="checkbox" id="accessDark"> Dark mode</label><button type="button" class="scheme-btn" id="schemeBtn" aria-haspopup="dialog"><i aria-hidden="true"></i>Colour scheme</button></div>
+<div id="accessTools" role="group" aria-label="Accessibility"><label for="accessSize">Text size <input type="range" id="accessSize" min="100" max="150" step="5" value="100" aria-label="Text size"></label><output id="accessSizeValue" for="accessSize">100%</output><label><input type="checkbox" id="accessDark"> Dark mode</label><button type="button" class="scheme-btn" id="schemeBtn" aria-haspopup="dialog"><i aria-hidden="true"></i>Colour scheme</button><button type="button" class="scheme-btn" id="bgBtn" aria-haspopup="dialog"><i aria-hidden="true" id="bgDot"></i>Background</button></div>
 </div></footer>
+<dialog class="scheme-pop" id="bgPop" aria-labelledby="bgTitle"><div class="fb-top"><h2 id="bgTitle">Background colour</h2><button class="fb-close" type="button" id="bgX" aria-label="Close">×</button></div><div class="bg-body"><div class="bg-grid" id="bgGrid"></div><label class="bg-slide" for="bgAlpha">Transparency <input type="range" id="bgAlpha" min="0" max="100" step="5" value="70"><output id="bgAlphaOut" for="bgAlpha">70%</output></label><button type="button" class="scheme-btn" id="bgReset">Use default background</button></div></dialog>
 <dialog class="scheme-pop" id="schemePop" aria-labelledby="schemeTitle"><div class="fb-top"><h2 id="schemeTitle">Colour scheme</h2><button class="fb-close" type="button" id="schemeX" aria-label="Close">×</button></div><div class="scheme-list" id="schemeList"></div></dialog>
 
 <script>
@@ -1859,6 +1869,21 @@ const accessPrefs=()=>{
  $('schemeX').onclick=()=>pop.close?pop.close():pop.removeAttribute('open');
  pop.onclick=e=>{if(e.target===pop)pop.close()};
  setScheme(scheme);
+ // Background colour and transparency: the chosen colour is mixed over the scheme's own background.
+ const BGS=['#e53935','#f4511e','#fb8c00','#ffb300','#fdd835','#c0ca33','#7cb342','#43a047','#00897b','#00acc1','#039be5','#1e88e5','#3949ab','#5e35b1','#8e24aa','#d81b60','#ec407a','#ff8a80','#ffab91','#ffe082','#fff59d','#c5e1a5','#a5d6a7','#80cbc4','#80deea','#90caf9','#9fa8da','#ce93d8','#bcaaa4','#b0bec5'];
+ const bgPop=$('bgPop'),grid=$('bgGrid'),alpha=$('bgAlpha'),aOut=$('bgAlphaOut');let bgc='';
+ try{bgc=localStorage.getItem('jadav-bg-colour')||'';alpha.value=localStorage.getItem('jadav-bg-transparency')||'70'}catch(e){}
+ const applyBg=()=>{root.style.removeProperty('--bg');const t=Number(alpha.value);aOut.textContent=t+'%';
+  if(bgc){const base=getComputedStyle(root).getPropertyValue('--bg').trim()||'#ffffff';root.style.setProperty('--bg',`color-mix(in srgb, ${bgc} ${100-t}%, ${base})`)}
+  grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===bgc)));
+  try{localStorage.setItem('jadav-bg-colour',bgc);localStorage.setItem('jadav-bg-transparency',String(t))}catch(e){}};
+ grid.innerHTML=BGS.map((c,i)=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join('');
+ grid.onclick=e=>{const b=e.target.closest('button[data-c]');if(b){bgc=b.dataset.c;applyBg()}};
+ alpha.oninput=applyBg;$('bgReset').onclick=()=>{bgc='';applyBg()};
+ $('bgBtn').onclick=()=>{if(bgPop.showModal)bgPop.showModal();else bgPop.setAttribute('open','')};
+ $('bgX').onclick=()=>bgPop.close?bgPop.close():bgPop.removeAttribute('open');bgPop.onclick=e=>{if(e.target===bgPop)bgPop.close()};
+ list.addEventListener('click',()=>applyBg());dark.addEventListener('change',()=>applyBg());
+ applyBg();
  
 };accessPrefs();
 const breadcrumbs=h=>{
