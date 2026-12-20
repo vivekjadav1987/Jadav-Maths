@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Transformation Factory — JadavMaths</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-panel-alt: #263349;
+    --border-steel: #334155;
+    --border-glow: #38bdf8;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent-cyan: #06b6d4;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-violet: #8b5cf6;
+    --accent-rose: #f43f5e;
+    --belt-stripe: #334155;
+    --belt-bg: #1e293b;
+    --grid-bg: #0b1120;
+    --shape-fill: rgba(6, 182, 212, 0.32);
+    --shape-stroke: #22d3ee;
+    --target-fill: rgba(16, 185, 129, 0.28);
+    --target-stroke: #34d399;
+    --radius: 12px;
+    --shadow: 0 8px 24px rgba(0,0,0,0.45);
+    --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  /* Cosmetic Factory Themes */
+  body.theme-cobalt {
+    --bg-dark: #0a192f;
+    --bg-panel: #112240;
+    --bg-panel-alt: #1d3557;
+    --border-steel: #233554;
+    --accent-cyan: #64ffda;
+    --grid-bg: #071326;
+  }
+  body.theme-foundry {
+    --bg-dark: #1c1410;
+    --bg-panel: #2b1f19;
+    --bg-panel-alt: #3b2a22;
+    --border-steel: #573e32;
+    --accent-cyan: #fb923c;
+    --accent-amber: #facc15;
+    --grid-bg: #140e0b;
+  }
+  body.theme-cyberlab {
+    --bg-dark: #120824;
+    --bg-panel: #1e1038;
+    --bg-panel-alt: #2b184d;
+    --border-steel: #4c2a85;
+    --accent-cyan: #e879f9;
+    --accent-emerald: #2dd4bf;
+    --grid-bg: #0c0519;
+  }
+
+  /* Machine Skin Overrides */
+  body.skin-brushed .machine-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 100%), var(--bg-panel-alt);
+    border-color: #64748b;
+  }
+  body.skin-neon .machine-card {
+    box-shadow: inset 0 0 18px rgba(6, 182, 212, 0.18), 0 0 12px rgba(6, 182, 212, 0.12);
+    border-color: var(--accent-cyan);
+  }
+  body.skin-gold .machine-card {
+    border-color: #f59e0b;
+    box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Animated Background Gears & Conveyor */
+  @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+  @keyframes conveyorMove { from { background-position: 0 0; } to { background-position: 40px 0; } }
+  @keyframes pulseGlow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+  @keyframes armOperate {
+    0% { transform: rotate(0deg); }
+    35% { transform: rotate(-18deg) translateY(4px); }
+    70% { transform: rotate(10deg) translateY(-2px); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .conveyor-strip {
+    height: 12px;
+    width: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--belt-bg),
+      var(--belt-bg) 10px,
+      var(--belt-stripe) 10px,
+      var(--belt-stripe) 20px
+    );
+    background-size: 40px 40px;
+    animation: conveyorMove 1.4s linear infinite;
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+  }
+  .conveyor-strip.fast { animation-duration: 0.35s; }
+
+  .gear-cw { animation: spinCW 12s linear infinite; transform-origin: center; }
+  .gear-ccw { animation: spinCCW 9s linear infinite; transform-origin: center; }
+  .arm-active { animation: armOperate 0.65s ease-in-out; transform-origin: 20% 80%; }
+
+  /* App Container */
+  #app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  /* Top HUD */
+  #hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 16px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border-bottom: 2px solid var(--border-steel);
+    z-index: 20;
+  }
+  .hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hud-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-steel);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .stat-pill.money { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+  .stat-pill.score { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+  .stat-pill.streak { color: #fb7185; border-color: rgba(251, 113, 133, 0.4); }
+  .stat-pill.timer { color: #a78bfa; border-color: rgba(167, 139, 250, 0.4); }
+
+  .hud-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-steel);
+    background: var(--bg-panel-alt);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.15);
+    border-color: var(--accent-cyan);
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #06b6d4);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: #34d399;
+    color: #fff;
+  }
+  .btn-warning {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    border-color: #fbbf24;
+    color: #0f172a;
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #be123c, #f43f5e);
+    border-color: #fb7185;
+    color: #fff;
+  }
+  .btn-violet {
+    background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+    border-color: #a78bfa;
+    color: #fff;
+  }
+  .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+  .btn-lg { padding: 11px 20px; font-size: 0.95rem; }
+
+  /* Screens */
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* Main Menu */
+  #menu-screen {
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: radial-gradient(circle at 50% 20%, rgba(6,182,212,0.14), transparent 60%), var(--bg-dark);
+    position: relative;
+  }
+  .menu-hero {
+    max-width: 980px;
+    width: 100%;
+    background: var(--bg-panel);
+    border: 2px solid var(--border-steel);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .menu-title-block h1 {
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .menu-title-block p {
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-size: 0.95rem;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .mode-card {
+    background: var(--bg-panel-alt);
+    border: 2px solid var(--border-steel);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+    color: var(--text-main);
+  }
+  .mode-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.2);
+  }
+  .mode-card .mode-icon { font-size: 1.8rem; }
+  .mode-card h3 { font-size: 1.05rem; font-weight: 800; }
+  .mode-card p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+  .mode-card .mode-meta {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-emerald);
+  }
+
+  /* Career Map Screen */
+  #career-screen {
+    padding: 20px;
+    max-width: 1120px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .factory-section {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-steel);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .factory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .factory-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  .tier-tag {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .tier-apprentice { background: rgba(16,185,129,0.2); color: #34d399; }
+  .tier-technician { background: rgba(6,182,212,0.2); color: #38bdf8; }
+  .tier-engineer { background: rgba(139,92,246,0.2); color: #a78bfa; }
+  .tier-master { background: rgba(244,63,94,0.2); color: #fb7185; }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .level-card {
+    background: var(--bg-panel-alt);
+    border: 2px solid var(--border-steel);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .level-card:hover:not(.locked) {
+    border-color: var(--accent-cyan);
+    transform: translateY(-2px);
+  }
+  .level-card.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .level-card.completed {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+  .level-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .stars { color: #fbbf24; letter-spacing: 1px; }
+  .level-desc { font-size: 0.76rem; color: var(--text-muted); }
+
+  /* Main 3-Section Gameplay Layout */
+  #game-screen {
+    padding: 10px 14px 14px;
+    gap: 10px;
+  }
+  .factory-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-steel);
+    border-radius: 10px;
+    padding: 8px 14px;
+  }
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 180px;
+    max-width: 340px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 10px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border-steel);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #06b6d4, #10b981);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 270px minmax(360px, 1fr) 310px;
+    gap: 12px;
+    flex: 1;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .workspace {
+      grid-template-columns: 240px 1fr 280px;
+    }
+  }
+  @media (max-width: 920px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-steel);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-steel);
+    padding-bottom: 8px;
+  }
+  .panel-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Left Panel: Customer Order */
+  .order-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+  .meta-box {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-steel);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  .meta-label { color: var(--text-muted); font-size: 0.68rem; text-transform: uppercase; }
+  .meta-val { font-weight: 800; font-size: 0.88rem; margin-top: 2px; }
+
+  .target-canvas-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--grid-bg);
+    border: 2px solid var(--border-steel);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  .target-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  .avail-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(6,182,212,0.15);
+    border: 1px solid rgba(6,182,212,0.4);
+    color: #67e8f9;
+  }
+  .chip.disabled {
+    background: rgba(148,163,184,0.1);
+    border-color: rgba(148,163,184,0.25);
+    color: #64748b;
+    text-decoration: line-through;
+  }
+
+  /* Centre Panel: Transformation Chamber */
+  .chamber-header-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .coord-readout {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    background: #0f172a;
+    border: 1px solid var(--border-steel);
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: #38bdf8;
+    min-width: 90px;
+    text-align: center;
+  }
+  .chamber-canvas-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 560px;
+    background: var(--grid-bg);
+    border: 2px solid var(--accent-cyan);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 24px rgba(6,182,212,0.12);
+    touch-action: none;
+  }
+  .chamber-canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .chamber-overlay-banner {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--accent-amber);
+    color: #fde68a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+    display: none;
+    white-space: nowrap;
+  }
+  .chamber-overlay-banner.show { display: block; }
+
+  .log-box {
+    background: #0b1120;
+    border: 1px solid var(--border-steel);
+    border-radius: 8px;
+    padding: 8px 10px;
+    max-height: 92px;
+    overflow-y: auto;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .log-entry {
+    padding: 2px 0;
+    border-bottom: 1px dashed rgba(51,65,85,0.5);
+    color: #e2e8f0;
+  }
+  .log-entry:last-child { border-bottom: none; }
+
+  .feedback-banner {
+    display: none;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .feedback-banner.show { display: block; }
+  .feedback-banner.error {
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid #fb7185;
+    color: #fecdd3;
+  }
+  .feedback-banner.hint {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid #fbbf24;
+    color: #fef3c7;
+  }
+  .feedback-banner.info {
+    background: rgba(6, 182, 212, 0.16);
+    border: 1px solid #38bdf8;
+    color: #cffafe;
+  }
+
+  /* Right Panel: Machine Controls */
+  .machine-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .machine-tab {
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 2px solid var(--border-steel);
+    background: var(--bg-panel-alt);
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .machine-tab:hover:not(:disabled) { border-color: var(--accent-cyan); }
+  .machine-tab.active[data-machine="translate"] { background: rgba(6,182,212,0.22); border-color: #22d3ee; color: #67e8f9; }
+  .machine-tab.active[data-machine="reflect"] { background: rgba(245,158,11,0.22); border-color: #fbbf24; color: #fde68a; }
+  .machine-tab.active[data-machine="rotate"] { background: rgba(139,92,246,0.25); border-color: #a78bfa; color: #ddd6fe; }
+  .machine-tab.active[data-machine="enlarge"] { background: rgba(16,185,129,0.22); border-color: #34d399; color: #a7f3d0; }
+  .machine-tab:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .machine-card {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-steel);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .control-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="number"], select {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--border-steel);
+    border-radius: 7px;
+    color: var(--text-main);
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    outline: none;
+  }
+  input[type="number"]:focus, select:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  /* Column Vector Display */
+  .vector-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px;
+    background: #0f172a;
+    border-radius: 8px;
+    border: 1px solid var(--border-steel);
+  }
+  .vector-bracket {
+    font-size: 3.2rem;
+    font-weight: 300;
+    color: var(--accent-cyan);
+    line-height: 1;
+    font-family: Georgia, serif;
+  }
+  .vector-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 90px;
+  }
+  .vector-inputs input { text-align: center; }
+
+  .segmented {
+    display: flex;
+    gap: 4px;
+  }
+  .seg-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border-steel);
+    background: #0f172a;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--accent-violet);
+    border-color: #c4b5fd;
+    color: #fff;
+  }
+
+  .action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  /* Sandbox Bar */
+  .sandbox-bar {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-steel);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .sandbox-bar.show { display: flex; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-panel);
+    border: 2px solid var(--accent-cyan);
+    border-radius: 16px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .modal h2 {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  .shop-item {
+    background: var(--bg-panel-alt);
+    border: 2px solid var(--border-steel);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .shop-item.equipped { border-color: var(--accent-emerald); }
+  .shop-item h4 { font-size: 0.88rem; }
+  .shop-item p { font-size: 0.74rem; color: var(--text-muted); }
+
+  .summary-box {
+    background: #0f172a;
+    border: 1px solid var(--border-steel);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .summary-box ul { padding-left: 18px; margin-top: 6px; }
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: var(--text-main);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP HUD -->
+  <header id="hud">
+    <div class="hud-brand">
+      <!-- Animated Industrial Gear SVG -->
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+        <g class="gear-cw" fill="#38bdf8">
+          <path d="M28 4h8l2 8a20 20 0 0 1 6 2.5l7-4.5 5.6 5.6-4.5 7A20 20 0 0 1 54.6 28l8 2v8l-8 2a20 20 0 0 1-2.5 6l4.5 7-5.6 5.6-7-4.5a20 20 0 0 1-6 2.5l-2 8h-8l-2-8a20 20 0 0 1-6-2.5l-7 4.5-5.6-5.6 4.5-7A20 20 0 0 1 9.4 36l-8-2v-8l8-2a20 20 0 0 1 2.5-6l-4.5-7L13 5.4l7 4.5A20 20 0 0 1 26 7.4L28 4zm4 18a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/>
+        </g>
+      </svg>
+      <div>
+        <div class="hud-title">TRANSFORMATION FACTORY</div>
+        <div class="hud-sub">JadavMaths • Precision Geometry Plant</div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill money" title="Factory Cash">💰 $<span id="hud-money">0</span></div>
+      <div class="stat-pill score" title="Current Score">⭐ <span id="hud-score">0</span></div>
+      <div class="stat-pill streak" title="Consecutive Orders">🔥 <span id="hud-streak">0</span></div>
+      <div class="stat-pill timer" id="hud-timer-pill" style="display:none;">⏱ <span id="hud-timer">00:00</span></div>
+    </div>
+
+    <div class="hud-controls">
+      <button class="btn btn-sm" id="btn-menu" title="Main Menu">🏠 Menu</button>
+      <button class="btn btn-sm" id="btn-shop" title="Factory Upgrade Shop">🛒 Shop</button>
+      <button class="btn btn-sm" id="btn-tutorial" title="Interactive Tutorial">📘 Tutorial</button>
+      <button class="btn btn-sm" id="btn-pause" title="Pause (Esc)" style="display:none;">⏸ Pause</button>
+      <button class="btn btn-sm" id="btn-restart" title="Restart Order (R)" style="display:none;">↻ Restart</button>
+      <button class="btn btn-sm" id="btn-mute" title="Toggle Sound">🔊</button>
+      <button class="btn btn-sm" id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </header>
+  <div class="conveyor-strip" id="top-conveyor"></div>
+
+  <!-- MAIN MENU SCREEN -->
+  <section id="menu-screen" class="screen active">
+    <div class="menu-hero">
+      <div class="menu-header">
+        <div class="menu-title-block">
+          <h1>Transformation Factory</h1>
+          <p>Operate precision geometric machinery to manufacture exact customer orders across 5 futuristic factories.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-warning btn-lg" id="menu-btn-tutorial">📘 Interactive Tutorial</button>
+          <button class="btn btn-primary btn-lg" id="menu-btn-shop">🛒 Factory Shop</button>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card" data-mode="career">
+          <div class="mode-icon">🏭</div>
+          <h3>Career Mode</h3>
+          <p>Progress through 20 orders across 5 factories from Training Workshop to Advanced Tech Lab.</p>
+          <div class="mode-meta" id="meta-career">Progress: 0 / 20 Levels</div>
+        </button>
+
+        <button class="mode-card" data-mode="endless">
+          <div class="mode-icon">♾️</div>
+          <h3>Endless Production</h3>
+          <p>Complete procedurally generated customer orders, build streaks, and set high scores. Optional timer.</p>
+          <div class="mode-meta" id="meta-endless">Best Score: 0</div>
+        </button>
+
+        <button class="mode-card" data-mode="efficiency">
+          <div class="mode-icon">⚡</div>
+          <h3>Efficiency Challenge</h3>
+          <p>Reproduce target shapes using the minimum optimal number of transformations.</p>
+          <div class="mode-meta" id="meta-efficiency">Best Streak: 0</div>
+        </button>
+
+        <button class="mode-card" data-mode="reverse">
+          <div class="mode-icon">🔍</div>
+          <h3>Reverse Engineering</h3>
+          <p>Inspect the original and final shapes, then deduce the exact single transformation and parameters.</p>
+          <div class="mode-meta" id="meta-reverse">Best Score: 0</div>
+        </button>
+
+        <button class="mode-card" data-mode="sandbox">
+          <div class="mode-icon">🧪</div>
+          <h3>Sandbox Mode</h3>
+          <p>Create custom polygons on the grid or load presets and experiment freely with all machines.</p>
+          <div class="mode-meta">Free Play • No Limits</div>
+        </button>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid var(--border-steel);">
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+          <label class="toggle-label">
+            <span>Difficulty (Endless/Efficiency/Reverse):</span>
+            <select id="menu-difficulty" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+              <option value="apprentice">Apprentice (Grade 6)</option>
+              <option value="technician">Technician (Grade 7)</option>
+              <option value="engineer">Engineer (Grade 8)</option>
+              <option value="master">Master Engineer (Extension)</option>
+            </select>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="opt-timed"> Timed Challenge (Endless)
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="opt-neg-sf"> Expert Negative Scale Factors
+          </label>
+        </div>
+        <span style="font-size:0.75rem; color:var(--text-muted);">Shortcuts: Ctrl+Z Undo • R Reset • Esc Pause</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAREER LEVEL SELECT SCREEN -->
+  <section id="career-screen" class="screen">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 style="font-size:1.5rem; font-weight:900; color:var(--accent-cyan);">🏭 Factory Career Map</h2>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Complete orders to unlock advanced factories and earn cash for cosmetic upgrades.</p>
+      </div>
+      <button class="btn" id="career-back-btn">← Back to Menu</button>
+    </div>
+    <div id="career-list"></div>
+  </section>
+
+  <!-- MAIN GAMEPLAY SCREEN -->
+  <section id="game-screen" class="screen">
+    <!-- Factory Status Banner -->
+    <div class="factory-banner">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="factory-badge" id="banner-factory">🔧 Training Workshop</span>
+        <span class="tier-tag tier-apprentice" id="banner-tier">Apprentice</span>
+        <span style="font-size:0.85rem; color:var(--text-muted);" id="banner-mode-info">Order #1</span>
+      </div>
+      <div class="progress-wrap" id="banner-progress-wrap">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">Production</span>
+        <div class="progress-bar"><div class="progress-fill" id="banner-progress-fill"></div></div>
+        <span style="font-size:0.76rem; font-weight:800;" id="banner-progress-text">0%</span>
+      </div>
+    </div>
+
+    <!-- 3-SECTION WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT PANEL: CUSTOMER ORDER -->
+      <aside class="panel" id="left-panel">
+        <div class="panel-header">
+          <div class="panel-title">📋 Customer Order</div>
+          <span style="font-size:0.75rem; font-weight:800; color:#fbbf24;" id="order-id-badge">#ORD-001</span>
+        </div>
+
+        <div class="order-meta">
+          <div class="meta-box">
+            <div class="meta-label">Customer</div>
+            <div class="meta-val" id="order-customer">RoboCorp Ltd</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Order Value</div>
+            <div class="meta-val" style="color:#fbbf24;" id="order-value">$150</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Moves Used / Par</div>
+            <div class="meta-val" id="order-moves">0 / 1</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Move Budget</div>
+            <div class="meta-val" id="order-budget">Unlimited</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.76rem; font-weight:700; color:var(--accent-emerald);">Target Shape Preview:</div>
+        <div class="target-canvas-wrap">
+          <canvas id="target-canvas"></canvas>
+        </div>
+
+        <div>
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">Available Machinery:</div>
+          <div class="avail-chips" id="order-machines"></div>
+        </div>
+
+        <div id="order-special-note" style="display:none; font-size:0.76rem; background:rgba(139,92,246,0.15); border:1px solid #a78bfa; border-radius:8px; padding:7px; color:#ddd6fe;"></div>
+      </aside>
+
+      <!-- CENTRE PANEL: TRANSFORMATION CHAMBER -->
+      <main class="panel" id="centre-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <!-- Robotic Arm SVG -->
+            <svg id="robot-arm-svg" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="4" y="24" width="12" height="5" rx="2" fill="#64748b"/>
+              <path d="M10 24 L15 12 L24 9" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <circle cx="15" cy="12" r="3" fill="#f59e0b"/>
+              <path d="M23 6 L28 9 L23 12" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            </svg>
+            Transformation Chamber
+          </div>
+          <div class="chamber-header-tools">
+            <label class="toggle-label" style="font-size:0.75rem;">
+              <input type="checkbox" id="toggle-ghosts" checked> Ghost Trails
+            </label>
+            <div class="coord-readout" id="coord-readout">(0, 0)</div>
+          </div>
+        </div>
+
+        <!-- Sandbox Controls (only visible in Sandbox mode) -->
+        <div class="sandbox-bar" id="sandbox-bar">
+          <select id="sandbox-preset" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+            <option value="scalene">Scalene Triangle</option>
+            <option value="lshape">L-Shape</option>
+            <option value="arrow">Arrow Polygon</option>
+            <option value="trapezium">Trapezium</option>
+            <option value="parallelogram">Parallelogram</option>
+            <option value="rectangle">Rectangle</option>
+          </select>
+          <button class="btn btn-sm btn-primary" id="sb-load-preset">Load Shape</button>
+          <button class="btn btn-sm btn-warning" id="sb-draw-mode">✏️ Draw Custom</button>
+          <button class="btn btn-sm btn-success" id="sb-finish-draw" style="display:none;">✔ Finish Shape</button>
+          <button class="btn btn-sm" id="sb-clear-draw" style="display:none;">✖ Cancel</button>
+        </div>
+
+        <div class="chamber-canvas-wrap">
+          <canvas id="chamber-canvas"></canvas>
+          <div class="chamber-overlay-banner" id="chamber-banner">Click on the grid to pick centre</div>
+        </div>
+
+        <div class="feedback-banner" id="feedback-banner"></div>
+
+        <div>
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Transformation Sequence Log:</div>
+          <div class="log-box" id="transform-log">No transformations applied yet.</div>
+        </div>
+      </main>
+
+      <!-- RIGHT PANEL: MACHINE CONTROLS -->
+      <aside class="panel" id="right-panel">
+        <div class="panel-header">
+          <div class="panel-title">⚙️ Machine Controls</div>
+        </div>
+
+        <div class="machine-tabs">
+          <button class="machine-tab active" data-machine="translate">➡️ Translate</button>
+          <button class="machine-tab" data-machine="reflect">🪞 Reflect</button>
+          <button class="machine-tab" data-machine="rotate">🔄 Rotate</button>
+          <button class="machine-tab" data-machine="enlarge">🔍 Enlarge</button>
+        </div>
+
+        <!-- TRANSLATION MACHINE -->
+        <div class="machine-card" id="ctrl-translate">
+          <div class="control-label">
+            <span>Column Vector</span>
+            <span style="color:var(--accent-cyan);">Horizontal / Vertical</span>
+          </div>
+          <div class="vector-box">
+            <span class="vector-bracket">(</span>
+            <div class="vector-inputs">
+              <input type="number" id="tr-dx" value="2" min="-15" max="15" step="1" aria-label="Horizontal displacement">
+              <input type="number" id="tr-dy" value="1" min="-15" max="15" step="1" aria-label="Vertical displacement">
+            </div>
+            <span class="vector-bracket">)</span>
+          </div>
+          <div style="font-size:0.74rem; color:var(--text-muted); text-align:center;">
+            Top: +Right / −Left &nbsp;|&nbsp; Bottom: +Up / −Down
+          </div>
+        </div>
+
+        <!-- REFLECTION MACHINE -->
+        <div class="machine-card" id="ctrl-reflect" style="display:none;">
+          <div class="control-group">
+            <label class="control-label" for="rf-type">Mirror Line Type</label>
+            <select id="rf-type">
+              <option value="xaxis">x-axis (y = 0)</option>
+              <option value="yaxis">y-axis (x = 0)</option>
+              <option value="hline">Horizontal line (y = k)</option>
+              <option value="vline">Vertical line (x = k)</option>
+              <option value="y=x">Diagonal line (y = x)</option>
+              <option value="y=-x">Diagonal line (y = −x)</option>
+            </select>
+          </div>
+          <div class="control-group" id="rf-k-group" style="display:none;">
+            <label class="control-label" for="rf-k">Line Value (k)</label>
+            <input type="number" id="rf-k" value="1" min="-9" max="9" step="1">
+          </div>
+          <div style="font-size:0.74rem; color:#fde68a;">
+            The mirror line is highlighted on the grid before reflecting.
+          </div>
+        </div>
+
+        <!-- ROTATION MACHINE -->
+        <div class="machine-card" id="ctrl-rotate" style="display:none;">
+          <div class="control-group">
+            <div class="control-label">
+              <span>Centre of Rotation (x, y)</span>
+              <button class="btn btn-sm" id="rt-pick-btn">🎯 Pick on Grid</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="rt-cx" value="0" min="-10" max="10" step="1" aria-label="Centre X">
+              <input type="number" id="rt-cy" value="0" min="-10" max="10" step="1" aria-label="Centre Y">
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Angle of Rotation</span>
+            <div class="segmented" id="rt-angle-seg">
+              <button class="seg-btn active" data-val="90">90°</button>
+              <button class="seg-btn" data-val="180">180°</button>
+              <button class="seg-btn" data-val="270">270°</button>
+            </div>
+          </div>
+          <div class="control-group" id="rt-dir-group">
+            <span class="control-label">Direction</span>
+            <div class="segmented" id="rt-dir-seg">
+              <button class="seg-btn active" data-val="cw">↻ Clockwise</button>
+              <button class="seg-btn" data-val="ccw">↺ Anticlockwise</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ENLARGEMENT MACHINE -->
+        <div class="machine-card" id="ctrl-enlarge" style="display:none;">
+          <div class="control-group">
+            <div class="control-label">
+              <span>Centre of Enlargement (x, y)</span>
+              <button class="btn btn-sm" id="en-pick-btn">🎯 Pick on Grid</button>
+            </div>
+            <div class="input-row">
+              <input type="number" id="en-cx" value="0" min="-10" max="10" step="1" aria-label="Centre X">
+              <input type="number" id="en-cy" value="0" min="-10" max="10" step="1" aria-label="Centre Y">
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="en-sf">Scale Factor</label>
+            <select id="en-sf">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="0.5">1/2 (0.5)</option>
+              <option value="0.3333333333">1/3</option>
+              <option value="1.5">3/2 (1.5)</option>
+              <option value="0.6666666667">2/3</option>
+              <option value="-1" class="neg-sf-opt">−1 (Expert)</option>
+              <option value="-2" class="neg-sf-opt">−2 (Expert)</option>
+              <option value="-0.5" class="neg-sf-opt">−1/2 (Expert)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="action-stack">
+          <button class="btn btn-primary btn-lg" id="btn-apply">⚡ Activate Machine</button>
+          <div class="action-row">
+            <button class="btn" id="btn-undo">↩ Undo</button>
+            <button class="btn" id="btn-reset">🔄 Reset</button>
+          </div>
+          <button class="btn btn-warning" id="btn-hint">💡 Hint (0/3)</button>
+          <button class="btn btn-success btn-lg" id="btn-submit">✅ Submit Order</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <div class="conveyor-strip" id="bottom-conveyor"></div>
+</div>
+
+<!-- SHOP MODAL -->
+<div class="modal-backdrop" id="modal-shop">
+  <div class="modal">
+    <h2>🛒 Factory Cosmetic Upgrade Shop</h2>
+    <p style="font-size:0.85rem; color:var(--text-muted);">
+      Spend cash earned from completed orders on factory themes, machine panel skins, and dispatch effects. All mathematical tools are always unlocked!
+    </p>
+    <div style="font-weight:800; color:#fbbf24;">Available Balance: $<span id="shop-balance">0</span></div>
+    <div class="shop-grid" id="shop-grid"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="Game.closeModals()">Close Shop</button>
+    </div>
+  </div>
+</div>
+
+<!-- TUTORIAL MODAL -->
+<div class="modal-backdrop" id="modal-tutorial">
+  <div class="modal">
+    <h2>📘 Transformation Factory — Interactive Guide</h2>
+    <div id="tutorial-content" class="summary-box"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+      <span id="tutorial-step-indicator" style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Step 1 of 5</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="tut-prev">← Previous</button>
+        <button class="btn btn-primary" id="tut-next">Next →</button>
+        <button class="btn btn-success" onclick="Game.closeModals()">Got It!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div class="modal-backdrop" id="modal-pause">
+  <div class="modal" style="max-width:420px; text-align:center;">
+    <h2>⏸ Production Paused</h2>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Machinery is on standby. Ready to resume manufacturing?</p>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+      <button class="btn btn-primary btn-lg" onclick="Game.togglePause()">▶ Resume Production</button>
+      <button class="btn" onclick="Game.togglePause(); Game.resetCurrentOrder();">↻ Restart Order</button>
+      <button class="btn btn-danger" onclick="Game.togglePause(); Game.showMenu();">🏠 Exit to Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER COMPLETE MODAL -->
+<div class="modal-backdrop" id="modal-complete">
+  <div class="modal">
+    <h2 id="comp-title">🎉 Order Dispatched!</h2>
+    <div id="comp-stars" style="font-size:1.8rem; color:#fbbf24; letter-spacing:4px;"></div>
+    <div id="comp-rewards" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
+    <div class="summary-box">
+      <strong style="color:var(--accent-emerald);">Mathematical Description of Your Sequence:</strong>
+      <ul id="comp-math-list"></ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="Game.closeModals(); Game.showMenu();">🏠 Main Menu</button>
+      <button class="btn btn-success btn-lg" id="comp-next-btn">Next Order →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     1. SAFE STORAGE (localStorage with in-memory fallback)
+     ============================================================ */
+  const Storage = (() => {
+    const KEY = 'jadavmaths_transformation_factory_v1';
+    let mem = null;
+    const defaults = () => ({
+      money: 0,
+      careerUnlocked: 1,
+      careerStars: {}, // { levelNum: 1..3 }
+      bestEndless: 0,
+      bestEfficiency: 0,
+      bestReverse: 0,
+      muted: false,
+      ghosts: true,
+      negSf: false,
+      ownedItems: ['theme-default', 'skin-default', 'fx-confetti'],
+      equipped: { theme: 'theme-default', skin: 'skin-default', fx: 'fx-confetti' }
+    });
+    function load() {
+      try {
+        const raw = window.localStorage.getItem(KEY);
+        if (raw) return Object.assign(defaults(), JSON.parse(raw));
+      } catch (e) {}
+      if (!mem) mem = defaults();
+      return mem;
+    }
+    function save(data) {
+      mem = data;
+      try {
+        window.localStorage.setItem(KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+    return { load, save };
+  })();
+
+  /* ============================================================
+     2. WEB AUDIO API SOUND ENGINE (Zero external files)
+     ============================================================ */
+  const SoundFX = (() => {
+    let ctx = null;
+    let muted = false;
+    function init() {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    }
+    function tone(freq, dur, type = 'sine', vol = 0.12, slideTo = null) {
+      if (muted) return;
+      init();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+    return {
+      setMuted(m) { muted = m; },
+      isMuted() { return muted; },
+      click() { tone(520, 0.06, 'triangle', 0.08, 680); },
+      translate() { tone(260, 0.25, 'sine', 0.12, 440); },
+      reflect() { tone(600, 0.22, 'triangle', 0.11, 320); setTimeout(() => tone(320, 0.18, 'triangle', 0.1, 640), 90); },
+      rotate() { tone(330, 0.12, 'square', 0.06, 420); setTimeout(() => tone(420, 0.18, 'square', 0.06, 540), 100); },
+      enlarge() { tone(220, 0.3, 'sawtooth', 0.07, 520); },
+      error() { tone(180, 0.22, 'sawtooth', 0.1, 120); },
+      coin() { tone(880, 0.1, 'sine', 0.1); setTimeout(() => tone(1320, 0.18, 'sine', 0.1), 80); },
+      success() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => tone(f, 0.22, 'triangle', 0.12), i * 90);
+        });
+      }
+    };
+  })();
+
+  /* ============================================================
+     3. MATHEMATICAL TRANSFORMATION ENGINE
+     ============================================================ */
+  const EPS = 1e-4;
+  const roundClean = (v) => Math.abs(v - Math.round(v)) < EPS ? Math.round(v) : Math.round(v * 100) / 100;
+
+  const MathEngine = {
+    applyPoint(pt, t) {
+      let { x, y } = pt;
+      if (t.type === 'translate') {
+        return { x: roundClean(x + t.dx), y: roundClean(y + t.dy) };
+      }
+      if (t.type === 'reflect') {
+        if (t.line === 'xaxis') return { x: roundClean(x), y: roundClean(-y) };
+        if (t.line === 'yaxis') return { x: roundClean(-x), y: roundClean(y) };
+        if (t.line === 'hline') return { x: roundClean(x), y: roundClean(2 * t.k - y) };
+        if (t.line === 'vline') return { x: roundClean(2 * t.k - x), y: roundClean(y) };
+        if (t.line === 'y=x') return { x: roundClean(y), y: roundClean(x) };
+        if (t.line === 'y=-x') return { x: roundClean(-y), y: roundClean(-x) };
+      }
+      if (t.type === 'rotate') {
+        const dx = x - t.cx;
+        const dy = y - t.cy;
+        // Standard Cartesian: anticlockwise is positive angle, clockwise is negative
+        let deg = t.angle;
+        if (t.dir === 'cw') deg = -deg;
+        const rad = (deg * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        return {
+          x: roundClean(t.cx + dx * cos - dy * sin),
+          y: roundClean(t.cy + dx * sin + dy * cos)
+        };
+      }
+      if (t.type === 'enlarge') {
+        return {
+          x: roundClean(t.cx + (x - t.cx) * t.sf),
+          y: roundClean(t.cy + (y - t.cy) * t.sf)
+        };
+      }
+      return { x, y };
+    },
+
+    applyShape(pts, t) {
+      return pts.map(p => this.applyPoint(p, t));
+    },
+
+    signedArea(pts) {
+      let a = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+        a += (p1.x * p2.y - p2.x * p1.y);
+      }
+      return a / 2;
+    },
+
+    area(pts) { return Math.abs(this.signedArea(pts)); },
+
+    centroid(pts) {
+      const n = pts.length;
+      const sx = pts.reduce((s, p) => s + p.x, 0);
+      const sy = pts.reduce((s, p) => s + p.y, 0);
+      return { x: sx / n, y: sy / n };
+    },
+
+    inBounds(pts, limit) {
+      return pts.every(p => p.x >= -limit && p.x <= limit && p.y >= -limit && p.y <= limit);
+    },
+
+    allIntegers(pts) {
+      return pts.every(p => Math.abs(p.x - Math.round(p.x)) < EPS && Math.abs(p.y - Math.round(p.y)) < EPS);
+    },
+
+    ptEq(a, b) {
+      return Math.abs(a.x - b.x) < EPS && Math.abs(a.y - b.y) < EPS;
+    },
+
+    // Cyclic vertex comparison (forward & reverse) so symmetrical shapes & alternate sequences match accurately
+    polygonsMatch(polyA, polyB) {
+      if (polyA.length !== polyB.length) return false;
+      const n = polyA.length;
+      for (let offset = 0; offset < n; offset++) {
+        let okFwd = true, okRev = true;
+        for (let i = 0; i < n; i++) {
+          if (!this.ptEq(polyA[i], polyB[(i + offset) % n])) okFwd = false;
+          if (!this.ptEq(polyA[i], polyB[(offset - i + n) % n])) okRev = false;
+          if (!okFwd && !okRev) break;
+        }
+        if (okFwd || okRev) return true;
+      }
+      return false;
+    },
+
+    // Meaningful diagnostic feedback without giving away the answer
+    diagnoseMismatch(curr, target) {
+      const aCurr = this.area(curr);
+      const aTarg = this.area(target);
+      const cCurr = this.centroid(curr);
+      const cTarg = this.centroid(target);
+      const dx = roundClean(cTarg.x - cCurr.x);
+      const dy = roundClean(cTarg.y - cCurr.y);
+
+      // 1. Check if size differs
+      if (Math.abs(aCurr - aTarg) > 0.05) {
+        if (aCurr < aTarg) {
+          return 'Your shape is too small. Check your enlargement scale factor — it needs to be larger.';
+        } else {
+          return 'Your shape is too large. Check your enlargement scale factor (you may need a fractional scale factor).';
+        }
+      }
+
+      // 2. Same size! Check if a pure translation matches target
+      const shifted = curr.map(p => ({ x: p.x + dx, y: p.y + dy }));
+      if (this.polygonsMatch(shifted, target)) {
+        return 'Your shape has the correct size and orientation, but it is in the wrong position. Check your translation vector or centre of enlargement/rotation.';
+      }
+
+      // 3. Check if a rotation around centroid matches target
+      for (const ang of [90, 180, 270]) {
+        const rot = this.applyShape(shifted, { type: 'rotate', cx: cTarg.x, cy: cTarg.y, angle: ang, dir: 'cw' });
+        if (this.polygonsMatch(rot, target)) {
+          return 'Your shape is the correct size, but it has been rotated incorrectly. Check your angle, direction (clockwise/anticlockwise), or centre of rotation.';
+        }
+      }
+
+      // 4. Check if a reflection matches
+      const refX = this.applyShape(shifted, { type: 'reflect', line: 'hline', k: cTarg.y });
+      const refY = this.applyShape(shifted, { type: 'reflect', line: 'vline', k: cTarg.x });
+      if (this.polygonsMatch(refX, target) || this.polygonsMatch(refY, target)) {
+        return 'Your shape is mirror-flipped compared to the target. Check whether you need a reflection or verify your mirror line.';
+      }
+
+      return 'Your shape is the right size, but its orientation or mirror line does not match the target yet. Try undoing your last step and inspecting the vertices.';
+    },
+
+    formatSF(sf) {
+      if (Math.abs(sf - 0.5) < EPS) return '1/2';
+      if (Math.abs(sf + 0.5) < EPS) return '−1/2';
+      if (Math.abs(sf - 1/3) < EPS) return '1/3';
+      if (Math.abs(sf - 2/3) < EPS) return '2/3';
+      if (Math.abs(sf - 1.5) < EPS) return '3/2';
+      return String(sf).replace('-', '−');
+    },
+
+    describe(t) {
+      if (t.type === 'translate') {
+        return `Translation by column vector (${t.dx}, ${t.dy})`.replace(/-/g, '−');
+      }
+      if (t.type === 'reflect') {
+        const map = {
+          'xaxis': 'the x-axis (y = 0)',
+          'yaxis': 'the y-axis (x = 0)',
+          'hline': `the horizontal line y = ${t.k}`,
+          'vline': `the vertical line x = ${t.k}`,
+          'y=x': 'the diagonal line y = x',
+          'y=-x': 'the diagonal line y = −x'
+        };
+        return `Reflection in ${map[t.line]}`.replace(/-/g, '−');
+      }
+      if (t.type === 'rotate') {
+        const dirText = t.angle === 180 ? '' : (t.dir === 'cw' ? ' clockwise' : ' anticlockwise');
+        return `Rotation of ${t.angle}°${dirText} about centre (${t.cx}, ${t.cy})`.replace(/-/g, '−');
+      }
+      if (t.type === 'enlarge') {
+        return `Enlargement by scale factor ${this.formatSF(t.sf)} from centre (${t.cx}, ${t.cy})`.replace(/-/g, '−');
+      }
+      return '';
+    }
+  };
+
+  /* ============================================================
+     4. SHAPE LIBRARY & PROCEDURAL CHALLENGE GENERATOR
+     ============================================================ */
+  const SHAPES = {
+    scalene:   [{x:0,y:0}, {x:3,y:0}, {x:1,y:2}],
+    rightTri:  [{x:0,y:0}, {x:2,y:0}, {x:0,y:3}],
+    lshape:    [{x:0,y:0}, {x:2,y:0}, {x:2,y:1}, {x:1,y:1}, {x:1,y:3}, {x:0,y:3}],
+    arrow:     [{x:0,y:1}, {x:2,y:1}, {x:2,y:0}, {x:3,y:1.5}, {x:2,y:3}, {x:2,y:2}, {x:0,y:2}],
+    trapezium: [{x:0,y:0}, {x:3,y:0}, {x:2,y:2}, {x:0,y:2}],
+    parallelogram: [{x:0,y:0}, {x:2,y:0}, {x:3,y:2}, {x:1,y:2}],
+    rectangle: [{x:0,y:0}, {x:3,y:0}, {x:3,y:2}, {x:0,y:2}],
+    flag:      [{x:0,y:0}, {x:1,y:0}, {x:1,y:2}, {x:3,y:2}, {x:2,y:3}, {x:0,y:3}]
+  };
+
+  // Integer-only shapes for clean coordinate grids
+  const CLEAN_SHAPES = ['scalene', 'rightTri', 'lshape', 'trapezium', 'parallelogram', 'flag', 'rectangle'];
+  const ASYM_SHAPES = ['scalene', 'rightTri', 'lshape', 'trapezium', 'flag'];
+
+  const CUSTOMERS = [
+    'RoboCorp Ltd', 'Pixel Toys UK', 'AeroWing Dynamics', 'Nova Robotics',
+    'Quantum Labs', 'GearWorks Co.', 'Orbit Systems', 'Vector Craft'
+  ];
+
+  const FACTORIES = [
+    { id: 1, name: 'Training Workshop', icon: '🔧', tier: 'Apprentice', tierClass: 'tier-apprentice', levels: [1,2,3,4] },
+    { id: 2, name: 'Toy Factory', icon: '🧸', tier: 'Apprentice / Technician', tierClass: 'tier-technician', levels: [5,6,7,8] },
+    { id: 3, name: 'Robotics Factory', icon: '🤖', tier: 'Technician / Engineer', tierClass: 'tier-engineer', levels: [9,10,11,12] },
+    { id: 4, name: 'Aerospace Factory', icon: '🚀', tier: 'Engineer', tierClass: 'tier-engineer', levels: [13,14,15,16] },
+    { id: 5, name: 'Advanced Tech Laboratory', icon: '🔬', tier: 'Master Engineer', tierClass: 'tier-master', levels: [17,18,19,20] }
+  ];
+
+  // 20 Career Level Definitions (procedural generation using these specs)
+  const CAREER_SPECS = [
+    // Factory 1: Training Workshop (Apprentice)
+    { lvl:1,  name:'First Slide',          tier:'apprentice', grid:6,  moves:1, allowed:['translate'], budget:null, value:100, desc:'Simple translation using a column vector.' },
+    { lvl:2,  name:'Mirror Check',         tier:'apprentice', grid:6,  moves:1, allowed:['reflect'],   budget:null, value:120, desc:'Reflect a shape in the x-axis or y-axis.' },
+    { lvl:3,  name:'Origin Spin',          tier:'apprentice', grid:6,  moves:1, allowed:['rotate'],    budget:null, value:140, desc:'Rotate a shape about the origin (0, 0).' },
+    { lvl:4,  name:'Workshop Mix',         tier:'apprentice', grid:6,  moves:1, allowed:['translate','reflect','rotate'], budget:null, value:160, desc:'Choose the right machine for a 1-step order.' },
+    // Factory 2: Toy Factory (Apprentice -> Technician)
+    { lvl:5,  name:'Toy Conveyor',         tier:'apprentice', grid:6,  moves:1, allowed:['translate','reflect','rotate'], budget:null, value:180, desc:'Precision single transformation in 4 quadrants.' },
+    { lvl:6,  name:'Offset Mirrors',       tier:'technician', grid:8,  moves:1, allowed:['reflect'],   budget:null, value:200, desc:'Reflect in horizontal (y = k) or vertical (x = k) lines.' },
+    { lvl:7,  name:'Pivot Assembly',       tier:'technician', grid:8,  moves:1, allowed:['rotate'],    budget:null, value:220, desc:'Rotate about a non-origin centre.' },
+    { lvl:8,  name:'Jumbo Toys',           tier:'technician', grid:8,  moves:1, allowed:['enlarge'],   budget:null, value:240, desc:'Enlarge a shape with a positive integer scale factor.' },
+    // Factory 3: Robotics Factory (Technician -> Engineer)
+    { lvl:9,  name:'Dual-Stage Arm',       tier:'technician', grid:8,  moves:2, allowed:['translate','reflect','rotate'], budget:null, value:280, desc:'Combine two transformations to build a robot part.' },
+    { lvl:10, name:'Scale & Position',     tier:'technician', grid:8,  moves:2, allowed:['translate','enlarge'], budget:null, value:300, desc:'Enlarge and translate a component into place.' },
+    { lvl:11, name:'Diagonal Optics',      tier:'engineer',   grid:10, moves:1, allowed:['reflect'],   budget:null, value:320, desc:'Reflect across diagonal mirror lines y = x or y = −x.' },
+    { lvl:12, name:'Micro-Shrink',         tier:'engineer',   grid:10, moves:1, allowed:['enlarge'],   budget:null, value:350, desc:'Enlarge using fractional scale factors (e.g. 1/2).' },
+    // Factory 4: Aerospace Factory (Engineer)
+    { lvl:13, name:'Wing Calibration',     tier:'engineer',   grid:10, moves:2, allowed:['translate','reflect','rotate','enlarge'], budget:null, value:380, desc:'Two-step aerospace precision transformation.' },
+    { lvl:14, name:'Orbital Alignment',    tier:'engineer',   grid:10, moves:2, allowed:['reflect','rotate','translate'], budget:3, value:420, desc:'Combine diagonal reflection or rotation with translation.' },
+    { lvl:15, name:'Thruster Array',       tier:'engineer',   grid:10, moves:3, allowed:['translate','reflect','rotate','enlarge'], budget:4, value:460, desc:'Three-step combined transformation sequence.' },
+    { lvl:16, name:'Restricted Bay',       tier:'master',     grid:10, moves:2, allowed:['reflect','rotate'], budget:3, value:500, desc:'Translation offline! Use reflection and rotation only.' },
+    // Factory 5: Advanced Tech Laboratory (Master Engineer)
+    { lvl:17, name:'Quantum Budget',       tier:'master',     grid:10, moves:2, allowed:['translate','reflect','rotate','enlarge'], budget:2, value:550, desc:'Strict 2-move budget. Zero wasted operations!' },
+    { lvl:18, name:'Inverse Protocol',     tier:'master',     grid:10, moves:2, allowed:['translate','reflect','rotate','enlarge'], budget:3, value:600, desc:'Complex combined sequence with non-origin centres.' },
+    { lvl:19, name:'No-Rotate Lab',        tier:'master',     grid:10, moves:2, allowed:['translate','reflect','enlarge'], budget:3, value:650, desc:'Rotation machine offline! Solve with remaining tools.' },
+    { lvl:20, name:'Master Chief Order',   tier:'master',     grid:10, moves:3, allowed:['translate','reflect','rotate','enlarge'], budget:3, value:800, desc:'Ultimate 3-move precision engineering challenge.' }
+  ];
+
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const LevelGenerator = {
+    generateOrder(spec, allowNegSF = false) {
+      const limit = spec.grid;
+      const tier = spec.tier;
+
+      for (let attempt = 0; attempt < 250; attempt++) {
+        // Choose shape (prioritise asymmetrical shapes)
+        const pool = (spec.allowed.includes('rotate') || spec.allowed.includes('reflect')) ? ASYM_SHAPES : CLEAN_SHAPES;
+        const base = SHAPES[pick(pool)];
+
+        // Place start shape at a clean integer offset
+        const ox = randInt(-Math.floor(limit / 2), Math.floor(limit / 2) - 2);
+        const oy = randInt(-Math.floor(limit / 2), Math.floor(limit / 2) - 2);
+        const start = base.map(p => ({ x: p.x + ox, y: p.y + oy }));
+
+        if (!MathEngine.inBounds(start, limit - 1)) continue;
+
+        let curr = start;
+        const solution = [];
+        let valid = true;
+
+        for (let step = 0; step < spec.moves; step++) {
+          // Pick a transformation type from allowed (avoid repeating same type consecutively if possible)
+          let types = spec.allowed.slice();
+          if (solution.length > 0 && types.length > 1) {
+            const lastType = solution[solution.length - 1].type;
+            types = types.filter(t => t !== lastType);
+          }
+          const type = pick(types);
+          const t = this.randomTransform(type, tier, limit, curr, allowNegSF);
+          if (!t) { valid = false; break; }
+
+          const next = MathEngine.applyShape(curr, t);
+          if (!MathEngine.inBounds(next, limit) || !MathEngine.allIntegers(next) || MathEngine.area(next) < 0.5) {
+            valid = false; break;
+          }
+          if (MathEngine.polygonsMatch(curr, next)) {
+            valid = false; break;
+          }
+          solution.push(t);
+          curr = next;
+        }
+
+        if (valid && !MathEngine.polygonsMatch(start, curr)) {
+          return {
+            start,
+            target: curr,
+            solution,
+            grid: limit,
+            par: spec.moves,
+            budget: spec.budget,
+            allowed: spec.allowed,
+            value: spec.value || (120 + spec.moves * 80),
+            customer: pick(CUSTOMERS),
+            tier,
+            lvl: spec.lvl || null,
+            name: spec.name || 'Custom Order',
+            desc: spec.desc || ''
+          };
+        }
+      }
+
+      // Guaranteed fallback if random search was tight
+      const start = [{x:1,y:1},{x:3,y:1},{x:1,y:3}];
+      const t = { type: 'translate', dx: -4, dy: 1 };
+      return {
+        start,
+        target: MathEngine.applyShape(start, t),
+        solution: [t],
+        grid: limit,
+        par: 1,
+        budget: spec.budget,
+        allowed: spec.allowed,
+        value: spec.value || 150,
+        customer: pick(CUSTOMERS),
+        tier,
+        lvl: spec.lvl || null,
+        name: spec.name || 'Standard Order',
+        desc: spec.desc || ''
+      };
+    },
+
+    randomTransform(type, tier, limit, currShape, allowNegSF) {
+      if (type === 'translate') {
+        const dx = randInt(-5, 5);
+        const dy = randInt(-5, 5);
+        if (dx === 0 && dy === 0) return null;
+        return { type: 'translate', dx, dy };
+      }
+      if (type === 'reflect') {
+        if (tier === 'apprentice') {
+          return { type: 'reflect', line: pick(['xaxis', 'yaxis']), k: 0 };
+        }
+        if (tier === 'technician') {
+          const line = pick(['xaxis', 'yaxis', 'hline', 'vline']);
+          const k = (line === 'hline' || line === 'vline') ? randInt(-2, 2) : 0;
+          return { type: 'reflect', line, k };
+        }
+        const line = pick(['hline', 'vline', 'y=x', 'y=-x']);
+        const k = (line === 'hline' || line === 'vline') ? randInt(-3, 3) : 0;
+        return { type: 'reflect', line, k };
+      }
+      if (type === 'rotate') {
+        const angle = pick([90, 180, 270]);
+        const dir = angle === 180 ? 'cw' : pick(['cw', 'ccw']);
+        if (tier === 'apprentice') {
+          return { type: 'rotate', cx: 0, cy: 0, angle, dir };
+        }
+        const cx = randInt(-2, 2);
+        const cy = randInt(-2, 2);
+        return { type: 'rotate', cx, cy, angle, dir };
+      }
+      if (type === 'enlarge') {
+        let sfs = [2];
+        if (tier === 'technician') sfs = [2, 3];
+        if (tier === 'engineer') sfs = [2, 0.5, 1.5];
+        if (tier === 'master') sfs = allowNegSF ? [2, 0.5, -1, -2] : [2, 0.5, 1.5];
+        const sf = pick(sfs);
+        const cx = tier === 'technician' ? randInt(-1, 1) : randInt(-2, 2);
+        const cy = tier === 'technician' ? randInt(-1, 1) : randInt(-2, 2);
+        return { type: 'enlarge', cx, cy, sf };
+      }
+      return null;
+    }
+  };
+
+  /* ============================================================
+     5. HIGH-DPI CANVAS COORDINATE GRID RENDERER
+     ============================================================ */
+  class GridRenderer {
+    constructor(canvas, isInteractive = false) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.isInteractive = isInteractive;
+      this.gridLimit = 8;
+      this.hoverCoord = null;
+      this.particles = [];
+    }
+
+    resize() {
+      const rect = this.canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      this.size = Math.max(200, Math.floor(Math.min(rect.width, rect.height)));
+      this.canvas.width = this.size * dpr;
+      this.canvas.height = this.size * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.pad = 26;
+      this.step = (this.size - this.pad * 2) / (this.gridLimit * 2);
+    }
+
+    toPx(x, y) {
+      const cx = this.size / 2;
+      const cy = this.size / 2;
+      return {
+        px: cx + x * this.step,
+        py: cy - y * this.step
+      };
+    }
+
+    toGrid(px, py) {
+      const cx = this.size / 2;
+      const cy = this.size / 2;
+      const gx = Math.round((px - cx) / this.step);
+      const gy = Math.round((cy - py) / this.step);
+      return {
+        x: Math.max(-this.gridLimit, Math.min(this.gridLimit, gx)),
+        y: Math.max(-this.gridLimit, Math.min(this.gridLimit, gy))
+      };
+    }
+
+    drawGrid() {
+      const ctx = this.ctx;
+      const N = this.gridLimit;
+      ctx.clearRect(0, 0, this.size, this.size);
+
+      // Background
+      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--grid-bg').trim() || '#0b1120';
+      ctx.fillRect(0, 0, this.size, this.size);
+
+      // Grid lines
+      ctx.lineWidth = 1;
+      for (let i = -N; i <= N; i++) {
+        const p1 = this.toPx(i, -N), p2 = this.toPx(i, N);
+        ctx.strokeStyle = (i === 0) ? '#64748b' : 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = (i === 0) ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+
+        const h1 = this.toPx(-N, i), h2 = this.toPx(N, i);
+        ctx.beginPath(); ctx.moveTo(h1.px, h1.py); ctx.lineTo(h2.px, h2.py); ctx.stroke();
+      }
+
+      // Axis labels & numbers
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `600 ${this.size < 280 ? 9 : 11}px Consolas, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const labelStep = (N >= 10 && this.size < 320) ? 2 : 1;
+      const origin = this.toPx(0, 0);
+
+      for (let i = -N; i <= N; i += labelStep) {
+        if (i === 0) continue;
+        const pX = this.toPx(i, 0);
+        ctx.fillText(String(i).replace('-', '−'), pX.px, origin.py + 4);
+        const pY = this.toPx(0, i);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i).replace('-', '−'), origin.px - 5, pY.py);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+      }
+
+      // Origin O
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('0', origin.px - 4, origin.py + 4);
+
+      // x and y axis letters
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('x', this.size - 16, origin.py);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('y', origin.px, 16);
+    }
+
+    drawPolygon(pts, fill, stroke, dashed = false, labelVertices = false, alpha = 1) {
+      if (!pts || pts.length === 0) return;
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const { px, py } = this.toPx(p.x, p.y);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = dashed ? 2 : 2.5;
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw vertices & labels
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      pts.forEach((p, idx) => {
+        const { px, py } = this.toPx(p.x, p.y);
+        ctx.fillStyle = stroke;
+        ctx.beginPath();
+        ctx.arc(px, py, dashed ? 3 : 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (labelVertices && idx < letters.length) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(letters[idx], px + 6, py - 4);
+        }
+      });
+      ctx.restore();
+    }
+
+    drawPreviewOverlay(machine, params, currentShape) {
+      const ctx = this.ctx;
+      const N = this.gridLimit;
+      ctx.save();
+
+      if (machine === 'reflect') {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath();
+        let a, b;
+        if (params.line === 'xaxis') { a = this.toPx(-N, 0); b = this.toPx(N, 0); }
+        else if (params.line === 'yaxis') { a = this.toPx(0, -N); b = this.toPx(0, N); }
+        else if (params.line === 'hline') { a = this.toPx(-N, params.k); b = this.toPx(N, params.k); }
+        else if (params.line === 'vline') { a = this.toPx(params.k, -N); b = this.toPx(params.k, N); }
+        else if (params.line === 'y=x') { a = this.toPx(-N, -N); b = this.toPx(N, N); }
+        else if (params.line === 'y=-x') { a = this.toPx(-N, N); b = this.toPx(N, -N); }
+        if (a && b) {
+          ctx.moveTo(a.px, a.py);
+          ctx.lineTo(b.px, b.py);
+          ctx.stroke();
+        }
+      }
+
+      if (machine === 'rotate' || machine === 'enlarge') {
+        const c = this.toPx(params.cx, params.cy);
+        // Rays for enlargement
+        if (machine === 'enlarge' && currentShape) {
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          currentShape.forEach(p => {
+            const pt = this.toPx(p.x, p.y);
+            ctx.beginPath();
+            ctx.moveTo(c.px, c.py);
+            ctx.lineTo(pt.px, pt.py);
+            ctx.stroke();
+          });
+        }
+        // Centre crosshair
+        ctx.setLineDash([]);
+        ctx.strokeStyle = machine === 'rotate' ? '#a78bfa' : '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(c.px, c.py, 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(c.px - 11, c.py); ctx.lineTo(c.px + 11, c.py);
+        ctx.moveTo(c.px, c.py - 11); ctx.lineTo(c.px, c.py + 11);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    drawHover() {
+      if (!this.hoverCoord) return;
+      const { px, py } = this.toPx(this.hoverCoord.x, this.hoverCoord.y);
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    spawnParticles(fxType) {
+      this.particles = [];
+      const colors = fxType === 'fx-gold'
+        ? ['#fbbf24', '#fde68a', '#f59e0b']
+        : fxType === 'fx-laser'
+          ? ['#38bdf8', '#22d3ee', '#a78bfa']
+          : ['#38bdf8', '#34d399', '#fbbf24', '#f43f5e', '#a78bfa'];
+      for (let i = 0; i < 42; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4.5;
+        this.particles.push({
+          x: this.size / 2,
+          y: this.size / 2,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.5,
+          r: 3 + Math.random() * 4,
+          color: pick(colors),
+          life: 1
+        });
+      }
+    }
+
+    drawParticles() {
+      if (this.particles.length === 0) return false;
+      const ctx = this.ctx;
+      let alive = false;
+      this.particles.forEach(p => {
+        if (p.life <= 0) return;
+        alive = true;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.022;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      if (!alive) this.particles = [];
+      return alive;
+    }
+  }
+
+  /* ============================================================
+     6. COSMETIC SHOP CATALOGUE
+     ============================================================ */
+  const SHOP_ITEMS = [
+    { id:'theme-default', cat:'theme', name:'Classic Slate', price:0, desc:'Standard industrial dark steel.' },
+    { id:'theme-cobalt',  cat:'theme', name:'Blueprint Cobalt', price:300, desc:'Precision engineering blueprint.' },
+    { id:'theme-foundry', cat:'theme', name:'Solar Foundry', price:500, desc:'Warm amber industrial furnace.' },
+    { id:'theme-cyberlab',cat:'theme', name:'Neon Cyberlab', price:800, desc:'Futuristic violet tech laboratory.' },
+    { id:'skin-default',  cat:'skin',  name:'Standard Panels', price:0, desc:'Clean matte control consoles.' },
+    { id:'skin-brushed',  cat:'skin',  name:'Brushed Titanium', price:350, desc:'Metallic sheen on machine panels.' },
+    { id:'skin-neon',     cat:'skin',  name:'Neon Edge Panels', price:600, desc:'Glowing cyan holographic borders.' },
+    { id:'skin-gold',     cat:'skin',  name:'Executive Gold', price:900, desc:'Gold-trimmed master controls.' },
+    { id:'fx-confetti',   cat:'fx',    name:'Confetti Sparks', price:0, desc:'Colourful celebration burst.' },
+    { id:'fx-laser',      cat:'fx',    name:'Laser Sweep', price:400, desc:'Cyan & violet plasma particles.' },
+    { id:'fx-gold',       cat:'fx',    name:'Golden Gearburst', price:750, desc:'Luxury golden spark shower.' }
+  ];
+
+  const TUTORIAL_STEPS = [
+    {
+      title: 'Welcome to Transformation Factory!',
+      html: '<p>Your job is to manufacture exact geometric shapes for customers. Look at the <strong>Customer Order</strong> on the left to see the target shape you must produce in the <strong>Transformation Chamber</strong>.</p>'
+    },
+    {
+      title: 'Translation Machine (Column Vectors)',
+      html: '<p>A <strong>translation</strong> slides a shape without turning or resizing it. Enter a <strong>column vector</strong>: the top number moves left (−) or right (+), and the bottom number moves down (−) or up (+).</p>'
+    },
+    {
+      title: 'Reflection Machine (Mirror Lines)',
+      html: '<p>A <strong>reflection</strong> flips a shape across a <strong>mirror line</strong> (x-axis, y-axis, y = k, x = k, or diagonals y = x and y = −x). The mirror line glows yellow on the grid before you activate the machine!</p>'
+    },
+    {
+      title: 'Rotation & Enlargement Machines',
+      html: '<p>For <strong>Rotation</strong>, choose a <strong>centre of rotation</strong> (you can click directly on the grid!), an angle (90°, 180°, 270°), and clockwise or anticlockwise direction.<br><br>For <strong>Enlargement</strong>, pick a <strong>centre of enlargement</strong> and a <strong>scale factor</strong>. Fractional scale factors like 1/2 shrink the shape!</p>'
+    },
+    {
+      title: 'Undo, Hints & Submitting Orders',
+      html: '<p>Made a mistake? Never worry — use <strong>Undo</strong> (Ctrl+Z) or <strong>Reset</strong> (R) anytime. Need a nudge? Click <strong>Hint</strong> for progressive mathematical clues. When your shape matches the target, click <strong>Submit Order</strong>!</p>'
+    }
+  ];
+
+  /* ============================================================
+     7. MAIN GAME CONTROLLER
+     ============================================================ */
+  const Game = (() => {
+    let save = Storage.load();
+    let mode = 'career'; // career | endless | efficiency | reverse | sandbox
+    let order = null;
+    let history = []; // array of { shape, transform }
+    let currentShape = [];
+    let activeMachine = 'translate';
+    let pickingCentreFor = null; // 'rotate' | 'enlarge' | null
+    let isAnimating = false;
+    let hintLevel = 0;
+    let score = 0;
+    let streak = 0;
+    let paused = false;
+    let timerId = null;
+    let timeLeft = 0;
+    let tutIndex = 0;
+
+    // Sandbox custom drawing
+    let sbDrawing = false;
+    let sbVertices = [];
+
+    const targetCanvas = document.getElementById('target-canvas');
+    const chamberCanvas = document.getElementById('chamber-canvas');
+    const targetRenderer = new GridRenderer(targetCanvas, false);
+    const chamberRenderer = new GridRenderer(chamberCanvas, true);
+
+    // DOM refs
+    const el = (id) => document.getElementById(id);
+
+    function applyCosmetics() {
+      document.body.className = '';
+      if (save.equipped.theme !== 'theme-default') document.body.classList.add(save.equipped.theme);
+      if (save.equipped.skin !== 'skin-default') document.body.classList.add(save.equipped.skin);
+    }
+
+    function updateHUD() {
+      el('hud-money').textContent = save.money;
+      el('hud-score').textContent = score;
+      el('hud-streak').textContent = streak;
+      el('btn-mute').textContent = SoundFX.isMuted() ? '🔇' : '🔊';
+
+      const completedCount = Object.keys(save.careerStars).length;
+      el('meta-career').textContent = `Progress: ${completedCount} / 20 Levels`;
+      el('meta-endless').textContent = `Best Score: ${save.bestEndless}`;
+      el('meta-efficiency').textContent = `Best Streak: ${save.bestEfficiency}`;
+      el('meta-reverse').textContent = `Best Score: ${save.bestReverse}`;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      el(id).classList.add('active');
+      const inGame = (id === 'game-screen');
+      el('btn-pause').style.display = inGame ? '' : 'none';
+      el('btn-restart').style.display = inGame ? '' : 'none';
+      if (!inGame) stopTimer();
+      if (inGame) {
+        setTimeout(() => {
+          targetRenderer.resize();
+          chamberRenderer.resize();
+          renderAll();
+        }, 30);
+      }
+    }
+
+    function showMenu() {
+      paused = false;
+      closeModals();
+      showScreen('menu-screen');
+      updateHUD();
+    }
+
+    function showCareerMap() {
+      const container = el('career-list');
+      container.innerHTML = '';
+      FACTORIES.forEach(fac => {
+        const sec = document.createElement('div');
+        sec.className = 'factory-section';
+        sec.innerHTML = `
+          <div class="factory-header">
+            <div class="factory-badge">${fac.icon} ${fac.name}</div>
+            <span class="tier-tag ${fac.tierClass}">${fac.tier}</span>
+          </div>
+          <div class="level-grid"></div>
+        `;
+        const grid = sec.querySelector('.level-grid');
+        fac.levels.forEach(lvlNum => {
+          const spec = CAREER_SPECS[lvlNum - 1];
+          const unlocked = lvlNum <= save.careerUnlocked;
+          const stars = save.careerStars[lvlNum] || 0;
+          const card = document.createElement('div');
+          card.className = `level-card ${unlocked ? '' : 'locked'} ${stars > 0 ? 'completed' : ''}`;
+          card.innerHTML = `
+            <div class="level-top">
+              <span>Level ${lvlNum}: ${spec.name}</span>
+              <span class="stars">${unlocked ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '🔒'}</span>
+            </div>
+            <div class="level-desc">${spec.desc}</div>
+            <div style="font-size:0.72rem; color:#fbbf24; font-weight:700; margin-top:4px;">Reward: $${spec.value}</div>
+          `;
+          if (unlocked) {
+            card.addEventListener('click', () => {
+              SoundFX.click();
+              startCareerLevel(lvlNum);
+            });
+          }
+          grid.appendChild(card);
+        });
+        container.appendChild(sec);
+      });
+      showScreen('career-screen');
+    }
+
+    function startCareerLevel(lvlNum) {
+      mode = 'career';
+      const spec = CAREER_SPECS[lvlNum - 1];
+      order = LevelGenerator.generateOrder(spec, save.negSf);
+      loadOrderIntoChamber();
+    }
+
+    function startMode(selectedMode) {
+      SoundFX.click();
+      mode = selectedMode;
+      if (mode === 'career') {
+        showCareerMap();
+        return;
+      }
+      score = 0;
+      streak = 0;
+      if (mode === 'sandbox') {
+        startSandbox();
+        return;
+      }
+      nextProceduralOrder();
+    }
+
+    function nextProceduralOrder() {
+      const tier = el('menu-difficulty').value;
+      const gridMap = { apprentice: 6, technician: 8, engineer: 10, master: 10 };
+      const allMachines = tier === 'apprentice'
+        ? ['translate', 'reflect', 'rotate']
+        : ['translate', 'reflect', 'rotate', 'enlarge'];
+
+      let moves = 1;
+      if (mode === 'reverse') moves = 1;
+      else if (tier === 'technician') moves = randInt(1, 2);
+      else if (tier === 'engineer') moves = randInt(2, 3);
+      else if (tier === 'master') moves = randInt(2, 3);
+
+      const spec = {
+        tier,
+        grid: gridMap[tier],
+        moves,
+        allowed: allMachines,
+        budget: mode === 'efficiency' ? moves : (mode === 'reverse' ? 1 : null),
+        value: 120 + moves * 90,
+        name: mode === 'reverse' ? 'Reverse Engineering' : (mode === 'efficiency' ? 'Efficiency Order' : 'Endless Order'),
+        desc: mode === 'reverse' ? 'Deduce the exact single transformation.' : ''
+      };
+      order = LevelGenerator.generateOrder(spec, save.negSf);
+      loadOrderIntoChamber();
+
+      if (mode === 'endless' && el('opt-timed').checked) {
+        startTimer(90);
+      } else {
+        stopTimer();
+      }
+    }
+
+    function startSandbox() {
+      order = {
+        start: SHAPES.lshape.map(p => ({ x: p.x - 1, y: p.y - 1 })),
+        target: null,
+        solution: [],
+        grid: 10,
+        par: 0,
+        budget: null,
+        allowed: ['translate', 'reflect', 'rotate', 'enlarge'],
+        value: 0,
+        customer: 'Sandbox Lab',
+        tier: 'master',
+        name: 'Free Experimentation'
+      };
+      loadOrderIntoChamber();
+    }
+
+    function loadOrderIntoChamber() {
+      history = [];
+      currentShape = order.start.map(p => ({ ...p }));
+      hintLevel = 0;
+      pickingCentreFor = null;
+      sbDrawing = false;
+      sbVertices = [];
+      el('chamber-banner').classList.remove('show');
+      hideFeedback();
+
+      targetRenderer.gridLimit = order.grid;
+      chamberRenderer.gridLimit = order.grid;
+
+      // Update Banner
+      if (mode === 'career') {
+        const fac = FACTORIES.find(f => f.levels.includes(order.lvl)) || FACTORIES[0];
+        el('banner-factory').textContent = `${fac.icon} ${fac.name}`;
+        el('banner-mode-info').textContent = `Level ${order.lvl}: ${order.name}`;
+        el('banner-progress-wrap').style.display = 'flex';
+        const pct = Math.round((Object.keys(save.careerStars).length / 20) * 100);
+        el('banner-progress-fill').style.width = pct + '%';
+        el('banner-progress-text').textContent = pct + '%';
+      } else {
+        const modeNames = { endless:'♾️ Endless Production', efficiency:'⚡ Efficiency Challenge', reverse:'🔍 Reverse Engineering', sandbox:'🧪 Sandbox Mode' };
+        el('banner-factory').textContent = modeNames[mode];
+        el('banner-mode-info').textContent = order.name;
+        el('banner-progress-wrap').style.display = 'none';
+      }
+
+      const tierBadge = el('banner-tier');
+      tierBadge.textContent = order.tier.charAt(0).toUpperCase() + order.tier.slice(1);
+      tierBadge.className = `tier-tag tier-${order.tier}`;
+
+      // Left Panel
+      el('left-panel').style.display = (mode === 'sandbox') ? 'none' : 'flex';
+      el('sandbox-bar').classList.toggle('show', mode === 'sandbox');
+      el('btn-submit').style.display = (mode === 'sandbox') ? 'none' : '';
+      el('btn-hint').style.display = (mode === 'sandbox') ? 'none' : '';
+
+      el('order-id-badge').textContent = order.lvl ? `#LVL-${String(order.lvl).padStart(2,'0')}` : `#ORD-${randInt(100,999)}`;
+      el('order-customer').textContent = order.customer;
+      el('order-value').textContent = `$${order.value}`;
+      el('order-budget').textContent = order.budget ? `${order.budget} max` : 'Unlimited';
+
+      const noteEl = el('order-special-note');
+      if (mode === 'reverse') {
+        noteEl.textContent = '🔍 Reverse Engineering: Inspect both shapes and apply the EXACT single transformation.';
+        noteEl.style.display = 'block';
+      } else if (mode === 'efficiency') {
+        noteEl.textContent = `⚡ Efficiency Mode: Match the target in at most ${order.par} move${order.par > 1 ? 's' : ''}!`;
+        noteEl.style.display = 'block';
+      } else if (order.desc) {
+        noteEl.textContent = order.desc;
+        noteEl.style.display = 'block';
+      } else {
+        noteEl.style.display = 'none';
+      }
+
+      // Available machines chips & tabs
+      const chips = el('order-machines');
+      chips.innerHTML = '';
+      const labels = { translate:'Translation', reflect:'Reflection', rotate:'Rotation', enlarge:'Enlargement' };
+      ['translate', 'reflect', 'rotate', 'enlarge'].forEach(m => {
+        const enabled = order.allowed.includes(m);
+        const span = document.createElement('span');
+        span.className = `chip ${enabled ? '' : 'disabled'}`;
+        span.textContent = labels[m];
+        chips.appendChild(span);
+
+        const tab = document.querySelector(`.machine-tab[data-machine="${m}"]`);
+        tab.disabled = !enabled;
+      });
+
+      // Select first allowed machine
+      selectMachine(order.allowed[0]);
+
+      // Toggle negative scale factor options
+      document.querySelectorAll('.neg-sf-opt').forEach(opt => {
+        opt.style.display = (save.negSf || order.tier === 'master') ? '' : 'none';
+      });
+
+      updateMoveDisplay();
+      updateLog();
+      showScreen('game-screen');
+    }
+
+    function selectMachine(m) {
+      if (!order || !order.allowed.includes(m)) return;
+      activeMachine = m;
+      pickingCentreFor = null;
+      el('chamber-banner').classList.remove('show');
+      document.querySelectorAll('.machine-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.machine === m);
+      });
+      ['translate', 'reflect', 'rotate', 'enlarge'].forEach(k => {
+        el(`ctrl-${k}`).style.display = (k === m) ? 'flex' : 'none';
+      });
+      renderAll();
+    }
+
+    function getCurrentMachineParams() {
+      if (activeMachine === 'translate') {
+        return {
+          type: 'translate',
+          dx: parseInt(el('tr-dx').value, 10) || 0,
+          dy: parseInt(el('tr-dy').value, 10) || 0
+        };
+      }
+      if (activeMachine === 'reflect') {
+        return {
+          type: 'reflect',
+          line: el('rf-type').value,
+          k: parseInt(el('rf-k').value, 10) || 0
+        };
+      }
+      if (activeMachine === 'rotate') {
+        const angle = parseInt(document.querySelector('#rt-angle-seg .seg-btn.active').dataset.val, 10);
+        const dir = document.querySelector('#rt-dir-seg .seg-btn.active').dataset.val;
+        return {
+          type: 'rotate',
+          cx: parseInt(el('rt-cx').value, 10) || 0,
+          cy: parseInt(el('rt-cy').value, 10) || 0,
+          angle,
+          dir
+        };
+      }
+      if (activeMachine === 'enlarge') {
+        return {
+          type: 'enlarge',
+          cx: parseInt(el('en-cx').value, 10) || 0,
+          cy: parseInt(el('en-cy').value, 10) || 0,
+          sf: parseFloat(el('en-sf').value)
+        };
+      }
+    }
+
+    function activateMachine() {
+      if (isAnimating || !order) return;
+      if (order.budget && history.length >= order.budget) {
+        SoundFX.error();
+        showFeedback(`Move budget reached (${order.budget} max). Use Undo or Reset to try a different sequence.`, 'error');
+        return;
+      }
+
+      const t = getCurrentMachineParams();
+      if (t.type === 'translate' && t.dx === 0 && t.dy === 0) {
+        showFeedback('Enter a non-zero horizontal or vertical displacement for the column vector.', 'info');
+        return;
+      }
+
+      const nextShape = MathEngine.applyShape(currentShape, t);
+      if (!MathEngine.inBounds(nextShape, order.grid)) {
+        SoundFX.error();
+        showFeedback(`That transformation moves the shape outside the grid (−${order.grid} to ${order.grid}). Try different parameters.`, 'error');
+        return;
+      }
+
+      hideFeedback();
+      // Sound & robotic arm animation
+      SoundFX[t.type]();
+      const arm = el('robot-arm-svg');
+      arm.classList.remove('arm-active');
+      void arm.offsetWidth;
+      arm.classList.add('arm-active');
+
+      // Smoothly animate transformation
+      const prevShape = currentShape.map(p => ({ ...p }));
+      isAnimating = true;
+      const startTime = performance.now();
+      const duration = 420;
+
+      function stepAnim(now) {
+        const u = Math.min(1, (now - startTime) / duration);
+        const ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+
+        let interp;
+        if (t.type === 'rotate') {
+          let deg = t.angle * ease;
+          if (t.dir === 'cw') deg = -deg;
+          const rad = (deg * Math.PI) / 180;
+          const cos = Math.cos(rad), sin = Math.sin(rad);
+          interp = prevShape.map(p => ({
+            x: t.cx + (p.x - t.cx) * cos - (p.y - t.cy) * sin,
+            y: t.cy + (p.x - t.cx) * sin + (p.y - t.cy) * cos
+          }));
+        } else {
+          interp = prevShape.map((p, i) => ({
+            x: p.x + (nextShape[i].x - p.x) * ease,
+            y: p.y + (nextShape[i].y - p.y) * ease
+          }));
+        }
+
+        renderChamber(interp);
+        if (u < 1) {
+          requestAnimationFrame(stepAnim);
+        } else {
+          history.push({ shape: prevShape, transform: t });
+          currentShape = nextShape;
+          isAnimating = false;
+          updateMoveDisplay();
+          updateLog();
+          renderAll();
+        }
+      }
+      requestAnimationFrame(stepAnim);
+    }
+
+    function undo() {
+      if (isAnimating || history.length === 0) return;
+      SoundFX.click();
+      const last = history.pop();
+      currentShape = last.shape;
+      hideFeedback();
+      updateMoveDisplay();
+      updateLog();
+      renderAll();
+    }
+
+    function resetCurrentOrder() {
+      if (isAnimating || !order) return;
+      SoundFX.click();
+      history = [];
+      currentShape = order.start.map(p => ({ ...p }));
+      hideFeedback();
+      updateMoveDisplay();
+      updateLog();
+      renderAll();
+    }
+
+    function showHint() {
+      if (!order || !order.solution.length) return;
+      SoundFX.click();
+      hintLevel = Math.min(3, hintLevel + 1);
+      el('btn-hint').textContent = `💡 Hint (${hintLevel}/3)`;
+
+      const first = order.solution[0];
+      const names = { translate:'Translation', reflect:'Reflection', rotate:'Rotation', enlarge:'Enlargement' };
+      let msg = '';
+      if (hintLevel === 1) {
+        msg = `Hint 1: One valid solution starts with a ${names[first.type]} (${order.par} step${order.par > 1 ? 's' : ''} total).`;
+      } else if (hintLevel === 2) {
+        if (first.type === 'translate') msg = `Hint 2: Compare vertex A on the original shape to its matching corner on the target. Try moving horizontally by ${first.dx}.`;
+        else if (first.type === 'reflect') msg = `Hint 2: Look for a mirror line halfway between the original and target shapes.`;
+        else if (first.type === 'rotate') msg = `Hint 2: Try rotating ${first.angle}° about centre (${first.cx}, ${first.cy}).`;
+        else if (first.type === 'enlarge') msg = `Hint 2: Try enlarging from centre (${first.cx}, ${first.cy}) with scale factor ${MathEngine.formatSF(first.sf)}.`;
+      } else {
+        msg = `Hint 3: First step of a valid solution is — ${MathEngine.describe(first)}.`;
+      }
+      showFeedback(msg, 'hint');
+    }
+
+    function submitOrder() {
+      if (isAnimating || !order || mode === 'sandbox') return;
+
+      if (MathEngine.polygonsMatch(currentShape, order.target)) {
+        // SUCCESS!
+        SoundFX.success();
+        streak++;
+        const movesUsed = history.length;
+        const stars = movesUsed <= order.par ? 3 : (movesUsed <= order.par + 1 ? 2 : 1);
+        const efficiencyBonus = movesUsed <= order.par ? 50 : 0;
+        const streakBonus = Math.min(100, (streak - 1) * 20);
+        const totalCash = order.value + efficiencyBonus + streakBonus;
+        const pts = 100 * stars + efficiencyBonus + streakBonus;
+        score += pts;
+        save.money += totalCash;
+
+        if (mode === 'career' && order.lvl) {
+          save.careerStars[order.lvl] = Math.max(save.careerStars[order.lvl] || 0, stars);
+          if (order.lvl >= save.careerUnlocked && order.lvl < 20) {
+            save.careerUnlocked = order.lvl + 1;
+          }
+        } else if (mode === 'endless') {
+          save.bestEndless = Math.max(save.bestEndless, score);
+        } else if (mode === 'efficiency') {
+          save.bestEfficiency = Math.max(save.bestEfficiency, streak);
+        } else if (mode === 'reverse') {
+          save.bestReverse = Math.max(save.bestReverse, score);
+        }
+        Storage.save(save);
+        updateHUD();
+
+        // Celebratory particles & fast conveyor
+        el('top-conveyor').classList.add('fast');
+        el('bottom-conveyor').classList.add('fast');
+        chamberRenderer.spawnParticles(save.equipped.fx);
+        const animFx = () => {
+          renderChamber(currentShape);
+          if (chamberRenderer.drawParticles()) requestAnimationFrame(animFx);
+          else {
+            el('top-conveyor').classList.remove('fast');
+            el('bottom-conveyor').classList.remove('fast');
+          }
+        };
+        requestAnimationFrame(animFx);
+
+        // Populate Completion Modal
+        el('comp-title').textContent = mode === 'career' ? `🎉 Level ${order.lvl} Complete!` : '🎉 Order Dispatched!';
+        el('comp-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        el('comp-rewards').innerHTML = `
+          <span class="stat-pill money">+$${totalCash}</span>
+          <span class="stat-pill score">+${pts} pts</span>
+          <span class="stat-pill">Moves: ${movesUsed} (Par ${order.par})</span>
+        `;
+        const ul = el('comp-math-list');
+        ul.innerHTML = '';
+        history.forEach((h, i) => {
+          const li = document.createElement('li');
+          li.textContent = `Step ${i + 1}: ${MathEngine.describe(h.transform)}`;
+          ul.appendChild(li);
+        });
+
+        const nextBtn = el('comp-next-btn');
+        if (mode === 'career' && order.lvl >= 20) {
+          nextBtn.textContent = '🏆 View Career Map';
+          nextBtn.onclick = () => { closeModals(); showCareerMap(); };
+        } else if (mode === 'career') {
+          nextBtn.textContent = `Next Level (${order.lvl + 1}) →`;
+          nextBtn.onclick = () => { closeModals(); startCareerLevel(order.lvl + 1); };
+        } else {
+          nextBtn.textContent = 'Next Customer Order →';
+          nextBtn.onclick = () => { closeModals(); nextProceduralOrder(); };
+        }
+
+        setTimeout(() => el('modal-complete').classList.add('open'), 450);
+      } else {
+        // INCORRECT — Diagnostic Feedback
+        SoundFX.error();
+        streak = 0;
+        updateHUD();
+        const diag = MathEngine.diagnoseMismatch(currentShape, order.target);
+        showFeedback(`Not quite yet! ${diag}`, 'error');
+      }
+    }
+
+    function updateMoveDisplay() {
+      el('order-moves').textContent = `${history.length} / ${order.par}`;
+      el('btn-undo').disabled = history.length === 0;
+      el('btn-hint').textContent = `💡 Hint (${hintLevel}/3)`;
+    }
+
+    function updateLog() {
+      const box = el('transform-log');
+      if (history.length === 0) {
+        box.textContent = 'No transformations applied yet.';
+        return;
+      }
+      box.innerHTML = history.map((h, i) =>
+        `<div class="log-entry"><strong>${i + 1}.</strong> ${MathEngine.describe(h.transform)}</div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showFeedback(msg, type = 'info') {
+      const b = el('feedback-banner');
+      b.textContent = msg;
+      b.className = `feedback-banner show ${type}`;
+    }
+    function hideFeedback() {
+      el('feedback-banner').className = 'feedback-banner';
+    }
+
+    function renderAll() {
+      if (!order) return;
+      // Target Canvas
+      if (order.target) {
+        targetRenderer.drawGrid();
+        targetRenderer.drawPolygon(order.target, 'rgba(16, 185, 129, 0.3)', '#34d399', false, false);
+      }
+      renderChamber(currentShape);
+    }
+
+    function renderChamber(activePoly) {
+      chamberRenderer.drawGrid();
+
+      // In Reverse Engineering, show subtle target outline on main grid too for inspection
+      if (mode === 'reverse' && order.target) {
+        chamberRenderer.drawPolygon(order.target, 'rgba(16, 185, 129, 0.14)', '#34d399', true, false);
+      }
+
+      // Ghost trails
+      if (save.ghosts && history.length > 0) {
+        history.forEach((h, idx) => {
+          const alpha = 0.22 + (idx / history.length) * 0.25;
+          chamberRenderer.drawPolygon(h.shape, 'rgba(148, 163, 184, 0.14)', '#94a3b8', true, false, alpha);
+        });
+      }
+
+      // Preview overlay (mirror line / centre crosshair)
+      if (!sbDrawing) {
+        chamberRenderer.drawPreviewOverlay(activeMachine, getCurrentMachineParams(), activePoly);
+      }
+
+      // Active Shape
+      chamberRenderer.drawPolygon(activePoly, 'rgba(6, 182, 212, 0.34)', '#22d3ee', false, true);
+
+      // Sandbox custom drawing vertices
+      if (sbDrawing && sbVertices.length > 0) {
+        chamberRenderer.drawPolygon(sbVertices, 'rgba(245, 158, 11, 0.25)', '#fbbf24', true, true);
+      }
+
+      chamberRenderer.drawHover();
+    }
+
+    /* Timer for optional Timed Challenge */
+    function startTimer(sec) {
+      stopTimer();
+      timeLeft = sec;
+      el('hud-timer-pill').style.display = 'flex';
+      updateTimerText();
+      timerId = setInterval(() => {
+        if (paused) return;
+        timeLeft--;
+        updateTimerText();
+        if (timeLeft <= 0) {
+          stopTimer();
+          SoundFX.error();
+          showFeedback('Time is up! Submitting or starting a fresh order...', 'error');
+          setTimeout(() => nextProceduralOrder(), 1500);
+        }
+      }, 1000);
+    }
+    function stopTimer() {
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      el('hud-timer-pill').style.display = 'none';
+    }
+    function updateTimerText() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      el('hud-timer').textContent = `${m}:${s}`;
+    }
+
+    /* Shop */
+    function openShop() {
+      SoundFX.click();
+      el('shop-balance').textContent = save.money;
+      const grid = el('shop-grid');
+      grid.innerHTML = '';
+      SHOP_ITEMS.forEach(item => {
+        const owned = save.ownedItems.includes(item.id);
+        const equipped = save.equipped[item.cat] === item.id;
+        const div = document.createElement('div');
+        div.className = `shop-item ${equipped ? 'equipped' : ''}`;
+        div.innerHTML = `
+          <h4>${item.name}</h4>
+          <p>${item.desc}</p>
+          <div style="margin-top:auto; padding-top:6px;">
+            ${equipped
+              ? '<button class="btn btn-sm btn-success" style="width:100%;" disabled>✔ Equipped</button>'
+              : owned
+                ? `<button class="btn btn-sm btn-primary" style="width:100%;" data-equip="${item.id}">Equip</button>`
+                : `<button class="btn btn-sm btn-warning" style="width:100%;" data-buy="${item.id}" ${save.money < item.price ? 'disabled' : ''}>Buy $${item.price}</button>`
+            }
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+
+      grid.querySelectorAll('[data-buy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = SHOP_ITEMS.find(i => i.id === btn.dataset.buy);
+          if (save.money >= item.price) {
+            SoundFX.coin();
+            save.money -= item.price;
+            save.ownedItems.push(item.id);
+            save.equipped[item.cat] = item.id;
+            Storage.save(save);
+            applyCosmetics();
+            updateHUD();
+            openShop();
+          }
+        });
+      });
+      grid.querySelectorAll('[data-equip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const item = SHOP_ITEMS.find(i => i.id === btn.dataset.equip);
+          save.equipped[item.cat] = item.id;
+          Storage.save(save);
+          applyCosmetics();
+          openShop();
+        });
+      });
+
+      el('modal-shop').classList.add('open');
+    }
+
+    /* Tutorial */
+    function openTutorial() {
+      SoundFX.click();
+      tutIndex = 0;
+      renderTutorialStep();
+      el('modal-tutorial').classList.add('open');
+    }
+    function renderTutorialStep() {
+      const step = TUTORIAL_STEPS[tutIndex];
+      el('tutorial-content').innerHTML = `<h3 style="color:#fbbf24; margin-bottom:6px;">${step.title}</h3>${step.html}`;
+      el('tutorial-step-indicator').textContent = `Step ${tutIndex + 1} of ${TUTORIAL_STEPS.length}`;
+      el('tut-prev').disabled = tutIndex === 0;
+      el('tut-next').disabled = tutIndex === TUTORIAL_STEPS.length - 1;
+    }
+
+    function togglePause() {
+      paused = !paused;
+      el('modal-pause').classList.toggle('open', paused);
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    /* Event Bindings */
+    function bindEvents() {
+      // Menu mode cards
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => startMode(card.dataset.mode));
+      });
+      el('career-back-btn').addEventListener('click', showMenu);
+      el('btn-menu').addEventListener('click', showMenu);
+      el('btn-shop').addEventListener('click', openShop);
+      el('menu-btn-shop').addEventListener('click', openShop);
+      el('btn-tutorial').addEventListener('click', openTutorial);
+      el('menu-btn-tutorial').addEventListener('click', openTutorial);
+      el('btn-pause').addEventListener('click', togglePause);
+      el('btn-restart').addEventListener('click', resetCurrentOrder);
+
+      el('tut-prev').addEventListener('click', () => { if (tutIndex > 0) { tutIndex--; renderTutorialStep(); } });
+      el('tut-next').addEventListener('click', () => { if (tutIndex < TUTORIAL_STEPS.length - 1) { tutIndex++; renderTutorialStep(); } });
+
+      el('btn-mute').addEventListener('click', () => {
+        save.muted = !save.muted;
+        SoundFX.setMuted(save.muted);
+        Storage.save(save);
+        updateHUD();
+      });
+
+      el('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      el('toggle-ghosts').checked = save.ghosts;
+      el('toggle-ghosts').addEventListener('change', (e) => {
+        save.ghosts = e.target.checked;
+        Storage.save(save);
+        renderAll();
+      });
+
+      el('opt-neg-sf').checked = save.negSf;
+      el('opt-neg-sf').addEventListener('change', (e) => {
+        save.negSf = e.target.checked;
+        Storage.save(save);
+      });
+
+      // Machine tabs
+      document.querySelectorAll('.machine-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          SoundFX.click();
+          selectMachine(tab.dataset.machine);
+        });
+      });
+
+      // Reflection line selector
+      el('rf-type').addEventListener('change', () => {
+        const v = el('rf-type').value;
+        el('rf-k-group').style.display = (v === 'hline' || v === 'vline') ? 'flex' : 'none';
+        renderAll();
+      });
+      el('rf-k').addEventListener('input', () => renderAll());
+
+      // Rotation segmented buttons
+      document.querySelectorAll('#rt-angle-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#rt-angle-seg .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          el('rt-dir-group').style.display = (btn.dataset.val === '180') ? 'none' : 'flex';
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#rt-dir-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#rt-dir-seg .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      ['rt-cx', 'rt-cy', 'en-cx', 'en-cy'].forEach(id => {
+        el(id).addEventListener('input', () => renderAll());
+      });
+
+      // Pick centre on grid
+      el('rt-pick-btn').addEventListener('click', () => {
+        pickingCentreFor = 'rotate';
+        el('chamber-banner').textContent = 'Click on the grid to set Centre of Rotation';
+        el('chamber-banner').classList.add('show');
+      });
+      el('en-pick-btn').addEventListener('click', () => {
+        pickingCentreFor = 'enlarge';
+        el('chamber-banner').textContent = 'Click on the grid to set Centre of Enlargement';
+        el('chamber-banner').classList.add('show');
+      });
+
+      // Action buttons
+      el('btn-apply').addEventListener('click', activateMachine);
+      el('btn-undo').addEventListener('click', undo);
+      el('btn-reset').addEventListener('click', resetCurrentOrder);
+      el('btn-hint').addEventListener('click', showHint);
+      el('btn-submit').addEventListener('click', submitOrder);
+
+      // Sandbox controls
+      el('sb-load-preset').addEventListener('click', () => {
+        const key = el('sandbox-preset').value;
+        order.start = SHAPES[key].map(p => ({ x: p.x - 1, y: p.y - 1 }));
+        resetCurrentOrder();
+      });
+      el('sb-draw-mode').addEventListener('click', () => {
+        sbDrawing = true;
+        sbVertices = [];
+        el('sb-finish-draw').style.display = '';
+        el('sb-clear-draw').style.display = '';
+        el('chamber-banner').textContent = 'Click grid intersections to place polygon vertices';
+        el('chamber-banner').classList.add('show');
+        renderAll();
+      });
+      el('sb-finish-draw').addEventListener('click', () => {
+        if (sbVertices.length < 3) {
+          showFeedback('Place at least 3 vertices to form a polygon.', 'info');
+          return;
+        }
+        sbDrawing = false;
+        order.start = sbVertices.slice();
+        sbVertices = [];
+        el('sb-finish-draw').style.display = 'none';
+        el('sb-clear-draw').style.display = 'none';
+        el('chamber-banner').classList.remove('show');
+        resetCurrentOrder();
+      });
+      el('sb-clear-draw').addEventListener('click', () => {
+        sbDrawing = false;
+        sbVertices = [];
+        el('sb-finish-draw').style.display = 'none';
+        el('sb-clear-draw').style.display = 'none';
+        el('chamber-banner').classList.remove('show');
+        renderAll();
+      });
+
+      // Canvas pointer interaction (mouse & touch)
+      const getCanvasPos = (e) => {
+        const rect = chamberCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { px: clientX - rect.left, py: clientY - rect.top };
+      };
+
+      chamberCanvas.addEventListener('mousemove', (e) => {
+        const { px, py } = getCanvasPos(e);
+        const g = chamberRenderer.toGrid(px, py);
+        chamberRenderer.hoverCoord = g;
+        el('coord-readout').textContent = `(${g.x}, ${g.y})`.replace(/-/g, '−');
+        if (!isAnimating) renderChamber(currentShape);
+      });
+      chamberCanvas.addEventListener('mouseleave', () => {
+        chamberRenderer.hoverCoord = null;
+        if (!isAnimating) renderChamber(currentShape);
+      });
+
+      const handleGridClick = (e) => {
+        const { px, py } = getCanvasPos(e);
+        const g = chamberRenderer.toGrid(px, py);
+
+        if (sbDrawing) {
+          SoundFX.click();
+          sbVertices.push(g);
+          renderAll();
+          return;
+        }
+        if (pickingCentreFor === 'rotate') {
+          SoundFX.click();
+          el('rt-cx').value = g.x;
+          el('rt-cy').value = g.y;
+          pickingCentreFor = null;
+          el('chamber-banner').classList.remove('show');
+          renderAll();
+        } else if (pickingCentreFor === 'enlarge') {
+          SoundFX.click();
+          el('en-cx').value = g.x;
+          el('en-cy').value = g.y;
+          pickingCentreFor = null;
+          el('chamber-banner').classList.remove('show');
+          renderAll();
+        }
+      };
+      chamberCanvas.addEventListener('click', handleGridClick);
+      chamberCanvas.addEventListener('touchstart', (e) => {
+        if (pickingCentreFor || sbDrawing) {
+          e.preventDefault();
+          handleGridClick(e);
+        }
+      }, { passive: false });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (!el('game-screen').classList.contains('active')) return;
+        if (e.key === 'Escape') { togglePause(); }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undo();
+        }
+        if (e.key.toLowerCase() === 'r' && document.activeElement.tagName !== 'INPUT') {
+          resetCurrentOrder();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (el('game-screen').classList.contains('active')) {
+          targetRenderer.resize();
+          chamberRenderer.resize();
+          renderAll();
+        }
+      });
+    }
+
+    function init() {
+      SoundFX.setMuted(save.muted);
+      applyCosmetics();
+      bindEvents();
+      updateHUD();
+    }
+
+    return { init, showMenu, closeModals, togglePause, resetCurrentOrder };
+  })();
+
+  window.Game = Game;
+  window.addEventListener('load', () => Game.init());
+})();
+</script>
+</body>
+</html>
