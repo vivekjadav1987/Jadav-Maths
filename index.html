@@ -624,6 +624,13 @@ html[data-dark=true][data-scheme=purple]{--lav:#cbb3f5}
 html[data-dark=true][data-scheme=pink]{--lav:#f7a8cb}
 html[data-dark=true][data-scheme=contrast]{--bg:#000;--card:#000;--card2:#111;--line:#fff;--ink:#fff;--soft:#f0f0f0;--lav:#ffe766;--brand:#002f6c}
 html[data-dark=true][data-scheme=blue]{--lav:#a8d1ff}
+
+/* Footer: one row - copyright left, accessibility centre, sitemap right (Vivek) */
+footer .fcols{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px 20px}
+footer .fcols>.logo{grid-column:1;grid-row:1;justify-self:start}
+footer .fcols>#accessTools{grid-column:2;grid-row:1;width:auto;margin:0;padding:0;border:0;flex-wrap:nowrap}
+footer .fcols>nav{grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:900px){footer .fcols{grid-template-columns:minmax(0,1fr) auto}footer .fcols>#accessTools{grid-column:1/-1;grid-row:2;justify-self:center;flex-wrap:wrap}footer .fcols>nav{grid-column:2}}
 </style>
 </head>
 <body>
