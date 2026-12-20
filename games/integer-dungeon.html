@@ -1,0 +1,3016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>INTEGER DUNGEON — Mathematical Strategy Adventure</title>
+<style>
+/* ==========================================================================
+   SCOPED STYLES FOR INTEGER DUNGEON (#integer-dungeon-root)
+   ========================================================================== */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b0f17;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#integer-dungeon-root {
+  --bg-deep: #0b0f17;
+  --bg-panel: #141b29;
+  --bg-card: #1c2538;
+  --border-stone: #2d3a54;
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --pos-color: #10b981;
+  --pos-glow: rgba(16, 185, 129, 0.45);
+  --zero-color: #fbbf24;
+  --zero-glow: rgba(251, 191, 36, 0.45);
+  --neg-color: #f43f5e;
+  --neg-glow: rgba(244, 63, 94, 0.45);
+  --arcane: #38bdf8;
+  --violet: #a855f7;
+  --gold: #f59e0b;
+  --radius: 12px;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-main);
+  background: radial-gradient(circle at 50% 30%, #162033 0%, #0b0f17 80%);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+#integer-dungeon-root *,
+#integer-dungeon-root *::before,
+#integer-dungeon-root *::after {
+  box-sizing: border-box;
+}
+
+/* Top HUD Bar */
+#integer-dungeon-root .id-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(15, 21, 33, 0.92);
+  border-bottom: 1px solid var(--border-stone);
+  z-index: 10;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+#integer-dungeon-root .id-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#integer-dungeon-root .id-level-badge {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+#integer-dungeon-root .id-level-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  display: inline-block;
+}
+
+/* Central Energy Orb */
+#integer-dungeon-root .id-orb-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#integer-dungeon-root .id-energy-orb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border: 2px solid var(--pos-color);
+  background: rgba(16, 185, 129, 0.16);
+  color: #fff;
+  box-shadow: 0 0 16px var(--pos-glow), inset 0 0 10px rgba(255,255,255,0.12);
+  transition: transform 0.18s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+#integer-dungeon-root .id-energy-orb.is-pos {
+  border-color: var(--pos-color);
+  background: rgba(16, 185, 129, 0.2);
+  box-shadow: 0 0 18px var(--pos-glow), inset 0 0 10px rgba(16, 185, 129, 0.25);
+}
+
+#integer-dungeon-root .id-energy-orb.is-zero {
+  border-color: var(--zero-color);
+  background: rgba(251, 191, 36, 0.2);
+  box-shadow: 0 0 18px var(--zero-glow), inset 0 0 10px rgba(251, 191, 36, 0.25);
+}
+
+#integer-dungeon-root .id-energy-orb.is-neg {
+  border-color: var(--neg-color);
+  background: rgba(244, 63, 94, 0.22);
+  box-shadow: 0 0 18px var(--neg-glow), inset 0 0 10px rgba(244, 63, 94, 0.25);
+}
+
+#integer-dungeon-root .id-energy-orb.pulse {
+  transform: scale(1.14);
+}
+
+#integer-dungeon-root .id-stat-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+#integer-dungeon-root .id-stat-pill strong {
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+/* Action Buttons */
+#integer-dungeon-root .id-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#integer-dungeon-root .id-btn {
+  appearance: none;
+  border: 1px solid var(--border-stone);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+#integer-dungeon-root .id-btn:hover {
+  background: #25324a;
+  border-color: #475d85;
+}
+
+#integer-dungeon-root .id-btn:active {
+  transform: translateY(1px);
+}
+
+#integer-dungeon-root .id-btn.primary {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: #3b82f6;
+  color: #fff;
+}
+
+#integer-dungeon-root .id-btn.primary:hover {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+#integer-dungeon-root .id-btn.gold {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #f59e0b;
+  color: #fff;
+}
+
+#integer-dungeon-root .id-btn.danger {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  border-color: #f43f5e;
+  color: #fff;
+}
+
+#integer-dungeon-root .id-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Main Workspace */
+#integer-dungeon-root .id-workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+#integer-dungeon-root .id-stage-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+
+/* Number Line Bar */
+#integer-dungeon-root .id-numberline-wrap {
+  height: 62px;
+  background: rgba(15, 21, 33, 0.8);
+  border-bottom: 1px solid var(--border-stone);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+#integer-dungeon-root .id-numberline-wrap.hidden {
+  display: none;
+}
+
+#integer-dungeon-root #id-numberline-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Game Canvas Container */
+#integer-dungeon-root .id-canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#integer-dungeon-root #id-game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* Feedback Banner */
+#integer-dungeon-root .id-feedback-banner {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--arcane);
+  color: #f8fafc;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  text-align: center;
+  z-index: 15;
+}
+
+#integer-dungeon-root .id-feedback-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#integer-dungeon-root .id-feedback-banner.warn {
+  border-color: var(--neg-color);
+  color: #ffe4e6;
+}
+
+#integer-dungeon-root .id-feedback-banner.hint {
+  border-color: var(--gold);
+  color: #fef3c7;
+}
+
+#integer-dungeon-root .id-feedback-banner.good {
+  border-color: var(--pos-color);
+  color: #d1fae5;
+}
+
+/* Side Calculation History Panel */
+#integer-dungeon-root .id-history-panel {
+  width: 260px;
+  background: rgba(15, 21, 33, 0.92);
+  border-left: 1px solid var(--border-stone);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 8;
+}
+
+#integer-dungeon-root .id-history-panel.hidden {
+  display: none;
+}
+
+#integer-dungeon-root .id-panel-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-stone);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#integer-dungeon-root .id-history-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+}
+
+#integer-dungeon-root .id-history-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 7px 9px;
+  line-height: 1.35;
+}
+
+#integer-dungeon-root .id-history-item .eq-step {
+  color: var(--text-muted);
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+
+#integer-dungeon-root .id-history-item .eq-expr {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+#integer-dungeon-root .id-history-item.is-door {
+  border-color: var(--gold);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+#integer-dungeon-root .id-legend-box {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-stone);
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Mobile / Tablet Touch D-Pad */
+#integer-dungeon-root .id-dpad-bar {
+  display: none;
+  background: rgba(15, 21, 33, 0.95);
+  border-top: 1px solid var(--border-stone);
+  padding: 8px 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+#integer-dungeon-root .id-dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(2, 42px);
+  gap: 5px;
+}
+
+#integer-dungeon-root .id-dpad-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#integer-dungeon-root .id-dpad-btn:active {
+  background: #334155;
+  transform: scale(0.95);
+}
+
+@media (max-width: 860px) {
+  #integer-dungeon-root .id-history-panel {
+    display: none;
+  }
+  #integer-dungeon-root .id-level-title {
+    display: none;
+  }
+  #integer-dungeon-root .id-dpad-bar {
+    display: flex;
+  }
+}
+
+/* Modals & Overlays */
+#integer-dungeon-root .id-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 10, 17, 0.86);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  padding: 16px;
+}
+
+#integer-dungeon-root .id-overlay.hidden {
+  display: none;
+}
+
+#integer-dungeon-root .id-modal {
+  background: var(--bg-panel);
+  border: 1px solid #3b4c6e;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+#integer-dungeon-root .id-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-stone);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(28, 37, 56, 0.65);
+}
+
+#integer-dungeon-root .id-modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.4px;
+}
+
+#integer-dungeon-root .id-modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+#integer-dungeon-root .id-modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-stone);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: rgba(20, 27, 41, 0.9);
+}
+
+/* Main Menu Styling */
+#integer-dungeon-root .id-hero-title {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+#integer-dungeon-root .id-hero-title h1 {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24, #f43f5e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#integer-dungeon-root .id-hero-title p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+#integer-dungeon-root .id-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+#integer-dungeon-root .id-mode-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  text-align: left;
+}
+
+#integer-dungeon-root .id-mode-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--arcane);
+  background: #222e46;
+}
+
+#integer-dungeon-root .id-mode-card h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  color: #fff;
+}
+
+#integer-dungeon-root .id-mode-card p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Level Select Grid */
+#integer-dungeon-root .id-chapter-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 14px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+#integer-dungeon-root .id-level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+#integer-dungeon-root .id-level-cell {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+#integer-dungeon-root .id-level-cell:hover:not(.locked) {
+  border-color: var(--arcane);
+  transform: translateY(-2px);
+}
+
+#integer-dungeon-root .id-level-cell.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#integer-dungeon-root .id-level-cell .lvl-num {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+}
+
+#integer-dungeon-root .id-level-cell .lvl-stars {
+  font-size: 13px;
+  color: var(--gold);
+  margin-top: 3px;
+}
+
+#integer-dungeon-root .id-level-cell .lvl-best {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Settings & Diagnostics */
+#integer-dungeon-root .id-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(45, 58, 84, 0.6);
+  font-size: 14px;
+}
+
+#integer-dungeon-root .id-diag-box {
+  margin-top: 12px;
+  background: #0d1320;
+  border: 1px solid var(--border-stone);
+  border-radius: 8px;
+  padding: 10px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+#integer-dungeon-root .id-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+#integer-dungeon-root .id-badge-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-stone);
+  border-radius: 10px;
+  padding: 10px;
+  opacity: 0.45;
+}
+
+#integer-dungeon-root .id-badge-card.unlocked {
+  opacity: 1;
+  border-color: var(--gold);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+#integer-dungeon-root .id-badge-card h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #fff;
+}
+
+#integer-dungeon-root .id-badge-card p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+#integer-dungeon-root .id-win-stars {
+  font-size: 38px;
+  text-align: center;
+  margin: 8px 0;
+  letter-spacing: 6px;
+}
+</style>
+</head>
+<body>
+<div id="integer-dungeon-root">
+  <!-- Top HUD -->
+  <header class="id-topbar">
+    <div class="id-brand-group">
+      <button class="id-btn" id="btn-menu" title="Main Menu">☰ Menu</button>
+      <span class="id-level-badge" id="hud-level-badge">LVL 1</span>
+      <span class="id-level-title" id="hud-level-title">First Steps</span>
+    </div>
+
+    <div class="id-orb-container">
+      <div class="id-energy-orb is-pos" id="hud-energy-orb" title="Current Integer Energy">0</div>
+      <div class="id-stat-pill">Moves: <strong id="hud-moves">0</strong> <span id="hud-par">/ Par 5</span></div>
+      <div class="id-stat-pill">★ <strong id="hud-stars">0/1</strong></div>
+    </div>
+
+    <div class="id-controls">
+      <button class="id-btn" id="btn-undo" title="Undo Move (Z)">↶ Undo</button>
+      <button class="id-btn" id="btn-restart" title="Restart Level (R)">↻ Reset</button>
+      <button class="id-btn gold" id="btn-hint" title="Constructive Math Hint">💡 Hint</button>
+      <button class="id-btn" id="btn-sound" title="Toggle Sound">🔊</button>
+      <button class="id-btn" id="btn-settings" title="Settings & Verifier">⚙</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="id-workspace">
+    <div class="id-stage-col">
+      <!-- Toggleable Interactive Number Line -->
+      <div class="id-numberline-wrap" id="numberline-wrap">
+        <canvas id="id-numberline-canvas"></canvas>
+      </div>
+
+      <!-- Dungeon Canvas -->
+      <div class="id-canvas-wrap">
+        <canvas id="id-game-canvas"></canvas>
+        <div class="id-feedback-banner" id="feedback-banner">Welcome to Integer Dungeon!</div>
+      </div>
+
+      <!-- Mobile / Tablet D-Pad -->
+      <div class="id-dpad-bar">
+        <div style="font-size:12px;color:#94a3b8;max-width:140px;">
+          Tap adjacent tiles or use D-Pad to move.
+        </div>
+        <div class="id-dpad-grid">
+          <div></div>
+          <button class="id-dpad-btn" data-dir="up" aria-label="Up">▲</button>
+          <div></div>
+          <button class="id-dpad-btn" data-dir="left" aria-label="Left">◀</button>
+          <button class="id-dpad-btn" data-dir="down" aria-label="Down">▼</button>
+          <button class="id-dpad-btn" data-dir="right" aria-label="Right">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toggleable Calculation History Panel -->
+    <aside class="id-history-panel" id="history-panel">
+      <div class="id-panel-header">
+        <span>Calculation Log</span>
+        <span id="hud-mode-tag" style="color:#38bdf8;">CAMPAIGN</span>
+      </div>
+      <div class="id-history-list" id="history-list"></div>
+      <div class="id-legend-box">
+        <strong>Controls:</strong> WASD / Arrows or Click adjacent tile.<br>
+        <strong>Z</strong> Undo &bull; <strong>R</strong> Reset &bull; <strong>Esc</strong> Pause.<br>
+        <span style="color:#10b981;">■</span> Positive &nbsp;
+        <span style="color:#fbbf24;">■</span> Zero &nbsp;
+        <span style="color:#f43f5e;">■</span> Negative
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL: Main Menu -->
+  <div class="id-overlay" id="modal-menu">
+    <div class="id-modal">
+      <div class="id-modal-body">
+        <div class="id-hero-title">
+          <h1>INTEGER DUNGEON</h1>
+          <p>Master positive &amp; negative numbers to unlock ancient stone vaults.</p>
+        </div>
+        <div class="id-mode-grid">
+          <div class="id-mode-card" id="mode-tutorial">
+            <h3>📜 Tutorial Dungeon</h3>
+            <p>4 guided chambers teaching negative values, locked doors, undo, and sign rules.</p>
+          </div>
+          <div class="id-mode-card" id="mode-campaign">
+            <h3>⚔️ 30-Level Campaign</h3>
+            <p>Progress from addition &amp; subtraction to multiplication, division, portals, and brackets.</p>
+          </div>
+          <div class="id-mode-card" id="mode-practice">
+            <h3>🧭 Untimed Practice</h3>
+            <p>Explore any unlocked level with no move limits and extra mathematical feedback.</p>
+          </div>
+          <div class="id-mode-card" id="mode-endless">
+            <h3>♾️ Endless Dungeon</h3>
+            <p>Procedurally generated, solver-verified dungeons with scaling tiers. Best Streak: <strong id="menu-endless-best">0</strong></p>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button class="id-btn" id="menu-btn-achievements">🏆 Achievements</button>
+          <button class="id-btn" id="menu-btn-settings">⚙ Settings &amp; Level Verifier</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Level Select -->
+  <div class="id-overlay hidden" id="modal-levels">
+    <div class="id-modal">
+      <div class="id-modal-header">
+        <h2 id="levels-modal-title">Select Dungeon Level</h2>
+        <button class="id-btn" id="close-levels">✕</button>
+      </div>
+      <div class="id-modal-body" id="levels-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Level Complete -->
+  <div class="id-overlay hidden" id="modal-win">
+    <div class="id-modal" style="max-width:440px;">
+      <div class="id-modal-header">
+        <h2 id="win-title">Chamber Cleared!</h2>
+      </div>
+      <div class="id-modal-body" style="text-align:center;">
+        <div class="id-win-stars" id="win-stars">★★★</div>
+        <p id="win-summary" style="color:#cbd5e1;font-size:14px;margin:8px 0 14px;"></p>
+        <div id="win-stats" style="background:#1c2538;border-radius:10px;padding:12px;font-size:13px;color:#94a3b8;line-height:1.7;"></div>
+      </div>
+      <div class="id-modal-footer" style="justify-content:center;">
+        <button class="id-btn" id="win-btn-replay">↻ Replay</button>
+        <button class="id-btn primary" id="win-btn-next">Next Chamber →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Pause -->
+  <div class="id-overlay hidden" id="modal-pause">
+    <div class="id-modal" style="max-width:360px;">
+      <div class="id-modal-header">
+        <h2>Game Paused</h2>
+      </div>
+      <div class="id-modal-body" style="display:flex;flex-direction:column;gap:10px;">
+        <button class="id-btn primary" id="pause-resume">▶ Resume</button>
+        <button class="id-btn" id="pause-restart">↻ Restart Level</button>
+        <button class="id-btn" id="pause-levels">🗺 Level Select</button>
+        <button class="id-btn" id="pause-menu">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings & Diagnostics -->
+  <div class="id-overlay hidden" id="modal-settings">
+    <div class="id-modal">
+      <div class="id-modal-header">
+        <h2>Settings &amp; Diagnostics</h2>
+        <button class="id-btn" id="close-settings">✕</button>
+      </div>
+      <div class="id-modal-body">
+        <div class="id-setting-row">
+          <span>Synthesized Sound Effects</span>
+          <input type="checkbox" id="set-sound" checked>
+        </div>
+        <div class="id-setting-row">
+          <span>Show Interactive Number Line</span>
+          <input type="checkbox" id="set-numberline" checked>
+        </div>
+        <div class="id-setting-row">
+          <span>Show Calculation History Panel</span>
+          <input type="checkbox" id="set-history" checked>
+        </div>
+        <div class="id-setting-row">
+          <span>Unlock All 30 Campaign Levels (Teacher / Testing)</span>
+          <input type="checkbox" id="set-unlock-all">
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="id-btn primary" id="btn-run-verifier">🔍 Run Automated BFS Level Verifier</button>
+          <button class="id-btn danger" id="btn-reset-save">🗑 Reset Saved Progress</button>
+        </div>
+        <div class="id-diag-box" id="diag-output">
+          Click "Run Automated BFS Level Verifier" to mathematically test all 4 tutorial levels and 30 campaign levels for solvability and optimal move counts.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Achievements -->
+  <div class="id-overlay hidden" id="modal-achievements">
+    <div class="id-modal">
+      <div class="id-modal-header">
+        <h2>Achievements</h2>
+        <button class="id-btn" id="close-achievements">✕</button>
+      </div>
+      <div class="id-modal-body">
+        <div class="id-badge-grid" id="achievements-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. SAFE LOCALSTORAGE & PERSISTENCE
+     ========================================================================= */
+  const STORAGE_KEY = 'integer_dungeon_save_v1';
+  const defaultSave = {
+    unlockedCampaign: 1,
+    stars: {},       // levelId -> 1..3
+    bestMoves: {},   // levelId -> minMoves
+    endlessBest: 0,
+    achievements: {},
+    settings: {
+      sound: true,
+      numberLine: true,
+      history: true,
+      unlockAll: false
+    }
+  };
+
+  function loadSave() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultSave));
+      const parsed = JSON.parse(raw);
+      return {
+        ...JSON.parse(JSON.stringify(defaultSave)),
+        ...parsed,
+        settings: { ...defaultSave.settings, ...(parsed.settings || {}) }
+      };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaultSave));
+    }
+  }
+
+  function writeSave(data) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      // Sandboxed iframe fallback: silently keep in memory
+    }
+  }
+
+  let saveData = loadSave();
+
+  /* =========================================================================
+     2. WEB AUDIO API SYNTHESIZER (Zero External Assets)
+     ========================================================================= */
+  let audioCtx = null;
+  function getAudio() {
+    if (!saveData.settings.sound) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  const SFX = {
+    step: () => playTone(210, 'triangle', 0.06, 0.07, 160),
+    pos: () => playTone(440, 'sine', 0.14, 0.12, 660),
+    neg: () => playTone(320, 'sawtooth', 0.14, 0.08, 190),
+    mul: () => playTone(520, 'triangle', 0.18, 0.12, 780),
+    div: () => playTone(600, 'sine', 0.16, 0.11, 360),
+    portal: () => playTone(280, 'sine', 0.25, 0.12, 840),
+    doorOpen: () => {
+      playTone(392, 'triangle', 0.12, 0.12);
+      setTimeout(() => playTone(523.25, 'triangle', 0.18, 0.12), 90);
+    },
+    blocked: () => playTone(130, 'square', 0.14, 0.09, 95),
+    star: () => {
+      playTone(659, 'sine', 0.1, 0.12);
+      setTimeout(() => playTone(880, 'sine', 0.16, 0.12), 75);
+    },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'triangle', 0.22, 0.13), i * 95);
+      });
+    },
+    undo: () => playTone(300, 'sine', 0.08, 0.08, 220)
+  };
+
+  /* =========================================================================
+     3. ACHIEVEMENTS DEFINITION
+     ========================================================================= */
+  const ACHIEVEMENTS = [
+    { id: 'into_negative', title: 'Into the Negative', desc: 'Reach a negative integer energy value and keep exploring.' },
+    { id: 'sign_flipper', title: 'Sign Flipper', desc: 'Multiply or divide by a negative number to invert your sign.' },
+    { id: 'exact_division', title: 'Exact Division', desc: 'Successfully activate a division mechanism.' },
+    { id: 'par_master', title: 'Par Master', desc: 'Complete any campaign level within Par moves.' },
+    { id: 'bracket_wizard', title: 'Bracket Wizard', desc: 'Activate a composite order-of-operations mechanism.' },
+    { id: 'portal_hopper', title: 'Portal Hopper', desc: 'Travel through a paired arcane teleport portal.' },
+    { id: 'endless_explorer', title: 'Endless Explorer', desc: 'Clear 3 consecutive chambers in Endless Dungeon.' },
+    { id: 'campaign_hero', title: 'Dungeon Sovereign', desc: 'Complete Level 30 of the Integer Dungeon Campaign.' }
+  ];
+
+  function unlockAchievement(id) {
+    if (!saveData.achievements[id]) {
+      saveData.achievements[id] = true;
+      writeSave(saveData);
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (a) showFeedback(`🏆 Achievement Unlocked: ${a.title}!`, 'good', 3200);
+    }
+  }
+
+  /* =========================================================================
+     4. MATHEMATICAL OPERATION ENGINE
+     ========================================================================= */
+  function evalCondition(val, cond) {
+    if (!cond) return true;
+    const { op, target } = cond;
+    if (op === '=') return val === target;
+    if (op === '<') return val < target;
+    if (op === '>') return val > target;
+    if (op === '<=') return val <= target;
+    if (op === '>=') return val >= target;
+    return false;
+  }
+
+  function formatCondition(cond) {
+    if (!cond) return '';
+    return `${cond.op} ${cond.target}`;
+  }
+
+  function applyOperation(val, obj) {
+    // Returns { ok: boolean, nextVal: number, expr: string, reason?: string }
+    const vStr = val < 0 ? `(${val})` : `${val}`;
+    if (obj.type === 'add') {
+      const n = obj.n;
+      const next = val + n;
+      const expr = obj.label === `-(-${n})`
+        ? `${val} - (-${n}) = ${next}`
+        : `${val} + ${n} = ${next}`;
+      return { ok: true, nextVal: next, expr };
+    }
+    if (obj.type === 'sub') {
+      const n = obj.n;
+      const next = val - n;
+      const expr = obj.label === `+(-${n})`
+        ? `${val} + (-${n}) = ${next}`
+        : `${val} - ${n} = ${next}`;
+      return { ok: true, nextVal: next, expr };
+    }
+    if (obj.type === 'mul') {
+      const n = obj.n;
+      const next = val * n;
+      const nStr = n < 0 ? `(${n})` : `${n}`;
+      return { ok: true, nextVal: next, expr: `${vStr} × ${nStr} = ${next}` };
+    }
+    if (obj.type === 'div') {
+      const n = obj.n;
+      if (n === 0) {
+        return { ok: false, nextVal: val, expr: '', reason: 'Division by zero is undefined!' };
+      }
+      if (val % n !== 0) {
+        return {
+          ok: false,
+          nextVal: val,
+          expr: '',
+          reason: `${val} is not evenly divisible by ${n}. Reach a multiple of ${Math.abs(n)} first!`
+        };
+      }
+      const next = val / n;
+      const nStr = n < 0 ? `(${n})` : `${n}`;
+      return { ok: true, nextVal: next, expr: `${vStr} ÷ ${nStr} = ${next}` };
+    }
+    if (obj.type === 'comp') {
+      // Composite / Bracket operations
+      // Supported kinds:
+      // 'add_mul': (v + a) * b
+      // 'mul_add': (v * a) + b
+      // 'neg_add': -(v + a)
+      // 'add_div': (v + a) / b
+      const { kind, a, b } = obj;
+      if (kind === 'add_mul') {
+        const inner = val + a;
+        const next = inner * b;
+        const aTxt = a >= 0 ? `+ ${a}` : `- ${Math.abs(a)}`;
+        const bTxt = b < 0 ? `(${b})` : `${b}`;
+        return { ok: true, nextVal: next, expr: `(${val} ${aTxt}) × ${bTxt} = ${next}` };
+      }
+      if (kind === 'mul_add') {
+        const inner = val * a;
+        const next = inner + b;
+        const aTxt = a < 0 ? `(${a})` : `${a}`;
+        const bTxt = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+        return { ok: true, nextVal: next, expr: `(${vStr} × ${aTxt}) ${bTxt} = ${next}` };
+      }
+      if (kind === 'neg_add') {
+        const next = -(val + a);
+        const aTxt = a >= 0 ? `+ ${a}` : `- ${Math.abs(a)}`;
+        return { ok: true, nextVal: next, expr: `-(${val} ${aTxt}) = ${next}` };
+      }
+      if (kind === 'add_div') {
+        const inner = val + a;
+        if (b === 0) return { ok: false, nextVal: val, expr: '', reason: 'Cannot divide by zero!' };
+        if (inner % b !== 0) {
+          return {
+            ok: false,
+            nextVal: val,
+            expr: '',
+            reason: `(${val} ${a >= 0 ? '+ ' + a : '- ' + Math.abs(a)}) = ${inner}, which is not divisible by ${b}!`
+          };
+        }
+        const next = inner / b;
+        const aTxt = a >= 0 ? `+ ${a}` : `- ${Math.abs(a)}`;
+        const bTxt = b < 0 ? `(${b})` : `${b}`;
+        return { ok: true, nextVal: next, expr: `(${val} ${aTxt}) ÷ ${bTxt} = ${next}` };
+      }
+    }
+    if (obj.type === 'chest') {
+      const n = obj.n || 0;
+      if (n === 0) return { ok: true, nextVal: val, expr: `Treasure Chest (+100 pts)` };
+      const next = val + n;
+      const sign = n >= 0 ? `+ ${n}` : `- ${Math.abs(n)}`;
+      return { ok: true, nextVal: next, expr: `Chest: ${val} ${sign} = ${next}` };
+    }
+    return { ok: true, nextVal: val, expr: '' };
+  }
+
+  function getTileLabel(obj) {
+    if (obj.label) return obj.label;
+    if (obj.type === 'add') return `+${obj.n}`;
+    if (obj.type === 'sub') return `-${obj.n}`;
+    if (obj.type === 'mul') return obj.n < 0 ? `×(${obj.n})` : `×${obj.n}`;
+    if (obj.type === 'div') return obj.n < 0 ? `÷(${obj.n})` : `÷${obj.n}`;
+    if (obj.type === 'comp') {
+      const { kind, a, b } = obj;
+      const aTxt = a >= 0 ? `+${a}` : `${a}`;
+      const bTxt = b < 0 ? `(${b})` : `${b}`;
+      if (kind === 'add_mul') return `(v${aTxt})×${bTxt}`;
+      if (kind === 'mul_add') return `v×${a < 0 ? '('+a+')' : a}${b >= 0 ? '+'+b : b}`;
+      if (kind === 'neg_add') return `-(v${aTxt})`;
+      if (kind === 'add_div') return `(v${aTxt})÷${bTxt}`;
+    }
+    if (obj.type === 'door') return formatCondition(obj.cond);
+    if (obj.type === 'portal') return `P-${obj.pair}`;
+    if (obj.type === 'chest') return obj.n ? `💎${obj.n > 0 ? '+'+obj.n : obj.n}` : '💎';
+    if (obj.type === 'star') return '★';
+    return '';
+  }
+
+  /* =========================================================================
+     5. LEVEL BUILDER HELPERS & 4 TUTORIAL + 30 CAMPAIGN LEVELS
+     ========================================================================= */
+  function makeLevel(cfg) {
+    // Parse ASCII grid into dimensions, start, exit
+    const rows = cfg.grid;
+    const h = rows.length;
+    const w = rows[0].length;
+    let start = { x: 1, y: 1 };
+    let exit = { x: w - 2, y: h - 2 };
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (rows[y][x] === 'S') start = { x, y };
+        if (rows[y][x] === 'E') exit = { x, y };
+      }
+    }
+    return {
+      id: cfg.id,
+      num: cfg.num,
+      chapter: cfg.chapter || 1,
+      title: cfg.title,
+      startVal: cfg.startVal,
+      par: cfg.par || 8,
+      maxMoves: cfg.maxMoves || null,
+      exitCond: cfg.exitCond || null,
+      hint: cfg.hint || 'Plan your route carefully and watch the sign of your energy!',
+      grid: rows,
+      w, h, start, exit,
+      objects: (cfg.objects || []).map((o, idx) => ({ ...o, idx })),
+      sentinels: (cfg.sentinels || []).map(s => ({ path: s.path }))
+    };
+  }
+
+  // 4 Tutorial Levels
+  const TUTORIAL_LEVELS = [
+    makeLevel({
+      id: 'T1', num: 1, chapter: 0, title: 'Tutorial 1: Energy & Doors',
+      startVal: 2, par: 5,
+      hint: 'Step on +4 to reach 6, then walk through the "= 6" door to the exit.',
+      grid: [
+        '#######',
+        '#S...E#',
+        '#######'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'add', n: 4, uses: 1 },
+        { x: 4, y: 1, type: 'door', cond: { op: '=', target: 6 } }
+      ]
+    }),
+    makeLevel({
+      id: 'T2', num: 2, chapter: 0, title: 'Tutorial 2: Power of Negatives',
+      startVal: 3, par: 6,
+      hint: 'Negative numbers are tools! Step on -8 to turn 3 into -5, which unlocks the door.',
+      grid: [
+        '########',
+        '#S....E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'sub', n: 8, uses: 1 },
+        { x: 4, y: 1, type: 'star' },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: -5 } }
+      ]
+    }),
+    makeLevel({
+      id: 'T3', num: 3, chapter: 0, title: 'Tutorial 3: Charges & Undo',
+      startVal: -2, par: 7,
+      hint: 'Runes with dots have limited uses. Use +5 twice or plan a loop, and press Z to Undo anytime!',
+      grid: [
+        '#######',
+        '#S...##',
+        '#..#..#',
+        '##...E#',
+        '#######'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'add', n: 5, uses: 1 },
+        { x: 2, y: 2, type: 'sub', n: 7, uses: 1 },
+        { x: 4, y: 3, type: 'door', cond: { op: '=', target: -4 } }
+      ]
+    }),
+    makeLevel({
+      id: 'T4', num: 4, chapter: 0, title: 'Tutorial 4: Multiplying Negatives',
+      startVal: -3, par: 6,
+      hint: 'A negative times a negative is positive! (-3) × (-4) = +12, then ÷ 2 = 6.',
+      grid: [
+        '########',
+        '#S....E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'mul', n: -4, uses: 1 },
+        { x: 4, y: 1, type: 'div', n: 2, uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: 6 } }
+      ]
+    })
+  ];
+
+  // 30 Campaign Levels
+  const CAMPAIGN_LEVELS = [
+    // ================= CHAPTER 1: LEVELS 1-10 (Add/Sub, Number Lines, Ordering) =================
+    makeLevel({
+      id: 'C1', num: 1, chapter: 1, title: 'Stone Corridor',
+      startVal: 4, par: 7,
+      hint: 'Add 5 and subtract 3 to reach 6.',
+      grid: [
+        '#######',
+        '#S...##',
+        '###...#',
+        '###..E#',
+        '#######'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'add', n: 5, uses: 1 },
+        { x: 4, y: 2, type: 'sub', n: 3, uses: 1 },
+        { x: 3, y: 3, type: 'star' },
+        { x: 4, y: 3, type: 'door', cond: { op: '=', target: 6 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C2', num: 2, chapter: 1, title: 'Below Zero',
+      startVal: 2, par: 8,
+      hint: 'Go below zero! 2 - 9 = -7, then +2 = -5.',
+      grid: [
+        '########',
+        '#S..#..#',
+        '#...#..#',
+        '#.....E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'sub', n: 9, uses: 1 },
+        { x: 3, y: 2, type: 'add', n: 2, uses: 1 },
+        { x: 5, y: 1, type: 'star' },
+        { x: 5, y: 3, type: 'door', cond: { op: '=', target: -5 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C3', num: 3, chapter: 1, title: 'Double Negative',
+      startVal: -6, par: 7,
+      hint: 'Subtracting a negative (-(-4)) moves right on the number line (+4)!',
+      grid: [
+        '########',
+        '#S....E#',
+        '#..##..#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'add', n: 4, label: '-(-4)', uses: 1 },
+        { x: 4, y: 1, type: 'sub', n: 3, label: '+(-3)', uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: -5 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C4', num: 4, chapter: 1, title: 'Less Than Vault',
+      startVal: 3, par: 7,
+      hint: 'The door requires a value strictly less than -4 (like -5, -6, ...).',
+      grid: [
+        '########',
+        '#S..#..#',
+        '#......#',
+        '#..#..E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'sub', n: 5, uses: 1 },
+        { x: 3, y: 2, type: 'sub', n: 4, uses: 1 },
+        { x: 5, y: 1, type: 'chest', n: 2 },
+        { x: 5, y: 3, type: 'door', cond: { op: '<', target: -4 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C5', num: 5, chapter: 1, title: 'Greater Heights',
+      startVal: -7, par: 9,
+      hint: 'You need a value greater than 5. Combine the positive runes!',
+      grid: [
+        '########',
+        '#S....##',
+        '#.##...#',
+        '#....#E#',
+        '########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'add', n: 8, uses: 1 },
+        { x: 5, y: 2, type: 'add', n: 6, uses: 1 },
+        { x: 2, y: 3, type: 'star' },
+        { x: 6, y: 2, type: 'door', cond: { op: '>', target: 5 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C6', num: 6, chapter: 1, title: 'Twin Gates',
+      startVal: 5, par: 9,
+      hint: 'First drop to -3 to open the first door, then climb to +7 for the second.',
+      grid: [
+        '#########',
+        '#S.....E#',
+        '#..###..#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'sub', n: 8, uses: 1 },
+        { x: 3, y: 1, type: 'door', cond: { op: '=', target: -3 } },
+        { x: 5, y: 1, type: 'add', n: 10, uses: 1 },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: 7 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C7', num: 7, chapter: 1, title: 'Two-Charge Rune',
+      startVal: 1, par: 9,
+      hint: 'The -4 rune has 2 charges! Step on it, step off, and step on it again to reach -7.',
+      grid: [
+        '########',
+        '#S..#..#',
+        '#......#',
+        '#..#..E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 2, type: 'sub', n: 4, uses: 2 },
+        { x: 4, y: 2, type: 'star' },
+        { x: 5, y: 3, type: 'door', cond: { op: '=', target: -7 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C8', num: 8, chapter: 1, title: 'Number Line Bridge',
+      startVal: -10, par: 10,
+      hint: 'Cross from -10 to +4 using +9, +7, and -2.',
+      grid: [
+        '#########',
+        '#S..#...#',
+        '#...#...#',
+        '#.....#E#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'add', n: 9, uses: 1 },
+        { x: 3, y: 3, type: 'add', n: 7, uses: 1 },
+        { x: 5, y: 3, type: 'sub', n: 2, uses: 1 },
+        { x: 6, y: 1, type: 'star' },
+        { x: 7, y: 2, type: 'door', cond: { op: '=', target: 4 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C9', num: 9, chapter: 1, title: 'The Stone Sentinel',
+      startVal: 4, par: 10,
+      hint: 'Watch the patrolling golem! Time your steps to hit -10 and reach the "= -6" door.',
+      grid: [
+        '#########',
+        '#S......#',
+        '#..###..#',
+        '#......E#',
+        '#########'
+      ],
+      objects: [
+        { x: 4, y: 1, type: 'sub', n: 10, uses: 1 },
+        { x: 6, y: 3, type: 'door', cond: { op: '=', target: -6 } },
+        { x: 2, y: 3, type: 'star' }
+      ],
+      sentinels: [
+        { path: [{x:5,y:1},{x:6,y:1},{x:7,y:1},{x:6,y:1}] }
+      ]
+    }),
+    makeLevel({
+      id: 'C10', num: 10, chapter: 1, title: 'Vault of Addition',
+      startVal: 0, par: 12,
+      hint: 'Reach <= -8 for the first gate, then use -(-12) to reach +4 for the exit gate.',
+      grid: [
+        '#########',
+        '#S..#..E#',
+        '#...#...#',
+        '#.......#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 2, type: 'sub', n: 9, uses: 1 },
+        { x: 4, y: 3, type: 'door', cond: { op: '<=', target: -8 } },
+        { x: 6, y: 3, type: 'add', n: 13, label: '-(-13)', uses: 1 },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: 4 } },
+        { x: 3, y: 1, type: 'star' }
+      ]
+    }),
+
+    // ================= CHAPTER 2: LEVELS 11-20 (Mul/Div Negatives, Portals, Sentinels) =================
+    makeLevel({
+      id: 'C11', num: 11, chapter: 2, title: 'The Sign Flip',
+      startVal: 4, par: 6,
+      hint: 'Multiplying a positive by a negative gives a negative: 4 × (-2) = -8.',
+      grid: [
+        '########',
+        '#S....E#',
+        '#..##..#',
+        '########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'mul', n: -2, uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: -8 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C12', num: 12, chapter: 2, title: 'Negative × Negative',
+      startVal: -3, par: 7,
+      hint: '(-3) × (-4) = +12! Then subtract 2 to unlock "= 10".',
+      grid: [
+        '########',
+        '#S..#..#',
+        '#......#',
+        '#####.E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 2, type: 'mul', n: -4, uses: 1 },
+        { x: 4, y: 2, type: 'sub', n: 2, uses: 1 },
+        { x: 5, y: 1, type: 'star' },
+        { x: 5, y: 3, type: 'door', cond: { op: '=', target: 10 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C13', num: 13, chapter: 2, title: 'Exact Division',
+      startVal: -10, par: 8,
+      hint: '-10 is not divisible by -3. Subtract 2 first to reach -12, then ÷(-3) = 4!',
+      grid: [
+        '#########',
+        '#S.....E#',
+        '#..###..#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'sub', n: 2, uses: 1 },
+        { x: 4, y: 1, type: 'div', n: -3, uses: 1 },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: 4 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C14', num: 14, chapter: 2, title: 'Arcane Portal',
+      startVal: 5, par: 7,
+      hint: 'Step into Portal A to warp across the wall! It also flips your sign (×-1).',
+      grid: [
+        '#########',
+        '#S..#..E#',
+        '#...#...#',
+        '#########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'portal', pair: 'A', op: { type: 'mul', n: -1 } },
+        { x: 5, y: 2, type: 'portal', pair: 'A' },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: -5 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C15', num: 15, chapter: 2, title: 'Divisibility Gate',
+      startVal: 18, par: 8,
+      hint: 'Divide by -3 to get -6, then divide by 2 to get -3.',
+      grid: [
+        '########',
+        '#S..#..#',
+        '#......#',
+        '#..#..E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 2, type: 'div', n: -3, uses: 1 },
+        { x: 4, y: 2, type: 'div', n: 2, uses: 1 },
+        { x: 5, y: 1, type: 'star' },
+        { x: 5, y: 3, type: 'door', cond: { op: '=', target: -3 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C16', num: 16, chapter: 2, title: 'Golem of Factors',
+      startVal: -2, par: 10,
+      hint: 'Dodge the golem, multiply by -3 to get 6, then subtract 11 to get -5.',
+      grid: [
+        '#########',
+        '#S......#',
+        '#..###..#',
+        '#......E#',
+        '#########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'mul', n: -3, uses: 1 },
+        { x: 7, y: 2, type: 'sub', n: 11, uses: 1 },
+        { x: 6, y: 3, type: 'door', cond: { op: '=', target: -5 } },
+        { x: 2, y: 3, type: 'star' }
+      ],
+      sentinels: [
+        { path: [{x:5,y:1},{x:6,y:1},{x:5,y:1}] }
+      ]
+    }),
+    makeLevel({
+      id: 'C17', num: 17, chapter: 2, title: 'Twin Portals',
+      startVal: 3, par: 9,
+      hint: 'Use Portal A, hit ×(-2) to get -6, then Portal B to reach the exit chamber.',
+      grid: [
+        '##########',
+        '#S.#..#..#',
+        '#..#..#.E#',
+        '##########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'portal', pair: 'A' },
+        { x: 4, y: 1, type: 'portal', pair: 'A' },
+        { x: 5, y: 1, type: 'mul', n: -2, uses: 1 },
+        { x: 5, y: 2, type: 'portal', pair: 'B' },
+        { x: 7, y: 1, type: 'portal', pair: 'B' },
+        { x: 7, y: 2, type: 'door', cond: { op: '=', target: -6 } },
+        { x: 4, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C18', num: 18, chapter: 2, title: 'Power of Two',
+      startVal: -5, par: 9,
+      hint: 'Use the ×2 rune twice! (-5) × 2 = -10, then (-10) × 2 = -20.',
+      grid: [
+        '########',
+        '#S..#..#',
+        '#......#',
+        '#..#..E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 2, type: 'mul', n: 2, uses: 2 },
+        { x: 5, y: 1, type: 'star' },
+        { x: 5, y: 3, type: 'door', cond: { op: '=', target: -20 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C19', num: 19, chapter: 2, title: 'Sign Labyrinth',
+      startVal: 6, par: 10,
+      hint: 'Flip to -18 (< -15) for the first gate, then divide by -2 to get +9 (> 8).',
+      grid: [
+        '#########',
+        '#S.....E#',
+        '#..###..#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'mul', n: -3, uses: 1 },
+        { x: 3, y: 1, type: 'door', cond: { op: '<', target: -15 } },
+        { x: 5, y: 1, type: 'div', n: -2, uses: 1 },
+        { x: 6, y: 1, type: 'door', cond: { op: '>', target: 8 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C20', num: 20, chapter: 2, title: 'Chamber of Quotients',
+      startVal: -7, par: 11,
+      hint: 'Multiply by -3 to get 21, subtract 7 to get 14, then warp through Portal A (×-1) to -14.',
+      grid: [
+        '#########',
+        '#S..#..E#',
+        '#...#...#',
+        '#...#...#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'mul', n: -3, uses: 1 },
+        { x: 2, y: 3, type: 'sub', n: 7, uses: 1 },
+        { x: 3, y: 3, type: 'portal', pair: 'A', op: { type: 'mul', n: -1 } },
+        { x: 5, y: 3, type: 'portal', pair: 'A' },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: -14 } },
+        { x: 5, y: 1, type: 'star' }
+      ]
+    }),
+
+    // ================= CHAPTER 3: LEVELS 21-30 (Brackets, Order of Ops, Move Limits) =================
+    makeLevel({
+      id: 'C21', num: 21, chapter: 3, title: 'Bracket Basics',
+      startVal: 2, par: 7,
+      hint: 'Brackets first! (2 + 3) × 2 = 5 × 2 = 10.',
+      grid: [
+        '########',
+        '#S....E#',
+        '#..##..#',
+        '########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'comp', kind: 'add_mul', a: 3, b: 2, uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: 10 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C22', num: 22, chapter: 3, title: 'Negative Brackets',
+      startVal: 1, par: 7,
+      hint: 'Compute inside the brackets first: (1 - 5) × (-2) = (-4) × (-2) = +8.',
+      grid: [
+        '########',
+        '#S....E#',
+        '#..##..#',
+        '########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'comp', kind: 'add_mul', a: -5, b: -2, uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: 8 } },
+        { x: 5, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C23', num: 23, chapter: 3, title: 'Negating a Sum',
+      startVal: -9, par: 8,
+      hint: '-(v + 4) adds 4 first, then flips the sign: -(-9 + 4) = -(-5) = +5!',
+      grid: [
+        '########',
+        '#S..#..#',
+        '#......#',
+        '#####.E#',
+        '########'
+      ],
+      objects: [
+        { x: 2, y: 2, type: 'comp', kind: 'neg_add', a: 4, uses: 1 },
+        { x: 4, y: 2, type: 'sub', n: 8, uses: 1 },
+        { x: 5, y: 1, type: 'star' },
+        { x: 5, y: 3, type: 'door', cond: { op: '=', target: -3 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C24', num: 24, chapter: 3, title: 'Bracket Division',
+      startVal: 4, par: 8,
+      hint: '(4 + 6) ÷ (-2) = 10 ÷ (-2) = -5.',
+      grid: [
+        '########',
+        '#S....E#',
+        '#..##..#',
+        '########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'comp', kind: 'add_div', a: 6, b: -2, uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: -5 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C25', num: 25, chapter: 3, title: 'Restricted Steps',
+      startVal: -3, par: 6, maxMoves: 8,
+      hint: 'You only have 8 moves! Take the direct route through (v × 2) - 4 = -10.',
+      grid: [
+        '########',
+        '#S....E#',
+        '#......#',
+        '########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'comp', kind: 'mul_add', a: 2, b: -4, uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: -10 } },
+        { x: 3, y: 2, type: 'add', n: 10, uses: 1 }
+      ]
+    }),
+    makeLevel({
+      id: 'C26', num: 26, chapter: 3, title: 'Inverse Operations',
+      startVal: 4, par: 10,
+      hint: 'Use ×(-2) to reach -8 for Door 1, then ÷(-2) to invert back to +4 for Door 2!',
+      grid: [
+        '#########',
+        '#S.....E#',
+        '#..###..#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'mul', n: -2, uses: 1 },
+        { x: 3, y: 1, type: 'door', cond: { op: '=', target: -8 } },
+        { x: 5, y: 1, type: 'div', n: -2, uses: 1 },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: 4 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C27', num: 27, chapter: 3, title: 'Portal & Brackets',
+      startVal: -2, par: 9,
+      hint: 'Warp via Portal A, then activate (v - 4) × (-3) = (-6) × (-3) = 18.',
+      grid: [
+        '#########',
+        '#S..#..E#',
+        '#...#...#',
+        '#########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'portal', pair: 'A' },
+        { x: 5, y: 2, type: 'portal', pair: 'A' },
+        { x: 6, y: 2, type: 'comp', kind: 'add_mul', a: -4, b: -3, uses: 1 },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: 18 } },
+        { x: 2, y: 2, type: 'star' }
+      ]
+    }),
+    makeLevel({
+      id: 'C28', num: 28, chapter: 3, title: 'Sentinel of Order',
+      startVal: 5, par: 10,
+      hint: 'Pass the golem, hit (v × 2) - 8 = 2, then -(v + 5) = -7.',
+      grid: [
+        '#########',
+        '#S......#',
+        '#..###..#',
+        '#......E#',
+        '#########'
+      ],
+      objects: [
+        { x: 3, y: 1, type: 'comp', kind: 'mul_add', a: 2, b: -8, uses: 1 },
+        { x: 7, y: 2, type: 'comp', kind: 'neg_add', a: 5, uses: 1 },
+        { x: 6, y: 3, type: 'door', cond: { op: '=', target: -7 } },
+        { x: 2, y: 3, type: 'star' }
+      ],
+      sentinels: [
+        { path: [{x:5,y:1},{x:6,y:1},{x:5,y:1}] }
+      ]
+    }),
+    makeLevel({
+      id: 'C29', num: 29, chapter: 3, title: 'The Grand Equation',
+      startVal: 3, par: 11,
+      hint: 'Step 1: -(3 + 3) = -6. Step 2: (-6) × (-2) = 12. Step 3: (12 - 3) × (-2) = -18.',
+      grid: [
+        '##########',
+        '#S......E#',
+        '##########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'comp', kind: 'neg_add', a: 3, uses: 1 },
+        { x: 3, y: 1, type: 'door', cond: { op: '=', target: -6 } },
+        { x: 4, y: 1, type: 'mul', n: -2, uses: 1 },
+        { x: 5, y: 1, type: 'door', cond: { op: '=', target: 12 } },
+        { x: 6, y: 1, type: 'comp', kind: 'add_mul', a: -3, b: -2, uses: 1 },
+        { x: 7, y: 1, type: 'door', cond: { op: '=', target: -18 } }
+      ]
+    }),
+    makeLevel({
+      id: 'C30', num: 30, chapter: 3, title: 'Integer Dungeon Master',
+      startVal: -4, par: 12, maxMoves: 16,
+      hint: 'Final Boss! (-4 + 10) ÷ (-2) = -3 -> Portal A (×-3) = 9 -> (9 - 15) × 2 = -12!',
+      grid: [
+        '#########',
+        '#S..#..E#',
+        '#...#...#',
+        '#...#...#',
+        '#########'
+      ],
+      objects: [
+        { x: 2, y: 1, type: 'comp', kind: 'add_div', a: 10, b: -2, uses: 1 },
+        { x: 3, y: 2, type: 'door', cond: { op: '=', target: -3 } },
+        { x: 3, y: 3, type: 'portal', pair: 'A', op: { type: 'mul', n: -3 } },
+        { x: 5, y: 3, type: 'portal', pair: 'A' },
+        { x: 6, y: 2, type: 'comp', kind: 'add_mul', a: -15, b: 2, uses: 1 },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: -12 } },
+        { x: 5, y: 1, type: 'star' }
+      ]
+    })
+  ];
+
+  /* =========================================================================
+     6. AUTOMATED BFS STATE-SPACE SOLVER (solveLevel)
+     ========================================================================= */
+  function solveLevel(level, maxStates = 35000) {
+    // Build fast lookup maps
+    const objAt = new Map();
+    const portalsByPair = {};
+    const limitedObjs = [];
+    const doorObjs = [];
+
+    level.objects.forEach((o, i) => {
+      objAt.set(`${o.x},${o.y}`, { ...o, idIdx: i });
+      if (o.type === 'portal') {
+        if (!portalsByPair[o.pair]) portalsByPair[o.pair] = [];
+        portalsByPair[o.pair].push(o);
+      }
+      if (['add', 'sub', 'mul', 'div', 'comp', 'chest'].includes(o.type) && o.uses !== Infinity) {
+        limitedObjs.push({ idIdx: i, maxUses: o.uses || 1 });
+      }
+      if (o.type === 'door') {
+        doorObjs.push({ idIdx: i });
+      }
+    });
+
+    const limIndexMap = new Map();
+    limitedObjs.forEach((item, idx) => limIndexMap.set(item.idIdx, idx));
+    const doorIndexMap = new Map();
+    doorObjs.forEach((item, idx) => doorIndexMap.set(item.idIdx, idx));
+
+    // Compute sentinel cycle length (LCM of path lengths)
+    let cycleLen = 1;
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+    level.sentinels.forEach(s => {
+      if (s.path.length > 0) cycleLen = (cycleLen * s.path.length) / gcd(cycleLen, s.path.length);
+    });
+
+    const initUses = limitedObjs.map(o => o.maxUses).join(',');
+    const initDoors = 0;
+
+    const queue = [{
+      x: level.start.x,
+      y: level.start.y,
+      val: level.startVal,
+      moves: 0,
+      uses: initUses,
+      doors: initDoors
+    }];
+
+    const visited = new Set();
+    const makeKey = (s) => `${s.x},${s.y},${s.val},${s.moves % cycleLen},${s.uses},${s.doors}`;
+    visited.add(makeKey(queue[0]));
+
+    const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+    let head = 0;
+
+    while (head < queue.length && visited.size < maxStates) {
+      const cur = queue[head++];
+
+      // Check win
+      if (cur.x === level.exit.x && cur.y === level.exit.y) {
+        if (evalCondition(cur.val, level.exitCond)) {
+          return { solvable: true, minMoves: cur.moves, statesExplored: visited.size };
+        }
+      }
+
+      if (level.maxMoves && cur.moves >= level.maxMoves) continue;
+
+      const nextMoves = cur.moves + 1;
+
+      for (let d = 0; d < 4; d++) {
+        let nx = cur.x + dirs[d][0];
+        let ny = cur.y + dirs[d][1];
+        if (ny < 0 || ny >= level.h || nx < 0 || nx >= level.w) continue;
+        if (level.grid[ny][nx] === '#') continue;
+
+        // Check sentinel collision at next turn
+        let hitSentinel = false;
+        for (let si = 0; si < level.sentinels.length; si++) {
+          const path = level.sentinels[si].path;
+          const pos = path[nextMoves % path.length];
+          if (pos.x === nx && pos.y === ny) {
+            hitSentinel = true;
+            break;
+          }
+        }
+        if (hitSentinel) continue;
+
+        let nVal = cur.val;
+        let nDoors = cur.doors;
+        let usesArr = cur.uses ? cur.uses.split(',').map(Number) : [];
+
+        const obj = objAt.get(`${nx},${ny}`);
+        let blocked = false;
+
+        if (obj) {
+          if (obj.type === 'door') {
+            const dIdx = doorIndexMap.get(obj.idIdx);
+            const isOpen = (nDoors & (1 << dIdx)) !== 0;
+            if (!isOpen) {
+              if (evalCondition(nVal, obj.cond)) {
+                nDoors |= (1 << dIdx);
+              } else {
+                blocked = true;
+              }
+            }
+          } else if (obj.type === 'portal') {
+            if (obj.op) {
+              const res = applyOperation(nVal, obj.op);
+              if (!res.ok) blocked = true;
+              else nVal = res.nextVal;
+            }
+            if (!blocked) {
+              const pairList = portalsByPair[obj.pair] || [];
+              const other = pairList.find(p => p.x !== nx || p.y !== ny);
+              if (other) {
+                nx = other.x;
+                ny = other.y;
+              }
+            }
+          } else if (['add', 'sub', 'mul', 'div', 'comp', 'chest'].includes(obj.type)) {
+            const lIdx = limIndexMap.get(obj.idIdx);
+            const rem = lIdx !== undefined ? usesArr[lIdx] : 1;
+            if (rem > 0) {
+              const res = applyOperation(nVal, obj);
+              if (!res.ok) {
+                blocked = true;
+              } else {
+                nVal = res.nextVal;
+                if (lIdx !== undefined) usesArr[lIdx] = rem - 1;
+              }
+            }
+          }
+        }
+
+        if (blocked || Math.abs(nVal) > 500) continue;
+
+        const nextState = {
+          x: nx,
+          y: ny,
+          val: nVal,
+          moves: nextMoves,
+          uses: usesArr.join(','),
+          doors: nDoors
+        };
+        const k = makeKey(nextState);
+        if (!visited.has(k)) {
+          visited.add(k);
+          queue.push(nextState);
+        }
+      }
+    }
+
+    return { solvable: false, minMoves: -1, statesExplored: visited.size };
+  }
+
+  /* =========================================================================
+     7. PROCEDURAL ENDLESS DUNGEON GENERATOR (Solver-Verified)
+     ========================================================================= */
+  function generateEndlessLevel(streak) {
+    const tier = streak < 3 ? 1 : (streak < 6 ? 2 : 3);
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const startVal = randInt(-6, 6);
+      let val = startVal;
+      const ops = [];
+
+      // Build a guaranteed mathematical chain of 2 or 3 operations
+      const numOps = tier === 1 ? 2 : 3;
+      for (let i = 0; i < numOps; i++) {
+        if (tier === 1) {
+          const isAdd = Math.random() < 0.5;
+          const n = randInt(2, 9);
+          ops.push({ type: isAdd ? 'add' : 'sub', n, uses: 1 });
+          val = isAdd ? val + n : val - n;
+        } else if (tier === 2) {
+          const r = Math.random();
+          if (r < 0.4 && Math.abs(val) <= 12 && val !== 0) {
+            const n = Math.random() < 0.6 ? -2 : -3;
+            ops.push({ type: 'mul', n, uses: 1 });
+            val = val * n;
+          } else {
+            const isAdd = Math.random() < 0.5;
+            const n = randInt(3, 10);
+            ops.push({ type: isAdd ? 'add' : 'sub', n, uses: 1 });
+            val = isAdd ? val + n : val - n;
+          }
+        } else {
+          if (i === 0) {
+            const a = randInt(-5, 5) || 3;
+            const b = Math.random() < 0.5 ? -2 : 2;
+            ops.push({ type: 'comp', kind: 'add_mul', a, b, uses: 1 });
+            val = (val + a) * b;
+          } else {
+            const isAdd = Math.random() < 0.5;
+            const n = randInt(2, 9);
+            ops.push({ type: isAdd ? 'add' : 'sub', n, uses: 1 });
+            val = isAdd ? val + n : val - n;
+          }
+        }
+      }
+
+      const targetVal = val;
+      const grid = [
+        '#########',
+        '#S..#..E#',
+        '#.......#',
+        '#..###..#',
+        '#########'
+      ];
+      const objects = [
+        { x: 2, y: 2, ...ops[0] },
+        { x: 4, y: 2, ...ops[1] },
+        { x: 6, y: 1, type: 'door', cond: { op: '=', target: targetVal } },
+        { x: 2, y: 1, type: 'star' }
+      ];
+      if (ops[2]) {
+        objects.push({ x: 6, y: 2, ...ops[2] });
+      }
+
+      const lvl = makeLevel({
+        id: `ENDLESS_${streak + 1}`,
+        num: streak + 1,
+        chapter: tier,
+        title: `Endless Depth ${streak + 1} (Tier ${tier})`,
+        startVal,
+        par: 9,
+        hint: `Combine the runes in order to reach ${targetVal} for the exit door.`,
+        grid,
+        objects
+      });
+
+      const check = solveLevel(lvl, 12000);
+      if (check.solvable && check.minMoves >= 4) {
+        lvl.par = check.minMoves + 1;
+        return lvl;
+      }
+    }
+    // Safe fallback
+    return CAMPAIGN_LEVELS[0];
+  }
+
+  /* =========================================================================
+     8. GAME STATE & ENGINE
+     ========================================================================= */
+  const state = {
+    mode: 'campaign', // 'tutorial' | 'campaign' | 'practice' | 'endless'
+    level: null,
+    endlessStreak: 0,
+    px: 1, py: 1,
+    drawX: 1, drawY: 1,
+    val: 0,
+    prevVal: 0,
+    lastOpLabel: '',
+    moves: 0,
+    starsCollected: 0,
+    totalStars: 0,
+    objStates: [], // { ...obj, remUses, opened, collected }
+    history: [],
+    undoStack: [],
+    particles: [],
+    popups: [],
+    paused: false,
+    won: false
+  };
+
+  function loadLevel(level, mode) {
+    state.mode = mode || state.mode;
+    state.level = level;
+    state.px = level.start.x;
+    state.py = level.start.y;
+    state.drawX = level.start.x;
+    state.drawY = level.start.y;
+    state.val = level.startVal;
+    state.prevVal = level.startVal;
+    state.lastOpLabel = '';
+    state.moves = 0;
+    state.starsCollected = 0;
+    state.totalStars = level.objects.filter(o => o.type === 'star').length;
+    state.objStates = level.objects.map(o => ({
+      ...o,
+      remUses: o.uses !== undefined ? o.uses : (['star', 'chest'].includes(o.type) ? 1 : Infinity),
+      opened: false,
+      collected: false
+    }));
+    state.history = [{ step: 0, expr: `Start Energy = ${level.startVal}`, isDoor: false }];
+    state.undoStack = [];
+    state.particles = [];
+    state.popups = [];
+    state.paused = false;
+    state.won = false;
+
+    updateHUD();
+    renderHistory();
+    drawNumberLine();
+    showFeedback(level.title + (level.maxMoves && state.mode !== 'practice' ? ` — Max ${level.maxMoves} moves!` : ''), 'info', 2400);
+  }
+
+  function snapshotState() {
+    return {
+      px: state.px,
+      py: state.py,
+      val: state.val,
+      prevVal: state.prevVal,
+      lastOpLabel: state.lastOpLabel,
+      moves: state.moves,
+      starsCollected: state.starsCollected,
+      objStates: state.objStates.map(o => ({ ...o })),
+      history: state.history.map(h => ({ ...h }))
+    };
+  }
+
+  function undoMove() {
+    if (state.paused || state.won || state.undoStack.length === 0) return;
+    const snap = state.undoStack.pop();
+    state.px = snap.px;
+    state.py = snap.py;
+    state.val = snap.val;
+    state.prevVal = snap.prevVal;
+    state.lastOpLabel = snap.lastOpLabel;
+    state.moves = snap.moves;
+    state.starsCollected = snap.starsCollected;
+    state.objStates = snap.objStates;
+    state.history = snap.history;
+    SFX.undo();
+    updateHUD();
+    renderHistory();
+    drawNumberLine();
+  }
+
+  function spawnParticles(gx, gy, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.03 + Math.random() * 0.09;
+      state.particles.push({
+        x: gx + 0.5,
+        y: gy + 0.5,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        color
+      });
+    }
+  }
+
+  function spawnPopup(gx, gy, text, color) {
+    state.popups.push({
+      x: gx + 0.5,
+      y: gy + 0.2,
+      text,
+      color,
+      life: 1
+    });
+  }
+
+  function tryMove(dx, dy) {
+    if (!state.level || state.paused || state.won) return;
+    const lvl = state.level;
+
+    if (lvl.maxMoves && state.mode !== 'practice' && state.moves >= lvl.maxMoves) {
+      SFX.blocked();
+      showFeedback(`Move limit (${lvl.maxMoves}) reached! Press Z to Undo or R to Restart.`, 'warn', 2800);
+      return;
+    }
+
+    let nx = state.px + dx;
+    let ny = state.py + dy;
+    if (ny < 0 || ny >= lvl.h || nx < 0 || nx >= lvl.w) return;
+    if (lvl.grid[ny][nx] === '#') {
+      SFX.blocked();
+      return;
+    }
+
+    const nextMoves = state.moves + 1;
+
+    // Check sentinel collision
+    for (const s of lvl.sentinels) {
+      const pos = s.path[nextMoves % s.path.length];
+      if (pos.x === nx && pos.y === ny) {
+        SFX.blocked();
+        showFeedback('A Stone Sentinel blocks that tile on this turn! Wait or take another path.', 'warn', 2200);
+        return;
+      }
+    }
+
+    const obj = state.objStates.find(o => o.x === nx && o.y === ny);
+    const snap = snapshotState();
+
+    // Door check
+    if (obj && obj.type === 'door' && !obj.opened) {
+      if (evalCondition(state.val, obj.cond)) {
+        obj.opened = true;
+        SFX.doorOpen();
+        spawnParticles(nx, ny, '#fbbf24', 18);
+        spawnPopup(nx, ny, 'UNLOCKED!', '#fbbf24');
+        state.history.push({ step: nextMoves, expr: `Unlocked Door (${formatCondition(obj.cond)}) with ${state.val}`, isDoor: true });
+      } else {
+        SFX.blocked();
+        showFeedback(`Door requires ${formatCondition(obj.cond)}, but your energy is ${state.val}.`, 'warn', 2800);
+        return;
+      }
+    }
+
+    // Operation / Mechanism check
+    let warped = false;
+    if (obj && ['add', 'sub', 'mul', 'div', 'comp', 'chest'].includes(obj.type) && obj.remUses > 0) {
+      const res = applyOperation(state.val, obj);
+      if (!res.ok) {
+        SFX.blocked();
+        showFeedback(res.reason, 'warn', 3200);
+        return;
+      }
+      state.prevVal = state.val;
+      state.val = res.nextVal;
+      state.lastOpLabel = getTileLabel(obj);
+      obj.remUses--;
+
+      if (obj.type === 'add' || obj.type === 'chest') {
+        SFX.pos();
+        spawnParticles(nx, ny, '#10b981', 12);
+      } else if (obj.type === 'sub') {
+        SFX.neg();
+        spawnParticles(nx, ny, '#f43f5e', 12);
+      } else if (obj.type === 'mul') {
+        SFX.mul();
+        spawnParticles(nx, ny, '#a855f7', 16);
+        if (obj.n < 0) unlockAchievement('sign_flipper');
+      } else if (obj.type === 'div') {
+        SFX.div();
+        spawnParticles(nx, ny, '#38bdf8', 16);
+        unlockAchievement('exact_division');
+        if (obj.n < 0) unlockAchievement('sign_flipper');
+      } else if (obj.type === 'comp') {
+        SFX.mul();
+        spawnParticles(nx, ny, '#fbbf24', 18);
+        unlockAchievement('bracket_wizard');
+      }
+
+      spawnPopup(nx, ny, `${state.lastOpLabel} → ${state.val}`, state.val < 0 ? '#fda4af' : '#6ee7b7');
+      state.history.push({ step: nextMoves, expr: res.expr, isDoor: false });
+      if (state.val < 0) unlockAchievement('into_negative');
+    } else if (obj && obj.type === 'star' && !obj.collected) {
+      obj.collected = true;
+      state.starsCollected++;
+      SFX.star();
+      spawnParticles(nx, ny, '#fbbf24', 18);
+      spawnPopup(nx, ny, '★ STAR!', '#fbbf24');
+    } else if (obj && obj.type === 'portal') {
+      if (obj.op) {
+        const res = applyOperation(state.val, obj.op);
+        if (!res.ok) {
+          SFX.blocked();
+          showFeedback(res.reason, 'warn', 2800);
+          return;
+        }
+        state.prevVal = state.val;
+        state.val = res.nextVal;
+        state.lastOpLabel = getTileLabel(obj.op);
+        state.history.push({ step: nextMoves, expr: `Portal ${obj.pair}: ${res.expr}`, isDoor: false });
+        if (state.val < 0) unlockAchievement('into_negative');
+      }
+      const other = state.objStates.find(o => o.type === 'portal' && o.pair === obj.pair && (o.x !== nx || o.y !== ny));
+      if (other) {
+        nx = other.x;
+        ny = other.y;
+        warped = true;
+        SFX.portal();
+        spawnParticles(nx, ny, '#38bdf8', 20);
+        unlockAchievement('portal_hopper');
+      }
+    } else {
+      SFX.step();
+    }
+
+    // Commit move
+    state.undoStack.push(snap);
+    state.px = nx;
+    state.py = ny;
+    if (warped) {
+      state.drawX = nx;
+      state.drawY = ny;
+    }
+    state.moves = nextMoves;
+
+    updateHUD(true);
+    renderHistory();
+    drawNumberLine();
+
+    // Check Exit
+    if (state.px === lvl.exit.x && state.py === lvl.exit.y) {
+      if (evalCondition(state.val, lvl.exitCond)) {
+        handleWin();
+      } else {
+        showFeedback(`Exit requires ${formatCondition(lvl.exitCond)}, current energy is ${state.val}.`, 'warn', 2800);
+      }
+    }
+  }
+
+  function handleWin() {
+    state.won = true;
+    SFX.win();
+    spawnParticles(state.px, state.py, '#fbbf24', 32);
+
+    const lvl = state.level;
+    let earnedStars = 1;
+    if (state.moves <= lvl.par) {
+      earnedStars++;
+      if (state.mode === 'campaign') unlockAchievement('par_master');
+    }
+    if (state.totalStars === 0 || state.starsCollected >= state.totalStars) {
+      earnedStars++;
+    }
+
+    if (state.mode === 'campaign') {
+      const prevStars = saveData.stars[lvl.id] || 0;
+      if (earnedStars > prevStars) saveData.stars[lvl.id] = earnedStars;
+      const prevBest = saveData.bestMoves[lvl.id];
+      if (!prevBest || state.moves < prevBest) saveData.bestMoves[lvl.id] = state.moves;
+      if (lvl.num >= saveData.unlockedCampaign && lvl.num < 30) {
+        saveData.unlockedCampaign = lvl.num + 1;
+      }
+      if (lvl.num === 30) unlockAchievement('campaign_hero');
+      writeSave(saveData);
+    } else if (state.mode === 'endless') {
+      state.endlessStreak++;
+      if (state.endlessStreak > saveData.endlessBest) {
+        saveData.endlessBest = state.endlessStreak;
+        writeSave(saveData);
+      }
+      if (state.endlessStreak >= 3) unlockAchievement('endless_explorer');
+    }
+
+    // Show Win Modal
+    document.getElementById('win-title').textContent = state.mode === 'endless'
+      ? `Endless Depth ${state.endlessStreak} Cleared!`
+      : `${lvl.title} Cleared!`;
+    document.getElementById('win-stars').textContent = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+    document.getElementById('win-summary').textContent = `Final Integer Energy: ${state.val}`;
+    document.getElementById('win-stats').innerHTML = `
+      Moves Taken: <strong>${state.moves}</strong> (Par: ${lvl.par})<br>
+      Collectable Stars: <strong>${state.starsCollected} / ${state.totalStars}</strong>
+    `;
+    setTimeout(() => {
+      document.getElementById('modal-win').classList.remove('hidden');
+    }, 350);
+  }
+
+  /* =========================================================================
+     9. HUD, FEEDBACK & NUMBER LINE RENDERING
+     ========================================================================= */
+  let feedbackTimer = null;
+  function showFeedback(msg, type = 'info', duration = 2500) {
+    const el = document.getElementById('feedback-banner');
+    el.textContent = msg;
+    el.className = `id-feedback-banner show ${type}`;
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, duration);
+  }
+
+  function updateHUD(pulseOrb = false) {
+    const lvl = state.level;
+    if (!lvl) return;
+    document.getElementById('hud-level-badge').textContent = state.mode === 'endless' ? `DEPTH ${lvl.num}` : lvl.id;
+    document.getElementById('hud-level-title').textContent = lvl.title;
+    document.getElementById('hud-mode-tag').textContent = state.mode.toUpperCase();
+
+    const orb = document.getElementById('hud-energy-orb');
+    orb.textContent = state.val > 0 ? `+${state.val}` : `${state.val}`;
+    orb.classList.remove('is-pos', 'is-zero', 'is-neg');
+    if (state.val > 0) orb.classList.add('is-pos');
+    else if (state.val < 0) orb.classList.add('is-neg');
+    else orb.classList.add('is-zero');
+
+    if (pulseOrb) {
+      orb.classList.add('pulse');
+      setTimeout(() => orb.classList.remove('pulse'), 180);
+    }
+
+    document.getElementById('hud-moves').textContent = state.moves;
+    document.getElementById('hud-par').textContent = (lvl.maxMoves && state.mode !== 'practice')
+      ? `/ Max ${lvl.maxMoves}`
+      : `/ Par ${lvl.par}`;
+    document.getElementById('hud-stars').textContent = `${state.starsCollected}/${state.totalStars}`;
+    document.getElementById('btn-undo').disabled = state.undoStack.length === 0;
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    list.innerHTML = '';
+    state.history.forEach(item => {
+      const div = document.createElement('div');
+      div.className = `id-history-item${item.isDoor ? ' is-door' : ''}`;
+      div.innerHTML = `<div class="eq-step">Step ${item.step}</div><div class="eq-expr">${item.expr}</div>`;
+      list.appendChild(div);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function drawNumberLine() {
+    if (!saveData.settings.numberLine || !state.level) return;
+    const canvas = document.getElementById('id-numberline-canvas');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, rect.width * dpr);
+    canvas.height = Math.max(1, rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Center around current value, span at least 20 integers
+    const center = state.val;
+    const span = 12;
+    const minV = center - span;
+    const maxV = center + span;
+    const toX = (v) => ((v - minV) / (maxV - minV)) * (w - 40) + 20;
+    const yAxis = h * 0.62;
+
+    // Axis line
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(14, yAxis);
+    ctx.lineTo(w - 14, yAxis);
+    ctx.stroke();
+
+    // Ticks
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    for (let v = minV; v <= maxV; v++) {
+      const x = toX(v);
+      const isZero = v === 0;
+      const isMajor = v % 5 === 0;
+      ctx.strokeStyle = isZero ? '#fbbf24' : (isMajor ? '#64748b' : '#334155');
+      ctx.lineWidth = isZero ? 2.5 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, yAxis - (isMajor || isZero ? 7 : 4));
+      ctx.lineTo(x, yAxis + (isMajor || isZero ? 7 : 4));
+      ctx.stroke();
+
+      if (isMajor || isZero || v === state.val) {
+        ctx.fillStyle = isZero ? '#fbbf24' : '#94a3b8';
+        ctx.fillText(v, x, yAxis + 19);
+      }
+    }
+
+    // Highlight nearest locked door target on number line
+    const lockedDoor = state.objStates.find(o => o.type === 'door' && !o.opened);
+    if (lockedDoor && lockedDoor.cond) {
+      const tv = lockedDoor.cond.target;
+      if (tv >= minV && tv <= maxV) {
+        const tx = toX(tv);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(tx, yAxis - 16);
+        ctx.lineTo(tx - 5, yAxis - 24);
+        ctx.lineTo(tx + 5, yAxis - 24);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Jump arc from prevVal to val
+    if (state.prevVal !== state.val && state.lastOpLabel) {
+      const x1 = toX(Math.max(minV, Math.min(maxV, state.prevVal)));
+      const x2 = toX(state.val);
+      const midX = (x1 + x2) / 2;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, yAxis - 6);
+      ctx.quadraticCurveTo(midX, 6, x2, yAxis - 6);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText(state.lastOpLabel, midX, 14);
+    }
+
+    // Player marker
+    const px = toX(state.val);
+    ctx.fillStyle = state.val > 0 ? '#10b981' : (state.val < 0 ? '#f43f5e' : '#fbbf24');
+    ctx.beginPath();
+    ctx.arc(px, yAxis, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+
+  /* =========================================================================
+     10. HTML5 CANVAS DUNGEON RENDERER
+     ========================================================================= */
+  const gameCanvas = document.getElementById('id-game-canvas');
+  const gCtx = gameCanvas.getContext('2d');
+  let renderMetrics = { tileSize: 48, offsetX: 0, offsetY: 0 };
+
+  function resizeCanvases() {
+    const rect = gameCanvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    gameCanvas.width = Math.max(1, rect.width * dpr);
+    gameCanvas.height = Math.max(1, rect.height * dpr);
+    gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawNumberLine();
+  }
+
+  window.addEventListener('resize', resizeCanvases);
+
+  function renderGame(time) {
+    requestAnimationFrame(renderGame);
+    if (!state.level) return;
+
+    const rect = gameCanvas.parentElement.getBoundingClientRect();
+    const cw = rect.width;
+    const ch = rect.height;
+    const lvl = state.level;
+
+    gCtx.clearRect(0, 0, cw, ch);
+
+    // Compute responsive tile size
+    const pad = 26;
+    const tileSize = Math.floor(Math.min((cw - pad * 2) / lvl.w, (ch - pad * 2) / lvl.h, 76));
+    const boardW = tileSize * lvl.w;
+    const boardH = tileSize * lvl.h;
+    const ox = Math.floor((cw - boardW) / 2);
+    const oy = Math.floor((ch - boardH) / 2);
+    renderMetrics = { tileSize, offsetX: ox, offsetY: oy };
+
+    // Smooth player interpolation
+    state.drawX += (state.px - state.drawX) * 0.28;
+    state.drawY += (state.py - state.drawY) * 0.28;
+
+    const pulse = Math.sin(time * 0.004) * 0.5 + 0.5;
+
+    // Draw Tiles
+    for (let y = 0; y < lvl.h; y++) {
+      for (let x = 0; x < lvl.w; x++) {
+        const tx = ox + x * tileSize;
+        const ty = oy + y * tileSize;
+        const chTile = lvl.grid[y][x];
+
+        if (chTile === '#') {
+          // Stone Wall
+          gCtx.fillStyle = '#1e293b';
+          gCtx.fillRect(tx, ty, tileSize, tileSize);
+          gCtx.fillStyle = '#293548';
+          gCtx.fillRect(tx + 2, ty + 2, tileSize - 4, tileSize * 0.45);
+          gCtx.strokeStyle = '#0f172a';
+          gCtx.lineWidth = 1.5;
+          gCtx.strokeRect(tx, ty, tileSize, tileSize);
+        } else {
+          // Dungeon Floor
+          gCtx.fillStyle = (x + y) % 2 === 0 ? '#111827' : '#131c2e';
+          gCtx.fillRect(tx, ty, tileSize, tileSize);
+          gCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+          gCtx.lineWidth = 1;
+          gCtx.strokeRect(tx, ty, tileSize, tileSize);
+
+          // Exit Portal
+          if (chTile === 'E') {
+            const cx = tx + tileSize / 2;
+            const cy = ty + tileSize / 2;
+            const grad = gCtx.createRadialGradient(cx, cy, 4, cx, cy, tileSize * 0.45);
+            grad.addColorStop(0, `rgba(251, 191, 36, ${0.65 + pulse * 0.3})`);
+            grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            gCtx.fillStyle = grad;
+            gCtx.beginPath();
+            gCtx.arc(cx, cy, tileSize * 0.45, 0, Math.PI * 2);
+            gCtx.fill();
+
+            gCtx.strokeStyle = '#fbbf24';
+            gCtx.lineWidth = 2.5;
+            gCtx.strokeRect(tx + 6, ty + 6, tileSize - 12, tileSize - 12);
+            gCtx.fillStyle = '#fef3c7';
+            gCtx.font = `bold ${Math.max(10, tileSize * 0.22)}px sans-serif`;
+            gCtx.textAlign = 'center';
+            gCtx.textBaseline = 'middle';
+            gCtx.fillText('EXIT', cx, cy);
+          }
+        }
+      }
+    }
+
+    // Draw Objects
+    state.objStates.forEach(o => {
+      const tx = ox + o.x * tileSize;
+      const ty = oy + o.y * tileSize;
+      const cx = tx + tileSize / 2;
+      const cy = ty + tileSize / 2;
+
+      if (o.type === 'star' && !o.collected) {
+        gCtx.fillStyle = '#fbbf24';
+        gCtx.font = `${Math.floor(tileSize * 0.52)}px sans-serif`;
+        gCtx.textAlign = 'center';
+        gCtx.textBaseline = 'middle';
+        gCtx.fillText('★', cx, cy + Math.sin(time * 0.006 + o.x) * 2.5);
+        return;
+      }
+
+      if (o.type === 'door') {
+        if (o.opened) {
+          gCtx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+          gCtx.lineWidth = 2;
+          gCtx.strokeRect(tx + 4, ty + 4, tileSize - 8, tileSize - 8);
+          return;
+        }
+        gCtx.fillStyle = '#451a03';
+        gCtx.fillRect(tx + 3, ty + 3, tileSize - 6, tileSize - 6);
+        gCtx.strokeStyle = '#f59e0b';
+        gCtx.lineWidth = 2.5;
+        gCtx.strokeRect(tx + 3, ty + 3, tileSize - 6, tileSize - 6);
+        gCtx.fillStyle = '#fef3c7';
+        gCtx.font = `bold ${Math.max(11, tileSize * 0.24)}px monospace`;
+        gCtx.textAlign = 'center';
+        gCtx.textBaseline = 'middle';
+        gCtx.fillText(getTileLabel(o), cx, cy);
+        return;
+      }
+
+      if (o.type === 'portal') {
+        const col = o.pair === 'A' ? '#38bdf8' : '#c084fc';
+        gCtx.strokeStyle = col;
+        gCtx.lineWidth = 3;
+        gCtx.beginPath();
+        gCtx.arc(cx, cy, tileSize * (0.32 + pulse * 0.05), 0, Math.PI * 2);
+        gCtx.stroke();
+        gCtx.fillStyle = '#fff';
+        gCtx.font = `bold ${Math.max(10, tileSize * 0.21)}px monospace`;
+        gCtx.textAlign = 'center';
+        gCtx.textBaseline = 'middle';
+        gCtx.fillText(o.op ? getTileLabel(o.op) : `P-${o.pair}`, cx, cy);
+        return;
+      }
+
+      // Operation Runes & Chests
+      if (['add', 'sub', 'mul', 'div', 'comp', 'chest'].includes(o.type)) {
+        const depleted = o.remUses <= 0;
+        let bg = 'rgba(16, 185, 129, 0.22)';
+        let border = '#10b981';
+        if (o.type === 'sub') { bg = 'rgba(244, 63, 94, 0.22)'; border = '#f43f5e'; }
+        if (o.type === 'mul') { bg = 'rgba(168, 85, 247, 0.24)'; border = '#a855f7'; }
+        if (o.type === 'div') { bg = 'rgba(56, 189, 248, 0.24)'; border = '#38bdf8'; }
+        if (o.type === 'comp') { bg = 'rgba(245, 158, 11, 0.24)'; border = '#f59e0b'; }
+        if (o.type === 'chest') { bg = 'rgba(251, 191, 36, 0.22)'; border = '#fbbf24'; }
+
+        if (depleted) {
+          bg = 'rgba(51, 65, 85, 0.25)';
+          border = '#475569';
+        }
+
+        gCtx.fillStyle = bg;
+        gCtx.beginPath();
+        gCtx.roundRect(tx + 4, ty + 4, tileSize - 8, tileSize - 8, 8);
+        gCtx.fill();
+        gCtx.strokeStyle = border;
+        gCtx.lineWidth = 2;
+        gCtx.stroke();
+
+        const lbl = getTileLabel(o);
+        const fontSize = lbl.length > 6 ? Math.max(9, tileSize * 0.17) : Math.max(11, tileSize * 0.26);
+        gCtx.fillStyle = depleted ? '#64748b' : '#f8fafc';
+        gCtx.font = `bold ${fontSize}px monospace`;
+        gCtx.textAlign = 'center';
+        gCtx.textBaseline = 'middle';
+        gCtx.fillText(lbl, cx, cy - (o.uses && o.uses !== Infinity ? 3 : 0));
+
+        // Charge pips
+        if (o.uses && o.uses !== Infinity && !depleted) {
+          const pipCount = o.remUses;
+          for (let p = 0; p < pipCount; p++) {
+            const px = cx - ((pipCount - 1) * 7) / 2 + p * 7;
+            gCtx.fillStyle = '#fde68a';
+            gCtx.beginPath();
+            gCtx.arc(px, ty + tileSize - 9, 2.5, 0, Math.PI * 2);
+            gCtx.fill();
+          }
+        }
+      }
+    });
+
+    // Draw Patrolling Sentinels
+    lvl.sentinels.forEach(s => {
+      const pos = s.path[state.moves % s.path.length];
+      const cx = ox + (pos.x + 0.5) * tileSize;
+      const cy = oy + (pos.y + 0.5) * tileSize;
+      gCtx.fillStyle = '#475569';
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, tileSize * 0.34, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.strokeStyle = '#f43f5e';
+      gCtx.lineWidth = 2.5;
+      gCtx.stroke();
+      // Glowing eyes
+      gCtx.fillStyle = '#f43f5e';
+      gCtx.fillRect(cx - 6, cy - 3, 4, 4);
+      gCtx.fillRect(cx + 2, cy - 3, 4, 4);
+    });
+
+    // Draw Player Hero
+    const pcx = ox + (state.drawX + 0.5) * tileSize;
+    const pcy = oy + (state.drawY + 0.5) * tileSize;
+    const pColor = state.val > 0 ? '#10b981' : (state.val < 0 ? '#f43f5e' : '#fbbf24');
+
+    // Torchlight aura around player
+    const aura = gCtx.createRadialGradient(pcx, pcy, 4, pcx, pcy, tileSize * 1.4);
+    aura.addColorStop(0, state.val < 0 ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.18)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    gCtx.fillStyle = aura;
+    gCtx.beginPath();
+    gCtx.arc(pcx, pcy, tileSize * 1.4, 0, Math.PI * 2);
+    gCtx.fill();
+
+    // Hero body
+    gCtx.fillStyle = pColor;
+    gCtx.beginPath();
+    gCtx.arc(pcx, pcy, tileSize * 0.32, 0, Math.PI * 2);
+    gCtx.fill();
+    gCtx.strokeStyle = '#ffffff';
+    gCtx.lineWidth = 2.5;
+    gCtx.stroke();
+
+    // Value inside hero orb
+    gCtx.fillStyle = '#ffffff';
+    gCtx.font = `bold ${Math.max(11, tileSize * 0.25)}px monospace`;
+    gCtx.textAlign = 'center';
+    gCtx.textBaseline = 'middle';
+    gCtx.fillText(state.val, pcx, pcy + 1);
+
+    // Draw Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.035;
+      if (p.life <= 0) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      gCtx.globalAlpha = p.life;
+      gCtx.fillStyle = p.color;
+      gCtx.beginPath();
+      gCtx.arc(ox + p.x * tileSize, oy + p.y * tileSize, 3.5, 0, Math.PI * 2);
+      gCtx.fill();
+      gCtx.globalAlpha = 1;
+    }
+
+    // Draw Floating Popups
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 0.018;
+      pop.life -= 0.022;
+      if (pop.life <= 0) {
+        state.popups.splice(i, 1);
+        continue;
+      }
+      gCtx.globalAlpha = pop.life;
+      gCtx.fillStyle = pop.color;
+      gCtx.font = 'bold 13px monospace';
+      gCtx.textAlign = 'center';
+      gCtx.fillText(pop.text, ox + pop.x * tileSize, oy + pop.y * tileSize);
+      gCtx.globalAlpha = 1;
+    }
+  }
+
+  /* =========================================================================
+     11. INPUT HANDLING (Keyboard, Click/Tap Adjacent Tile, Touch D-Pad)
+     ========================================================================= */
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (state.level && !state.won && document.getElementById('modal-menu').classList.contains('hidden')) {
+        state.paused = !state.paused;
+        document.getElementById('modal-pause').classList.toggle('hidden', !state.paused);
+      }
+      return;
+    }
+    if (state.paused || state.won || !document.getElementById('modal-menu').classList.contains('hidden')) return;
+
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') { e.preventDefault(); tryMove(0, -1); }
+    else if (k === 'arrowdown' || k === 's') { e.preventDefault(); tryMove(0, 1); }
+    else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); tryMove(-1, 0); }
+    else if (k === 'arrowright' || k === 'd') { e.preventDefault(); tryMove(1, 0); }
+    else if (k === 'z') { e.preventDefault(); undoMove(); }
+    else if (k === 'r') { e.preventDefault(); loadLevel(state.level, state.mode); }
+  });
+
+  gameCanvas.addEventListener('pointerdown', (e) => {
+    if (!state.level || state.paused || state.won) return;
+    const rect = gameCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const gx = Math.floor((x - renderMetrics.offsetX) / renderMetrics.tileSize);
+    const gy = Math.floor((y - renderMetrics.offsetY) / renderMetrics.tileSize);
+    const dx = gx - state.px;
+    const dy = gy - state.py;
+    if (Math.abs(dx) + Math.abs(dy) === 1) {
+      tryMove(dx, dy);
+    }
+  });
+
+  document.querySelectorAll('.id-dpad-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const dir = btn.dataset.dir;
+      if (dir === 'up') tryMove(0, -1);
+      if (dir === 'down') tryMove(0, 1);
+      if (dir === 'left') tryMove(-1, 0);
+      if (dir === 'right') tryMove(1, 0);
+    });
+  });
+
+  /* =========================================================================
+     12. UI MODALS, LEVEL SELECT & DIAGNOSTICS VERIFIER
+     ========================================================================= */
+  function hideAllModals() {
+    ['modal-menu', 'modal-levels', 'modal-win', 'modal-pause', 'modal-settings', 'modal-achievements'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    state.paused = false;
+  }
+
+  function applySettingsUI() {
+    document.getElementById('set-sound').checked = saveData.settings.sound;
+    document.getElementById('set-numberline').checked = saveData.settings.numberLine;
+    document.getElementById('set-history').checked = saveData.settings.history;
+    document.getElementById('set-unlock-all').checked = saveData.settings.unlockAll;
+    document.getElementById('btn-sound').textContent = saveData.settings.sound ? '🔊' : '🔇';
+    document.getElementById('numberline-wrap').classList.toggle('hidden', !saveData.settings.numberLine);
+    document.getElementById('history-panel').classList.toggle('hidden', !saveData.settings.history);
+    document.getElementById('menu-endless-best').textContent = saveData.endlessBest;
+    resizeCanvases();
+  }
+
+  function openLevelSelect(mode) {
+    const body = document.getElementById('levels-modal-body');
+    document.getElementById('levels-modal-title').textContent =
+      mode === 'practice' ? 'Untimed Practice — Select Level' : '30-Level Campaign';
+    body.innerHTML = '';
+
+    const chapters = [
+      { ch: 1, title: 'Chapter 1 (Levels 1–10): Addition, Subtraction & Number Lines' },
+      { ch: 2, title: 'Chapter 2 (Levels 11–20): Multiplication, Division & Portals' },
+      { ch: 3, title: 'Chapter 3 (Levels 21–30): Brackets, Order of Operations & Strategy' }
+    ];
+
+    chapters.forEach(c => {
+      const h = document.createElement('div');
+      h.className = 'id-chapter-title';
+      h.textContent = c.title;
+      body.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.className = 'id-level-grid';
+
+      CAMPAIGN_LEVELS.filter(l => l.chapter === c.ch).forEach(lvl => {
+        const locked = !saveData.settings.unlockAll && lvl.num > saveData.unlockedCampaign;
+        const stars = saveData.stars[lvl.id] || 0;
+        const best = saveData.bestMoves[lvl.id];
+
+        const cell = document.createElement('div');
+        cell.className = `id-level-cell${locked ? ' locked' : ''}`;
+        cell.innerHTML = `
+          <div class="lvl-num">${locked ? '🔒' : lvl.num}</div>
+          <div class="lvl-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="lvl-best">${best ? `Best: ${best}` : `Par: ${lvl.par}`}</div>
+        `;
+        if (!locked) {
+          cell.addEventListener('click', () => {
+            hideAllModals();
+            loadLevel(lvl, mode);
+          });
+        }
+        grid.appendChild(cell);
+      });
+      body.appendChild(grid);
+    });
+
+    hideAllModals();
+    document.getElementById('modal-levels').classList.remove('hidden');
+  }
+
+  function openAchievements() {
+    const grid = document.getElementById('achievements-grid');
+    grid.innerHTML = '';
+    ACHIEVEMENTS.forEach(a => {
+      const unlocked = !!saveData.achievements[a.id];
+      const card = document.createElement('div');
+      card.className = `id-badge-card${unlocked ? ' unlocked' : ''}`;
+      card.innerHTML = `<h4>${unlocked ? '🏆 ' : '🔒 '}${a.title}</h4><p>${a.desc}</p>`;
+      grid.appendChild(card);
+    });
+    document.getElementById('modal-achievements').classList.remove('hidden');
+  }
+
+  // Wire Buttons
+  document.getElementById('mode-tutorial').addEventListener('click', () => {
+    hideAllModals();
+    loadLevel(TUTORIAL_LEVELS[0], 'tutorial');
+  });
+  document.getElementById('mode-campaign').addEventListener('click', () => openLevelSelect('campaign'));
+  document.getElementById('mode-practice').addEventListener('click', () => openLevelSelect('practice'));
+  document.getElementById('mode-endless').addEventListener('click', () => {
+    hideAllModals();
+    state.endlessStreak = 0;
+    loadLevel(generateEndlessLevel(0), 'endless');
+  });
+
+  document.getElementById('btn-menu').addEventListener('click', () => {
+    document.getElementById('menu-endless-best').textContent = saveData.endlessBest;
+    document.getElementById('modal-menu').classList.remove('hidden');
+  });
+  document.getElementById('btn-undo').addEventListener('click', undoMove);
+  document.getElementById('btn-restart').addEventListener('click', () => {
+    if (state.level) loadLevel(state.level, state.mode);
+  });
+  document.getElementById('btn-hint').addEventListener('click', () => {
+    if (state.level) showFeedback(`💡 Hint: ${state.level.hint}`, 'hint', 4500);
+  });
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    saveData.settings.sound = !saveData.settings.sound;
+    writeSave(saveData);
+    applySettingsUI();
+  });
+  document.getElementById('btn-settings').addEventListener('click', () => {
+    document.getElementById('modal-settings').classList.remove('hidden');
+  });
+  document.getElementById('menu-btn-settings').addEventListener('click', () => {
+    document.getElementById('modal-settings').classList.remove('hidden');
+  });
+  document.getElementById('menu-btn-achievements').addEventListener('click', openAchievements);
+
+  document.getElementById('close-levels').addEventListener('click', () => document.getElementById('modal-levels').classList.add('hidden'));
+  document.getElementById('close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+  document.getElementById('close-achievements').addEventListener('click', () => document.getElementById('modal-achievements').classList.add('hidden'));
+
+  document.getElementById('pause-resume').addEventListener('click', () => {
+    state.paused = false;
+    document.getElementById('modal-pause').classList.add('hidden');
+  });
+  document.getElementById('pause-restart').addEventListener('click', () => {
+    hideAllModals();
+    loadLevel(state.level, state.mode);
+  });
+  document.getElementById('pause-levels').addEventListener('click', () => openLevelSelect(state.mode === 'practice' ? 'practice' : 'campaign'));
+  document.getElementById('pause-menu').addEventListener('click', () => {
+    hideAllModals();
+    document.getElementById('modal-menu').classList.remove('hidden');
+  });
+
+  document.getElementById('win-btn-replay').addEventListener('click', () => {
+    hideAllModals();
+    loadLevel(state.level, state.mode);
+  });
+  document.getElementById('win-btn-next').addEventListener('click', () => {
+    hideAllModals();
+    if (state.mode === 'tutorial') {
+      const idx = TUTORIAL_LEVELS.findIndex(l => l.id === state.level.id);
+      if (idx >= 0 && idx + 1 < TUTORIAL_LEVELS.length) loadLevel(TUTORIAL_LEVELS[idx + 1], 'tutorial');
+      else openLevelSelect('campaign');
+    } else if (state.mode === 'endless') {
+      loadLevel(generateEndlessLevel(state.endlessStreak), 'endless');
+    } else {
+      const idx = CAMPAIGN_LEVELS.findIndex(l => l.id === state.level.id);
+      if (idx >= 0 && idx + 1 < CAMPAIGN_LEVELS.length) loadLevel(CAMPAIGN_LEVELS[idx + 1], state.mode);
+      else openLevelSelect(state.mode);
+    }
+  });
+
+  // Settings Toggles
+  ['set-sound', 'set-numberline', 'set-history', 'set-unlock-all'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      saveData.settings.sound = document.getElementById('set-sound').checked;
+      saveData.settings.numberLine = document.getElementById('set-numberline').checked;
+      saveData.settings.history = document.getElementById('set-history').checked;
+      saveData.settings.unlockAll = document.getElementById('set-unlock-all').checked;
+      writeSave(saveData);
+      applySettingsUI();
+    });
+  });
+
+  document.getElementById('btn-reset-save').addEventListener('click', () => {
+    saveData = JSON.parse(JSON.stringify(defaultSave));
+    writeSave(saveData);
+    applySettingsUI();
+    document.getElementById('diag-output').textContent = 'Saved progress has been reset.';
+  });
+
+  // Automated BFS Level Verifier
+  document.getElementById('btn-run-verifier').addEventListener('click', () => {
+    const out = document.getElementById('diag-output');
+    const allLevels = [...TUTORIAL_LEVELS, ...CAMPAIGN_LEVELS];
+    let passed = 0;
+    const lines = [];
+    const t0 = performance.now();
+
+    allLevels.forEach(lvl => {
+      const res = solveLevel(lvl, 35000);
+      if (res.solvable) {
+        passed++;
+        lines.push(`✔ ${lvl.id.padEnd(3)} (${lvl.title}): PASS | Optimal: ${res.minMoves} moves (Par ${lvl.par})`);
+      } else {
+        lines.push(`✘ ${lvl.id.padEnd(3)} (${lvl.title}): FAIL | Unsolvable`);
+      }
+    });
+
+    const elapsed = Math.round(performance.now() - t0);
+    lines.unshift(`=== BFS VERIFIER: ${passed}/${allLevels.length} PASSED in ${elapsed}ms ===`);
+    out.textContent = lines.join('\n');
+  });
+
+  /* =========================================================================
+     13. INITIALIZATION
+     ========================================================================= */
+  applySettingsUI();
+  loadLevel(CAMPAIGN_LEVELS[0], 'campaign');
+  resizeCanvases();
+  requestAnimationFrame(renderGame);
+})();
+</script>
+</body>
+</html>
