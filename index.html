@@ -396,8 +396,8 @@ footer .sitemap-link{font-weight:600;color:var(--lav);border:1px solid var(--lin
 .vocab-term{border:0;background:none;color:var(--lav);font:600 1.0625rem Lexend,system-ui,sans-serif;cursor:pointer;text-align:left;padding:0;text-decoration:underline;text-underline-offset:4px}
 .vocab-English{font-size:0.875rem;color:var(--soft);margin:6px 0 0}
 .vocab-languages{display:none;border-top:1px solid var(--line);margin-top:10px;padding-top:9px;overflow-wrap:anywhere}
-@media(hover:hover){.vocab-card:hover .vocab-languages{display:block}}
-.vocab-term:focus-visible ~ .vocab-languages,.vocab-card.open .vocab-languages{display:block}
+
+.vocab-card.open .vocab-languages{display:block}
 .vocab-languages dt{font-weight:600;color:var(--lav);font-size:0.8125rem}
 .vocab-languages dd{margin:2px 0 10px;color:var(--ink);font-size:0.875rem}
 .notation-group{margin-bottom:25px}
@@ -667,6 +667,8 @@ footer .fcols{grid-template-columns:minmax(max-content,1fr) auto minmax(max-cont
 /* Games tab: Bungee in burnt orange (Vivek) */
 .ribbon a[href="#games"]{font-family:Bungee,Lexend,sans-serif;font-size:0.9375rem;line-height:1;display:flex;align-items:center;color:#d96531;font-weight:400;letter-spacing:.02em}
 .ribbon a[href="#games"].on,.ribbon a[href="#games"]:hover{color:#b84f20;border-bottom-color:#d96531}
+
+.vocab-card{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1916,12 +1918,12 @@ const searchPage=()=>{$('resBody').innerHTML=`<div class="ghead"><h1>Search Jada
 };
 const vocabPage=(g,u)=>{
  const title=G[g].units[u-1][0],terms=unitVocabTerms(g,u).slice().sort((a,b)=>a[0].localeCompare(b[0]));
- $('unitBody').innerHTML=`<div class="ghead"><h1>Vocabulary · ${esc(title)}</h1></div><p class="muted">Hover over a term or select it to see definitions in Japanese, Korean and Chinese.</p><div class="site-filters"><label for="vocabSearch">Find a term</label><input type="search" id="vocabSearch" class="site-field" placeholder="Type a word or translated term"></div><p class="site-status" id="vocabStatus" aria-live="polite"></p><div class="vocab-grid" id="vocabCards"></div>`;
+ $('unitBody').innerHTML=`<div class="ghead"><h1>Vocabulary · ${esc(title)}</h1></div><p class="muted">Tap a term to see its meaning in Japanese, Korean and Chinese. Tap again to hide it.</p><div class="site-filters"><label for="vocabSearch">Find a term</label><input type="search" id="vocabSearch" class="site-field" placeholder="Type a word or translated term"></div><p class="site-status" id="vocabStatus" aria-live="polite"></p><div class="vocab-grid" id="vocabCards"></div>`;
  const search=$('vocabSearch'),cards=$('vocabCards'),status=$('vocabStatus');
  const draw=()=>{const q=search.value.trim().toLowerCase(),filtered=terms.filter(row=>row.join(' ').toLowerCase().includes(q));
  status.textContent=filtered.length+' of '+terms.length+' terms';
  cards.innerHTML=filtered.map(([term,en,ja,ko,zh],i)=>`<article class="vocab-card"><button type="button" class="vocab-term" aria-expanded="false" aria-controls="vocab-def-${i}">${esc(term)}</button><p class="vocab-English">${esc(en)}</p><dl class="vocab-languages" id="vocab-def-${i}"><dt lang="ja">日本語 · Japanese</dt><dd lang="ja">${esc(ja)}</dd><dt lang="ko">한국어 · Korean</dt><dd lang="ko">${esc(ko)}</dd><dt lang="zh-Hans">中文 · Chinese (Simplified)</dt><dd lang="zh-Hans">${esc(zh)}</dd></dl></article>`).join('');
- cards.querySelectorAll('.vocab-term').forEach(b=>{const card=b.parentElement;b.addEventListener('click',()=>{const open=card.classList.toggle('open');b.setAttribute('aria-expanded',String(open))});b.addEventListener('keydown',e=>{if(e.key==='Escape'){card.classList.remove('open');b.setAttribute('aria-expanded','false');b.blur()}})});
+ cards.querySelectorAll('.vocab-term').forEach(b=>{const card=b.parentElement;card.addEventListener('click',e=>{if(e.target.closest('.vocab-languages'))return;const open=card.classList.toggle('open');b.setAttribute('aria-expanded',String(open))});b.addEventListener('keydown',e=>{if(e.key==='Escape'){card.classList.remove('open');b.setAttribute('aria-expanded','false');b.blur()}})});
  };
  search.addEventListener('input',draw);draw();
 };
