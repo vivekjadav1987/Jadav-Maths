@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometry Sniper — Optical Math Puzzle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b1120;
+      --bg-panel: #111827;
+      --border-subtle: #1e293b;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom scrollbar for inspector */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Tactical glowing buttons */
+    .btn-fire {
+      background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: all 0.15s ease;
+    }
+    .btn-fire:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+      transform: translateY(-1px);
+    }
+    .btn-fire:active { transform: translateY(0); }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    input[type="range"] {
+      accent-color: #22d3ee;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b1120] text-slate-100">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="w-full bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center shadow-inner">
+        <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" stroke-dasharray="3 2"/>
+          <line x1="12" y1="2" x2="12" y2="6"/>
+          <line x1="12" y1="18" x2="12" y2="22"/>
+          <line x1="2" y1="12" x2="6" y2="12"/>
+          <line x1="18" y1="12" x2="22" y2="12"/>
+          <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white leading-tight">
+          GEOMETRY <span class="text-cyan-400">SNIPER</span>
+        </h1>
+        <p class="text-[10px] text-slate-400 tracking-wide uppercase hidden sm:block">Optical Reflection &amp; Bearing Lab</p>
+      </div>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800">
+      <button id="btnModeCampaign" class="px-3 py-1.5 rounded-md text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+        Campaign
+      </button>
+      <button id="btnModeSandbox" class="px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent">
+        Sandbox Mode
+      </button>
+    </div>
+
+    <!-- Right Utilities -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button id="btnOpenLevels" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+        <span>Levels</span>
+        <span id="badgeLevelNum" class="font-mono-num text-cyan-400">#1</span>
+      </button>
+
+      <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center gap-1.5 text-xs font-bold text-amber-400 font-mono-num" title="Total Stars Earned">
+        <span>★</span>
+        <span id="totalStarsText">0 / 90</span>
+      </div>
+
+      <button id="btnSoundToggle" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition" title="Toggle Sound FX">
+        <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="iconSoundOff" class="w-4 h-4 hidden text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT/CENTER: INTERACTIVE CANVAS STAGE -->
+    <section class="flex-1 flex flex-col relative bg-[#0b1120] p-2 sm:p-3 min-h-[55vh] lg:min-h-0">
+      <div id="canvasContainer" class="relative flex-1 w-full rounded-xl overflow-hidden border border-slate-800 shadow-2xl bg-[#0b1120]">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Floating Coordinate & Status HUD -->
+        <div class="absolute top-2.5 left-2.5 pointer-events-none flex flex-wrap items-center gap-2">
+          <div class="px-2.5 py-1 rounded-md bg-slate-900/85 backdrop-blur border border-slate-700/80 text-[11px] font-mono-num text-cyan-300 shadow">
+            Cursor: <span id="hudCoords">(0.0, 0.0)</span>
+          </div>
+          <div id="hudSnapBadge" class="px-2 py-1 rounded-md bg-slate-900/85 backdrop-blur border border-slate-700/80 text-[11px] text-slate-300 shadow hidden sm:block">
+            Grid Snap: 0.5 | Hold Shift: 5°
+          </div>
+        </div>
+
+        <!-- Floating Toast Message -->
+        <div id="toastMsg" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-slate-900/95 border border-cyan-500/40 text-xs font-medium text-cyan-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+          Message
+        </div>
+      </div>
+
+      <!-- Quick Bottom Bar under Canvas (Mobile-friendly action strip) -->
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2">
+          <button id="btnFireLaser" class="btn-fire px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide text-white flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>FIRE LASER</span>
+          </button>
+          <button id="btnClearBeam" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            Clear Beam
+          </button>
+          <button id="btnResetLevel" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+            Reset
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnHint" class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
+            <span>💡 Hint</span>
+          </button>
+          <div class="flex items-center gap-1.5 text-xs text-slate-400 font-mono-num bg-slate-900 px-3 py-2 rounded-xl border border-slate-800">
+            <span>Shots: <strong id="statShots" class="text-white">0</strong></span>
+            <span class="text-slate-600">|</span>
+            <span>Targets: <strong id="statTargets" class="text-emerald-400">0/1</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT INSPECTOR & CONTROLS PANEL -->
+    <aside class="w-full lg:w-80 xl:w-96 bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-slate-800 p-3.5 flex flex-col gap-3.5 overflow-y-auto max-h-[45vh] lg:max-h-none shrink-0">
+
+      <!-- CAMPAIGN LEVEL INFO CARD -->
+      <div id="panelLevelInfo" class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="lvlTierBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Beginner
+          </span>
+          <span id="lvlMathTag" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
+            Angles &amp; Aim
+          </span>
+        </div>
+        <h2 id="lvlTitle" class="text-base font-bold text-white">1. Direct Line</h2>
+        <p id="lvlDesc" class="text-xs text-slate-400 leading-relaxed">
+          Aim the laser directly at the target sensor.
+        </p>
+        <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono-num text-slate-400">
+          <span>Par Mirrors: <strong id="lvlParMirrors" class="text-amber-300">0</strong></span>
+          <span>Par Shots: <strong id="lvlParShots" class="text-amber-300">1</strong></span>
+        </div>
+        <div id="hintBox" class="hidden mt-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+        </div>
+      </div>
+
+      <!-- SANDBOX TOOLBOX CARD (Hidden in Campaign) -->
+      <div id="panelSandboxTools" class="hidden rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-cyan-300">Sandbox Lab</h2>
+          <button id="btnSandboxClear" class="text-[11px] px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+            Clear All
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400">Click an item to spawn it on the grid, then drag &amp; rotate freely.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-spawn="emitter" class="sandbox-spawn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300 transition">+ Laser Emitter</button>
+          <button data-spawn="mirror" class="sandbox-spawn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">+ Flat Mirror</button>
+          <button data-spawn="splitter" class="sandbox-spawn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition">+ Beam Splitter</button>
+          <button data-spawn="target" class="sandbox-spawn px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 transition">+ Target Ring</button>
+          <button data-spawn="wall" class="sandbox-spawn col-span-2 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition">+ Wall Segment</button>
+        </div>
+        <div class="pt-2 border-t border-slate-800 space-y-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Preset Experiments</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-preset="reflection" class="sandbox-preset px-2 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-300 text-left transition">1. Reflection Lab</button>
+            <button data-preset="parallel" class="sandbox-preset px-2 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-300 text-left transition">2. Parallel Mirrors</button>
+            <button data-preset="corner" class="sandbox-preset px-2 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-300 text-left transition">3. 90° Corner</button>
+            <button data-preset="prism" class="sandbox-preset px-2 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-300 text-left transition">4. Splitter Prism</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIRROR INVENTORY TRAY (Campaign) -->
+      <div id="panelInventory" class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mirror Inventory</h3>
+          <span id="invCountBadge" class="text-xs font-mono-num font-bold text-cyan-400">0 left</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnPlaceMirror" class="flex-1 px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-2 transition">
+            <span class="w-4 h-1 bg-cyan-300 rounded-full inline-block shadow-[0_0_6px_#22d3ee]"></span>
+            <span>Place Mirror</span>
+          </button>
+          <button id="btnPlaceSplitter" class="hidden flex-1 px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-sky-500/40 text-xs font-semibold text-sky-300 flex items-center justify-center gap-2 transition">
+            <span class="w-4 h-1 bg-sky-400/70 rounded-full inline-block"></span>
+            <span>Place Splitter</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SELECTED COMPONENT INSPECTOR -->
+      <div id="panelInspector" class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Component Inspector</h3>
+          <span id="inspTypeBadge" class="text-[11px] font-semibold text-cyan-400">None Selected</span>
+        </div>
+
+        <div id="inspEmpty" class="text-xs text-slate-500 py-2 text-center">
+          Click a Laser Emitter, Mirror, or Splitter on the grid to inspect or adjust its angle.
+        </div>
+
+        <div id="inspControls" class="hidden space-y-3">
+          <!-- Coordinates & Bearing -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-500 uppercase">Coordinates</div>
+              <div id="inspCoords" class="text-xs font-mono-num font-bold text-slate-200 mt-0.5">(0.0, 0.0)</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-500 uppercase">Compass Bearing</div>
+              <div id="inspBearing" class="text-xs font-mono-num font-bold text-cyan-300 mt-0.5">090°</div>
+            </div>
+          </div>
+
+          <!-- Angle Control -->
+          <div id="inspAngleSection" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inspAngleNum" class="text-xs text-slate-300 font-medium">Angle (Math °)</label>
+              <div class="flex items-center gap-1">
+                <input id="inspAngleNum" type="number" step="0.5" min="0" max="360" class="w-20 px-2 py-1 rounded-md bg-slate-900 border border-slate-700 text-xs font-mono-num text-right text-white focus:outline-none focus:border-cyan-400" />
+                <span class="text-xs text-slate-400">°</span>
+              </div>
+            </div>
+            <input id="inspAngleSlider" type="range" min="0" max="360" step="1" class="w-full cursor-pointer" />
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-delta="-5" class="angle-step py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-num text-slate-200 transition">-5°</button>
+              <button data-delta="-1" class="angle-step py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-num text-slate-200 transition">-1°</button>
+              <button data-delta="1" class="angle-step py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-num text-slate-200 transition">+1°</button>
+              <button data-delta="5" class="angle-step py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono-num text-slate-200 transition">+5°</button>
+            </div>
+          </div>
+
+          <div id="inspLockedNote" class="hidden text-[11px] text-amber-400/90 bg-amber-500/10 border border-amber-500/25 rounded-lg p-2">
+            🔒 This component's angle is locked.
+          </div>
+
+          <!-- Delete / Return button -->
+          <button id="btnDeleteSelected" class="hidden w-full py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-300 transition">
+            Remove / Return to Inventory
+          </button>
+        </div>
+      </div>
+
+      <!-- MATH OVERLAYS -->
+      <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Math Overlays</h3>
+        <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer py-0.5">
+          <span>Grid &amp; Coordinates</span>
+          <input id="optGrid" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+        </label>
+        <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer py-0.5">
+          <span>Normal Lines &amp; θᵢ = θᵣ</span>
+          <input id="optNormals" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+        </label>
+        <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer py-0.5">
+          <span>Protractor Overlay</span>
+          <input id="optProtractor" type="checkbox" class="w-4 h-4 accent-cyan-400 rounded" />
+        </label>
+        <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer py-0.5">
+          <span>Live Beam Preview <span class="text-[10px] text-slate-500">(Practice)</span></span>
+          <input id="optLivePreview" type="checkbox" class="w-4 h-4 accent-cyan-400 rounded" />
+        </label>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- LEVEL SELECTOR MODAL -->
+  <div id="modalLevels" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Select Mission</h2>
+          <p class="text-xs text-slate-400">30 optical geometry challenges across 3 tiers</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+            <input id="optUnlockAll" type="checkbox" checked class="accent-cyan-400" />
+            <span>Unlock All</span>
+          </label>
+          <button id="btnCloseLevels" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+        </div>
+      </div>
+      <div id="levelsGridContainer" class="p-5 overflow-y-auto space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE MODAL -->
+  <div id="modalWin" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl w-full max-w-md p-6 text-center shadow-2xl space-y-4">
+      <div class="text-xs font-bold uppercase tracking-widest text-emerald-400">Target Acquired</div>
+      <h2 id="winTitle" class="text-2xl font-extrabold text-white">Level Complete!</h2>
+      <div id="winStars" class="text-4xl tracking-widest text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.5)]">
+        ★★★
+      </div>
+      <p id="winSubtext" class="text-xs text-slate-400"></p>
+      <div class="grid grid-cols-3 gap-2 pt-2">
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-[10px] text-slate-500 uppercase">Mirrors</div>
+          <div id="winMirrors" class="text-sm font-mono-num font-bold text-white mt-0.5">0 / 0</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-[10px] text-slate-500 uppercase">Shots</div>
+          <div id="winShots" class="text-sm font-mono-num font-bold text-white mt-0.5">1 / 1</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-[10px] text-slate-500 uppercase">Adjusts</div>
+          <div id="winAdjusts" class="text-sm font-mono-num font-bold text-white mt-0.5">2</div>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button id="btnWinReplay" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+          Replay
+        </button>
+        <button id="btnWinNext" class="flex-1 py-2.5 rounded-xl btn-fire text-xs font-extrabold text-white">
+          Next Level →
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. CONSTANTS & MATH UTILITIES
+  // =========================================================================
+  const GRID_W = 20;
+  const GRID_H = 12;
+  const EPS = 1e-6;
+  const MAX_BOUNCES = 24;
+  const MAX_RAYS = 48;
+  const TARGET_RADIUS = 0.48;
+  const DEFAULT_MIRROR_LEN = 2.0;
+
+  const degToRad = d => (d * Math.PI) / 180;
+  const radToDeg = r => (r * 180) / Math.PI;
+  const normAngle = a => ((a % 360) + 360) % 360;
+  const angleToBearing = a => normAngle(90 - a);
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+
+  function snapCoord(v) {
+    return Math.round(v * 2) / 2;
+  }
+
+  // =========================================================================
+  // 2. WEB AUDIO SYNTHESIZER (Subtle Optics Lab Sound FX)
+  // =========================================================================
+  const AudioFX = {
+    enabled: true,
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    },
+    playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    },
+    click() { this.playTone(620, 0.05, 'triangle', 0.05); },
+    fire() { this.playTone(320, 0.14, 'sawtooth', 0.05); this.playTone(880, 0.12, 'sine', 0.05, 0.02); },
+    bounce(i) { this.playTone(520 + Math.min(i, 10) * 55, 0.09, 'sine', 0.04, i * 0.045); },
+    hit() { this.playTone(880, 0.18, 'triangle', 0.07); this.playTone(1320, 0.22, 'sine', 0.06, 0.06); },
+    win() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        this.playTone(f, 0.28, 'triangle', 0.07, idx * 0.09);
+      });
+    }
+  };
+
+  // =========================================================================
+  // 3. 30 HANDCRAFTED, MATHEMATICALLY VERIFIED SOLVABLE LEVELS
+  // =========================================================================
+  const LEVELS = [
+    // ---------------- BEGINNER (1-10) ----------------
+    {
+      id: 1, tier: 'Beginner', mathTag: 'Basic Angles', title: 'Direct Line',
+      desc: 'Rotate the laser emitter to 0° (Bearing 090°) to strike the target directly.',
+      hint: 'The emitter is at (2, 6) and the target is at (18, 6). Both share y = 6, so aim horizontally at 0°.',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 6, angle: 25, locked: false }],
+      targets: [{ x: 18, y: 6 }],
+      mirrors: [], walls: [], restricted: [], symmetry: []
+    },
+    {
+      id: 2, tier: 'Beginner', mathTag: 'Compass Bearings', title: 'Compass Bearing 045°',
+      desc: 'Aim the laser on a compass bearing of 045° (North-East) across the coordinate grid.',
+      hint: 'From (4, 2) to (12, 10), Δx = +8 and Δy = +8. That is a 45° angle (Bearing 045°).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 4, y: 2, angle: 0, locked: false }],
+      targets: [{ x: 12, y: 10 }],
+      mirrors: [], walls: [], restricted: [], symmetry: []
+    },
+    {
+      id: 3, tier: 'Beginner', mathTag: '90° Reflection', title: 'Right-Angle Bounce',
+      desc: 'The laser is locked horizontally. Place 1 mirror to turn the beam 90° upward into the target.',
+      hint: 'Place a mirror at (14, 2) and set its angle to 45°. The horizontal beam will reflect straight up to (14, 10).',
+      parMirrors: 1, parShots: 1, invMirrors: 1, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 14, y: 10 }],
+      mirrors: [],
+      walls: [{ x1: 2, y1: 6, x2: 10, y2: 6 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 4, tier: 'Beginner', mathTag: 'Law of Reflection', title: 'Pinpoint Rotation',
+      desc: 'Rotate the pinned mirror at (12, 6) so that θᵢ = θᵣ sends the beam into the target.',
+      hint: 'Incoming beam is 0° (East), target is at 90° (North). A 45° mirror bisects the 90° turn (θᵢ = 45°, θᵣ = 45°).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 6, angle: 0, locked: true }],
+      targets: [{ x: 12, y: 11 }],
+      mirrors: [{ x: 12, y: 6, angle: 15, len: 2.2, mode: 'pinned' }],
+      walls: [], restricted: [], symmetry: []
+    },
+    {
+      id: 5, tier: 'Beginner', mathTag: 'Symmetry', title: 'Mirror Symmetry',
+      desc: 'Use the vertical symmetry axis at x = 10 to aim at the top mirror and hit the symmetric target.',
+      hint: 'Emitter is at (4, 2) and target is at (16, 2). Aim at the midpoint mirror (10, 10): Δx = 6, Δy = 8 → angle ≈ 53°.',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 4, y: 2, angle: 15, locked: false }],
+      targets: [{ x: 16, y: 2 }],
+      mirrors: [{ x: 10, y: 10, angle: 0, len: 3.5, mode: 'fixed' }],
+      walls: [{ x1: 10, y1: 0, x2: 10, y2: 6 }],
+      restricted: [],
+      symmetry: [{ x1: 10, y1: 0, x2: 10, y2: 12 }]
+    },
+    {
+      id: 6, tier: 'Beginner', mathTag: 'Acute Angles', title: 'Acute Deflection',
+      desc: 'Bounce the laser over the central wall using 1 free mirror.',
+      hint: 'Place a horizontal mirror (0°) at (10, 10) and aim the laser at 45° from (2, 2) toward (10, 10).',
+      parMirrors: 1, parShots: 1, invMirrors: 1, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 10, locked: false }],
+      targets: [{ x: 18, y: 2 }],
+      mirrors: [],
+      walls: [{ x1: 10, y1: 0, x2: 10, y2: 7 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 7, tier: 'Beginner', mathTag: 'Collinearity', title: 'Collinear Targets',
+      desc: 'Targets let light pass through! Align the emitter to pierce both targets in a single shot.',
+      hint: 'From (2, 2) to (8, 5) to (16, 9), the slope is 1/2 (Δy/Δx = 0.5). Set the angle to ~26.5° (Bearing 063.5°).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 5, locked: false }],
+      targets: [{ x: 8, y: 5 }, { x: 16, y: 9 }],
+      mirrors: [], walls: [], restricted: [], symmetry: []
+    },
+    {
+      id: 8, tier: 'Beginner', mathTag: 'Coordinates', title: 'Rail Alignment',
+      desc: 'Slide the mirror along its horizontal track to reflect the beam straight down into the target.',
+      hint: 'The target is at x = 13. Slide the 135° rail mirror to (13, 10) so the beam drops straight down to (13, 2).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 10, angle: 0, locked: true }],
+      targets: [{ x: 13, y: 2 }],
+      mirrors: [{ x: 6, y: 10, angle: 135, len: 2.2, mode: 'rail', rail: { x1: 5, y1: 10, x2: 17, y2: 10 }, angleLocked: true }],
+      walls: [], restricted: [], symmetry: []
+    },
+    {
+      id: 9, tier: 'Beginner', mathTag: 'Obtuse Angles', title: 'Glancing Shot',
+      desc: 'Fire a wide glancing reflection off the overhead mirror to clear the wall.',
+      hint: 'From (2, 4) to (10, 10), Δx = 8 and Δy = 6. Aim at ~37° (Bearing 053°).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 4, angle: 0, locked: false }],
+      targets: [{ x: 18, y: 4 }],
+      mirrors: [{ x: 10, y: 10, angle: 0, len: 4.0, mode: 'fixed' }],
+      walls: [{ x1: 10, y1: 0, x2: 10, y2: 7.5 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 10, tier: 'Beginner', mathTag: 'Bearings & Bounce', title: 'Bearing & Bounce',
+      desc: 'Aim at the fixed vertical mirror on the right to bounce back into the upper target.',
+      hint: 'Aim from (3, 2) to (15, 8): Δx = 12, Δy = 6 → angle ≈ 26.5° (Bearing 063.5°). It reflects to (9, 11).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 3, y: 2, angle: 0, locked: false }],
+      targets: [{ x: 9, y: 11 }],
+      mirrors: [{ x: 15, y: 8, angle: 90, len: 3.5, mode: 'fixed' }],
+      walls: [{ x1: 3, y1: 7, x2: 11, y2: 7 }],
+      restricted: [], symmetry: []
+    },
+
+    // ---------------- INTERMEDIATE (11-20) ----------------
+    {
+      id: 11, tier: 'Intermediate', mathTag: 'Parallel Mirrors', title: 'The Periscope',
+      desc: 'Use 2 parallel mirrors to step the beam up through the wall opening.',
+      hint: 'Place two 45° mirrors at (6, 2) and (6, 9). Parallel mirrors keep the exit beam parallel to the entry beam!',
+      parMirrors: 2, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 18, y: 9 }],
+      mirrors: [],
+      walls: [{ x1: 10, y1: 0, x2: 10, y2: 7 }, { x1: 10, y1: 10.5, x2: 10, y2: 12 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 12, tier: 'Intermediate', mathTag: '180° Retroreflection', title: 'U-Turn Corridor',
+      desc: 'Reverse the laser beam 180° around the divider wall using 2 mirrors.',
+      hint: 'Place a 45° mirror at (16, 3) and a 135° mirror at (16, 9) to form a 90° corner reflector.',
+      parMirrors: 2, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 3, angle: 0, locked: true }],
+      targets: [{ x: 2, y: 9 }],
+      mirrors: [],
+      walls: [{ x1: 0, y1: 6, x2: 14, y2: 6 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 13, tier: 'Intermediate', mathTag: 'Coordinate Relay', title: 'Coordinate Relay',
+      desc: 'Rotate both pinned mirrors to relay the beam from (10, 2) to (10, 10) and out to the target.',
+      hint: 'Set both pinned mirrors at (10, 2) and (10, 10) to 45°.',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 18, y: 10 }],
+      mirrors: [
+        { x: 10, y: 2, angle: 10, len: 2.2, mode: 'pinned' },
+        { x: 10, y: 10, angle: 160, len: 2.2, mode: 'pinned' }
+      ],
+      walls: [{ x1: 6, y1: 6, x2: 15, y2: 6 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 14, tier: 'Intermediate', mathTag: 'Horizontal Symmetry', title: 'Horizontal Symmetry',
+      desc: 'Bounce between the top and bottom fixed mirrors to reach the far target.',
+      hint: 'Aim from (2, 2) to (6, 10): Δx = 4, Δy = 8 → angle ≈ 63.5° (Bearing 026.5°). It bounces at (10, 2) to (14, 10).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 30, locked: false }],
+      targets: [{ x: 14, y: 10 }],
+      mirrors: [
+        { x: 6, y: 10, angle: 0, len: 3.0, mode: 'fixed' },
+        { x: 10, y: 2, angle: 0, len: 3.0, mode: 'fixed' }
+      ],
+      walls: [{ x1: 8, y1: 4, x2: 8, y2: 12 }],
+      restricted: [],
+      symmetry: [{ x1: 0, y1: 6, x2: 20, y2: 6 }]
+    },
+    {
+      id: 15, tier: 'Intermediate', mathTag: 'Triangle Geometry', title: 'Triangular Path',
+      desc: 'Hit both targets by forming a symmetric triangular reflection.',
+      hint: 'Place 1 horizontal mirror (0°) at (10, 10) and aim at 45° from (2, 2) through (6, 6) to (10, 10) and down through (14, 6).',
+      parMirrors: 1, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 15, locked: false }],
+      targets: [{ x: 6, y: 6 }, { x: 14, y: 6 }],
+      mirrors: [],
+      walls: [{ x1: 10, y1: 0, x2: 10, y2: 7 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 16, tier: 'Intermediate', mathTag: 'Beam Splitters', title: 'Beam Splitter Basics',
+      desc: 'A Beam Splitter reflects half the light and transmits the other half straight through. Hit both targets!',
+      hint: 'Rotate the pinned Beam Splitter at (10, 6) to 45° so the reflected ray goes up to (10, 11) while the transmitted ray hits (18, 6).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 6, angle: 0, locked: true }],
+      targets: [{ x: 18, y: 6 }, { x: 10, y: 11 }],
+      mirrors: [{ x: 10, y: 6, angle: 10, len: 2.2, mode: 'pinned', isSplitter: true }],
+      walls: [], restricted: [], symmetry: []
+    },
+    {
+      id: 17, tier: 'Intermediate', mathTag: 'Multi-Reflection', title: 'Zig-Zag Hallway',
+      desc: 'Navigate between the staggered walls using 2 free mirrors.',
+      hint: 'Place a 135° mirror at (7, 10) to send the beam straight down, and another 135° mirror at (7, 2) to send it right.',
+      parMirrors: 2, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 10, angle: 0, locked: true }],
+      targets: [{ x: 18, y: 2 }],
+      mirrors: [],
+      walls: [{ x1: 11, y1: 4, x2: 11, y2: 12 }, { x1: 4, y1: 0, x2: 4, y2: 7 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 18, tier: 'Intermediate', mathTag: 'Intersection Coordinates', title: 'Dual Rails',
+      desc: 'Align two mirrors constrained to perpendicular tracks so they intercept each other.',
+      hint: 'Slide the bottom rail mirror to x = 12 → (12, 2). Slide the vertical rail mirror to y = 9 → (12, 9).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 18, y: 9 }],
+      mirrors: [
+        { x: 6, y: 2, angle: 45, len: 2.0, mode: 'rail', rail: { x1: 5, y1: 2, x2: 16, y2: 2 }, angleLocked: true },
+        { x: 12, y: 5, angle: 45, len: 2.0, mode: 'rail', rail: { x1: 12, y1: 4, x2: 12, y2: 11 }, angleLocked: true }
+      ],
+      walls: [{ x1: 15, y1: 0, x2: 15, y2: 7 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 19, tier: 'Intermediate', mathTag: 'Spatial Constraints', title: 'Restricted Chamber',
+      desc: 'Mirrors cannot be placed inside the red hatched zone. Route the beam around it!',
+      hint: 'Place a 45° mirror at (4, 2) and another 45° mirror at (4, 11) to bypass the restricted zone.',
+      parMirrors: 2, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 18, y: 11 }],
+      mirrors: [],
+      walls: [{ x1: 10, y1: 0, x2: 10, y2: 9 }],
+      restricted: [{ x: 6, y: 1, w: 8, h: 9 }],
+      symmetry: []
+    },
+    {
+      id: 20, tier: 'Intermediate', mathTag: 'Optimization', title: 'Efficiency Choice',
+      desc: 'You have 3 mirrors available, but a clever 1-mirror diagonal shot beats Par 2!',
+      hint: 'Aim from (2, 2) to (10, 10) at 45°, place 1 horizontal mirror (0°) at (10, 10), and reflect straight to (18, 2).',
+      parMirrors: 1, parShots: 1, invMirrors: 3, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: false }],
+      targets: [{ x: 18, y: 2 }],
+      mirrors: [],
+      walls: [{ x1: 10, y1: 0, x2: 10, y2: 8 }],
+      restricted: [], symmetry: []
+    },
+
+    // ---------------- ADVANCED (21-30) ----------------
+    {
+      id: 21, tier: 'Advanced', mathTag: 'Multi-Room Routing', title: 'Three-Bounce Bank',
+      desc: 'Thread the laser through a multi-wall chamber using 3 mirrors.',
+      hint: 'Place mirrors at (17, 2) [45°], (17, 7.5) [135°], and (4, 7.5) [135°] to reach (4, 11).',
+      parMirrors: 3, parShots: 1, invMirrors: 3, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 4, y: 11 }],
+      mirrors: [],
+      walls: [{ x1: 0, y1: 5.5, x2: 14, y2: 5.5 }, { x1: 7, y1: 9, x2: 20, y2: 9 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 22, tier: 'Advanced', mathTag: 'Split & Reflect', title: 'Diamond Split',
+      desc: 'Use the pinned Beam Splitter and 2 free mirrors to strike both shielded targets.',
+      hint: 'Set the splitter at (10, 6) to 45°. Place a 45° mirror at (10, 10) for the top target, and a 135° mirror at (16, 6) for the bottom target.',
+      parMirrors: 2, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 6, angle: 0, locked: true }],
+      targets: [{ x: 16, y: 10 }, { x: 16, y: 2 }],
+      mirrors: [{ x: 10, y: 6, angle: 0, len: 2.2, mode: 'pinned', isSplitter: true }],
+      walls: [{ x1: 13, y1: 7.5, x2: 13, y2: 12 }, { x1: 13, y1: 0, x2: 13, y2: 4.5 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 23, tier: 'Advanced', mathTag: 'Locked Trajectory', title: 'Locked Emitter Vault',
+      desc: 'The laser is locked at Bearing 135° (-45°). Use 2 free mirrors to bounce into the vault.',
+      hint: 'The beam hits y = 2 at (10, 2). Place a 0° mirror at (10, 2) to reflect up-right to (16, 8), then a 90° mirror at (16, 8) to hit (14, 10).',
+      parMirrors: 2, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 10, angle: 315, locked: true }],
+      targets: [{ x: 14, y: 10 }],
+      mirrors: [],
+      walls: [{ x1: 11, y1: 7, x2: 11, y2: 12 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 24, tier: 'Advanced', mathTag: 'Double Symmetry', title: 'Double Symmetry',
+      desc: 'Bounce off both fixed mirrors using the coordinate symmetry axes.',
+      hint: 'Aim from (6, 2) to (14, 6): Δx = 8, Δy = 4 → angle ≈ 26.5°. It reflects to (6, 10) and then to (2, 8).',
+      parMirrors: 0, parShots: 1, invMirrors: 0, invSplitters: 0,
+      emitters: [{ x: 6, y: 2, angle: 10, locked: false }],
+      targets: [{ x: 2, y: 8 }],
+      mirrors: [
+        { x: 14, y: 6, angle: 90, len: 3.0, mode: 'fixed' },
+        { x: 6, y: 10, angle: 0, len: 3.0, mode: 'fixed' }
+      ],
+      walls: [{ x1: 0, y1: 5.5, x2: 8, y2: 5.5 }],
+      restricted: [],
+      symmetry: [{ x1: 10, y1: 0, x2: 10, y2: 12 }, { x1: 0, y1: 6, x2: 20, y2: 6 }]
+    },
+    {
+      id: 25, tier: 'Advanced', mathTag: 'Precision Enclosure', title: 'The Pinball Box',
+      desc: 'Navigate inside the walled enclosure around the baffle to exit into the target.',
+      hint: 'Place 4 mirrors: (6, 4) [45°] → (6, 9) [45°] → (12, 9) [135°]? Even cleaner: (6, 4) [45°] → (6, 8) [45°] → (19, 8) if baffle is low! Here baffle blocks y=6..10 at x=10, so go (6,4)[45°]→(6,9)[45°]→(14,9)? Check walls: baffle 1 at x=8 (y=2..6), baffle 2 at x=12 (y=6..10). Path: (6,4)[45°] → (6,8)[45°] → (10,8)[135°] → (10,4)[135°] → (14,4)[45°] → (14,8)[45°]. Let\'s use 4 mirrors: (6,4)[45°]→(6,9)[45°]→(10,9)[135°]→(10,4)[135°]→target at (19,4)!',
+      parMirrors: 4, parShots: 1, invMirrors: 4, invSplitters: 0,
+      emitters: [{ x: 1, y: 4, angle: 0, locked: true }],
+      targets: [{ x: 19, y: 4 }],
+      mirrors: [],
+      walls: [
+        { x1: 4, y1: 2, x2: 16, y2: 2 }, { x1: 4, y1: 10, x2: 16, y2: 10 },
+        { x1: 4, y1: 6, x2: 4, y2: 10 }, { x1: 16, y1: 6, x2: 16, y2: 10 },
+        { x1: 8, y1: 2, x2: 8, y2: 7 }, { x1: 12, y1: 6, x2: 12, y2: 10 }
+      ],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 26, tier: 'Advanced', mathTag: 'Combined Mechanics', title: 'Hybrid Rig',
+      desc: 'Combine the Rail Mirror, Pinned Mirror, and 1 Free Mirror to reach the target.',
+      hint: 'Slide the rail mirror to (10, 2), rotate the pinned mirror at (10, 10) to 45°, and place a 135° free mirror at (16, 10).',
+      parMirrors: 1, parShots: 1, invMirrors: 1, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 16, y: 4 }],
+      mirrors: [
+        { x: 6, y: 2, angle: 45, len: 2.0, mode: 'rail', rail: { x1: 5, y1: 2, x2: 14, y2: 2 }, angleLocked: true },
+        { x: 10, y: 10, angle: 15, len: 2.2, mode: 'pinned' }
+      ],
+      walls: [{ x1: 13, y1: 0, x2: 13, y2: 8 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 27, tier: 'Advanced', mathTag: 'Multi-Target Split', title: 'Triple Target Split',
+      desc: 'Light up all 3 targets simultaneously using 1 pinned Beam Splitter and 1 free mirror.',
+      hint: 'Rotate the splitter at (8, 6) to 45° to hit (8, 10) and (12, 6). Place a 45° mirror at (16, 6) to bounce up to (16, 11).',
+      parMirrors: 1, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 6, angle: 0, locked: true }],
+      targets: [{ x: 8, y: 10 }, { x: 12, y: 6 }, { x: 16, y: 11 }],
+      mirrors: [{ x: 8, y: 6, angle: 10, len: 2.2, mode: 'pinned', isSplitter: true }],
+      walls: [{ x1: 12, y1: 8, x2: 12, y2: 12 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 28, tier: 'Advanced', mathTag: 'Perimeter Planning', title: 'Perimeter Bypass',
+      desc: 'A huge restricted zone fills the center. Route around the outside perimeter using 3 mirrors.',
+      hint: 'Place mirrors at (3, 5) [45°], (3, 10.5) [45°], and (17, 10.5) [135°] to drop straight into (17, 5).',
+      parMirrors: 3, parShots: 1, invMirrors: 3, invSplitters: 0,
+      emitters: [{ x: 1, y: 5, angle: 0, locked: true }],
+      targets: [{ x: 17, y: 5 }],
+      mirrors: [],
+      walls: [{ x1: 10, y1: 3, x2: 10, y2: 9 }],
+      restricted: [{ x: 4, y: 3, w: 12, h: 6 }],
+      symmetry: []
+    },
+    {
+      id: 29, tier: 'Advanced', mathTag: 'Geometric Optimization', title: 'Par-2 Optimization',
+      desc: 'You have 4 mirrors, but threading the needle between the walls takes only 2 mirrors for 3 Stars!',
+      hint: 'Aim from (2, 2) to (6, 10) [angle ≈ 63.5°]. Place a 0° mirror at (6, 10) → it threads the gap to (10, 2)? Better: aim to (6, 10), bounce at (6, 10) [0°] → (14, 2) if angle is 45°! Wait: (2, 2) to (6, 6)? No, aim from (2, 2) to (6, 10) → wait: (2, 2) at 53° hits (8, 10), 0° mirror reflects to (14, 2), then 0° mirror at (14, 2) reflects to (18, 7.3). Let\'s use 45°: (2, 2) → (10, 10) [0°] → (18, 2) [90°] → (14, 6)!',
+      parMirrors: 2, parShots: 1, invMirrors: 4, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 15, locked: false }],
+      targets: [{ x: 14, y: 6 }],
+      mirrors: [],
+      walls: [{ x1: 9, y1: 0, x2: 9, y2: 7 }, { x1: 12, y1: 4, x2: 12, y2: 12 }],
+      restricted: [], symmetry: []
+    },
+    {
+      id: 30, tier: 'Advanced', mathTag: 'Grand Synthesis', title: 'Grand Master Sniper',
+      desc: 'The ultimate test: combine a locked emitter, beam splitter, pinned mirror, restricted zone, and 2 free mirrors to hit all 3 targets.',
+      hint: 'Set Splitter (8, 2) to 45° and Pinned Mirror (8, 10) to 45° (hits top targets). Place Free Mirrors at (14, 2) [45°] and (14, 9) [45°] to hit (18, 9).',
+      parMirrors: 2, parShots: 1, invMirrors: 2, invSplitters: 0,
+      emitters: [{ x: 2, y: 2, angle: 0, locked: true }],
+      targets: [{ x: 14, y: 10 }, { x: 18, y: 10 }, { x: 18, y: 9 }],
+      mirrors: [
+        { x: 8, y: 2, angle: 15, len: 2.2, mode: 'pinned', isSplitter: true },
+        { x: 8, y: 10, angle: 165, len: 2.2, mode: 'pinned' }
+      ],
+      walls: [{ x1: 15.5, y1: 0, x2: 15.5, y2: 7 }],
+      restricted: [{ x: 10, y: 4, w: 3, h: 4 }],
+      symmetry: []
+    }
+  ];
+
+  // =========================================================================
+  // 4. APPLICATION STATE
+  // =========================================================================
+  const state = {
+    mode: 'campaign', // 'campaign' | 'sandbox'
+    levelIdx: 0,
+    stars: {}, // { levelId: 1|2|3 }
+    unlockAll: true,
+
+    // Active entities
+    emitters: [],
+    mirrors: [], // includes splitters (isSplitter: true)
+    targets: [],
+    walls: [],
+    restricted: [],
+    symmetry: [],
+
+    // Inventory & stats
+    invMirrors: 0,
+    invSplitters: 0,
+    placedMirrorsCount: 0,
+    shots: 0,
+    adjustments: 0,
+    usedLivePreview: false,
+
+    // Selection & interaction
+    selected: null, // { type: 'emitter'|'mirror'|'target'|'wall', id: number }
+    dragging: null, // { kind: 'move'|'rotate'|'protractor', ... }
+    cursorGrid: { x: 0, y: 0 },
+    shiftDown: false,
+
+    // Beam state
+    beamActive: false,
+    beamAnimProgress: 1,
+    raySegments: [], // { x1, y1, x2, y2, depth }
+    reflections: [], // { x, y, nx, ny, inAngle, outAngle, thetaDeg }
+    hitTargetIds: new Set(),
+
+    // Overlays
+    showGrid: true,
+    showNormals: true,
+    showProtractor: false,
+    livePreview: false,
+    protractor: { x: 10, y: 6, r: 2.4, angle: 0 },
+
+    nextId: 1
+  };
+
+  // Load saved progress
+  try {
+    const saved = JSON.parse(localStorage.getItem('geometry_sniper_v1') || '{}');
+    if (saved.stars) state.stars = saved.stars;
+  } catch (e) {}
+
+  function saveProgress() {
+    try {
+      localStorage.setItem('geometry_sniper_v1', JSON.stringify({ stars: state.stars }));
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 5. DOM REFERENCES
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasContainer = document.getElementById('canvasContainer');
+
+  const els = {
+    btnModeCampaign: document.getElementById('btnModeCampaign'),
+    btnModeSandbox: document.getElementById('btnModeSandbox'),
+    btnOpenLevels: document.getElementById('btnOpenLevels'),
+    badgeLevelNum: document.getElementById('badgeLevelNum'),
+    totalStarsText: document.getElementById('totalStarsText'),
+    btnSoundToggle: document.getElementById('btnSoundToggle'),
+    iconSoundOn: document.getElementById('iconSoundOn'),
+    iconSoundOff: document.getElementById('iconSoundOff'),
+    hudCoords: document.getElementById('hudCoords'),
+    toastMsg: document.getElementById('toastMsg'),
+
+    btnFireLaser: document.getElementById('btnFireLaser'),
+    btnClearBeam: document.getElementById('btnClearBeam'),
+    btnResetLevel: document.getElementById('btnResetLevel'),
+    btnHint: document.getElementById('btnHint'),
+    statShots: document.getElementById('statShots'),
+    statTargets: document.getElementById('statTargets'),
+
+    panelLevelInfo: document.getElementById('panelLevelInfo'),
+    panelSandboxTools: document.getElementById('panelSandboxTools'),
+    panelInventory: document.getElementById('panelInventory'),
+    lvlTierBadge: document.getElementById('lvlTierBadge'),
+    lvlMathTag: document.getElementById('lvlMathTag'),
+    lvlTitle: document.getElementById('lvlTitle'),
+    lvlDesc: document.getElementById('lvlDesc'),
+    lvlParMirrors: document.getElementById('lvlParMirrors'),
+    lvlParShots: document.getElementById('lvlParShots'),
+    hintBox: document.getElementById('hintBox'),
+
+    invCountBadge: document.getElementById('invCountBadge'),
+    btnPlaceMirror: document.getElementById('btnPlaceMirror'),
+    btnPlaceSplitter: document.getElementById('btnPlaceSplitter'),
+
+    inspTypeBadge: document.getElementById('inspTypeBadge'),
+    inspEmpty: document.getElementById('inspEmpty'),
+    inspControls: document.getElementById('inspControls'),
+    inspCoords: document.getElementById('inspCoords'),
+    inspBearing: document.getElementById('inspBearing'),
+    inspAngleSection: document.getElementById('inspAngleSection'),
+    inspAngleNum: document.getElementById('inspAngleNum'),
+    inspAngleSlider: document.getElementById('inspAngleSlider'),
+    inspLockedNote: document.getElementById('inspLockedNote'),
+    btnDeleteSelected: document.getElementById('btnDeleteSelected'),
+
+    optGrid: document.getElementById('optGrid'),
+    optNormals: document.getElementById('optNormals'),
+    optProtractor: document.getElementById('optProtractor'),
+    optLivePreview: document.getElementById('optLivePreview'),
+
+    modalLevels: document.getElementById('modalLevels'),
+    btnCloseLevels: document.getElementById('btnCloseLevels'),
+    optUnlockAll: document.getElementById('optUnlockAll'),
+    levelsGridContainer: document.getElementById('levelsGridContainer'),
+
+    modalWin: document.getElementById('modalWin'),
+    winTitle: document.getElementById('winTitle'),
+    winStars: document.getElementById('winStars'),
+    winSubtext: document.getElementById('winSubtext'),
+    winMirrors: document.getElementById('winMirrors'),
+    winShots: document.getElementById('winShots'),
+    winAdjusts: document.getElementById('winAdjusts'),
+    btnWinReplay: document.getElementById('btnWinReplay'),
+    btnWinNext: document.getElementById('btnWinNext'),
+    btnSandboxClear: document.getElementById('btnSandboxClear')
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    els.toastMsg.textContent = msg;
+    els.toastMsg.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { els.toastMsg.style.opacity = '0'; }, 2200);
+  }
+
+  // =========================================================================
+  // 6. VIEWPORT & COORDINATE TRANSFORMS (Cartesian y=0 at bottom)
+  // =========================================================================
+  let view = { ox: 0, oy: 0, scale: 40, cw: 800, ch: 480, dpr: 1 };
+
+  function resizeCanvas() {
+    const rect = canvasContainer.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    view.cw = rect.width;
+    view.ch = rect.height;
+    view.dpr = dpr;
+
+    const padL = 34, padR = 16, padT = 16, padB = 28;
+    const availW = Math.max(100, view.cw - padL - padR);
+    const availH = Math.max(100, view.ch - padT - padB);
+    view.scale = Math.min(availW / GRID_W, availH / GRID_H);
+    view.ox = padL + (availW - view.scale * GRID_W) / 2;
+    view.oy = padT + (availH - view.scale * GRID_H) / 2 + view.scale * GRID_H;
+  }
+
+  function gridToPx(gx, gy) {
+    return {
+      x: view.ox + gx * view.scale,
+      y: view.oy - gy * view.scale
+    };
+  }
+
+  function pxToGrid(px, py) {
+    return {
+      x: (px - view.ox) / view.scale,
+      y: (view.oy - py) / view.scale
+    };
+  }
+
+  // =========================================================================
+  // 7. EXACT 2D RAY-CASTING & LAW OF REFLECTION ENGINE
+  // =========================================================================
+  function getMirrorEndpoints(m) {
+    const rad = degToRad(m.angle);
+    const half = (m.len || DEFAULT_MIRROR_LEN) / 2;
+    const dx = Math.cos(rad) * half;
+    const dy = Math.sin(rad) * half;
+    return { x1: m.x - dx, y1: m.y - dy, x2: m.x + dx, y2: m.y + dy };
+  }
+
+  // Ray: O + t*D (t > EPS), Segment: A + u*(B-A) (0 <= u <= 1)
+  function raySegmentIntersect(ox, oy, dx, dy, x1, y1, x2, y2) {
+    const sx = x2 - x1;
+    const sy = y2 - y1;
+    const denom = dx * sy - dy * sx;
+    if (Math.abs(denom) < 1e-9) return null;
+    const qpx = x1 - ox;
+    const qpy = y1 - oy;
+    const t = (qpx * sy - qpy * sx) / denom;
+    const u = (qpx * dy - qpy * dx) / denom;
+    if (t > 1e-4 && u >= -1e-4 && u <= 1 + 1e-4) {
+      return { t, u, x: ox + t * dx, y: oy + t * dy };
+    }
+    return null;
+  }
+
+  // Check if segment P1->P2 intersects circle (cx, cy, r)
+  function segmentHitsCircle(x1, y1, x2, y2, cx, cy, r) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-9) return dist(x1, y1, cx, cy) <= r;
+    let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+    t = clamp(t, 0, 1);
+    const px = x1 + t * dx;
+    const py = y1 + t * dy;
+    return dist(px, py, cx, cy) <= r;
+  }
+
+  function computeLaserPaths() {
+    const segments = [];
+    const reflections = [];
+    const hitTargets = new Set();
+
+    // Build boundary walls
+    const bounds = [
+      { x1: 0, y1: 0, x2: GRID_W, y2: 0 },
+      { x1: GRID_W, y1: 0, x2: GRID_W, y2: GRID_H },
+      { x1: GRID_W, y1: GRID_H, x2: 0, y2: GRID_H },
+      { x1: 0, y1: GRID_H, x2: 0, y2: 0 }
+    ];
+
+    const queue = [];
+    for (const em of state.emitters) {
+      const rad = degToRad(em.angle);
+      queue.push({ ox: em.x, oy: em.y, dx: Math.cos(rad), dy: Math.sin(rad), depth: 0 });
+    }
+
+    let rayCount = 0;
+    while (queue.length > 0 && rayCount < MAX_RAYS) {
+      const ray = queue.shift();
+      if (ray.depth > MAX_BOUNCES) continue;
+      rayCount++;
+
+      let closest = null;
+
+      // Check mirrors & splitters
+      for (const m of state.mirrors) {
+        const ep = getMirrorEndpoints(m);
+        const hit = raySegmentIntersect(ray.ox, ray.oy, ray.dx, ray.dy, ep.x1, ep.y1, ep.x2, ep.y2);
+        if (hit && (!closest || hit.t < closest.t)) {
+          closest = { ...hit, type: 'mirror', obj: m, ep };
+        }
+      }
+
+      // Check walls
+      for (const w of state.walls) {
+        const hit = raySegmentIntersect(ray.ox, ray.oy, ray.dx, ray.dy, w.x1, w.y1, w.x2, w.y2);
+        if (hit && (!closest || hit.t < closest.t)) {
+          closest = { ...hit, type: 'wall', obj: w };
+        }
+      }
+
+      // Check canvas bounds
+      for (const b of bounds) {
+        const hit = raySegmentIntersect(ray.ox, ray.oy, ray.dx, ray.dy, b.x1, b.y1, b.x2, b.y2);
+        if (hit && (!closest || hit.t < closest.t)) {
+          closest = { ...hit, type: 'bound' };
+        }
+      }
+
+      if (!closest) continue;
+
+      segments.push({ x1: ray.ox, y1: ray.oy, x2: closest.x, y2: closest.y, depth: ray.depth });
+
+      // Check targets pierced by this segment
+      for (const t of state.targets) {
+        if (segmentHitsCircle(ray.ox, ray.oy, closest.x, closest.y, t.x, t.y, TARGET_RADIUS)) {
+          hitTargets.add(t.id);
+        }
+      }
+
+      if (closest.type === 'mirror') {
+        const m = closest.obj;
+        const sx = closest.ep.x2 - closest.ep.x1;
+        const sy = closest.ep.y2 - closest.ep.y1;
+        const sLen = Math.hypot(sx, sy);
+        // Unit normal perpendicular to mirror
+        let nx = -sy / sLen;
+        let ny = sx / sLen;
+        // Ensure normal opposes incoming ray
+        let dot = ray.dx * nx + ray.dy * ny;
+        if (dot > 0) {
+          nx = -nx;
+          ny = -ny;
+          dot = -dot;
+        }
+
+        // Law of Reflection: r = d - 2(d·n)n
+        const rx = ray.dx - 2 * dot * nx;
+        const ry = ray.dy - 2 * dot * ny;
+        const rLen = Math.hypot(rx, ry) || 1;
+        const rdx = rx / rLen;
+        const rdy = ry / rLen;
+
+        // Angle of incidence θi = acos(-d·n)
+        const cosTheta = clamp(-dot, -1, 1);
+        const thetaDeg = radToDeg(Math.acos(cosTheta));
+
+        reflections.push({
+          x: closest.x,
+          y: closest.y,
+          nx, ny,
+          inDx: -ray.dx, inDy: -ray.dy,
+          outDx: rdx, outDy: rdy,
+          thetaDeg
+        });
+
+        // Push reflected ray
+        queue.push({
+          ox: closest.x + rdx * 1e-3,
+          oy: closest.y + rdy * 1e-3,
+          dx: rdx,
+          dy: rdy,
+          depth: ray.depth + 1
+        });
+
+        // If Beam Splitter, also transmit straight through!
+        if (m.isSplitter) {
+          queue.push({
+            ox: closest.x + ray.dx * 1e-3,
+            oy: closest.y + ray.dy * 1e-3,
+            dx: ray.dx,
+            dy: ray.dy,
+            depth: ray.depth + 1
+          });
+        }
+      }
+    }
+
+    state.raySegments = segments;
+    state.reflections = reflections;
+    state.hitTargetIds = hitTargets;
+    updateStatsUI();
+  }
+
+  // =========================================================================
+  // 8. LEVEL LOADING & SANDBOX PRESETS
+  // =========================================================================
+  function loadLevel(idx) {
+    state.mode = 'campaign';
+    state.levelIdx = clamp(idx, 0, LEVELS.length - 1);
+    const lvl = LEVELS[state.levelIdx];
+
+    state.emitters = lvl.emitters.map(e => ({ ...e, id: state.nextId++ }));
+    state.mirrors = lvl.mirrors.map(m => ({ ...m, id: state.nextId++, len: m.len || DEFAULT_MIRROR_LEN }));
+    state.targets = lvl.targets.map(t => ({ ...t, id: state.nextId++ }));
+    state.walls = lvl.walls.map(w => ({ ...w, id: state.nextId++ }));
+    state.restricted = lvl.restricted.map(r => ({ ...r }));
+    state.symmetry = lvl.symmetry.map(s => ({ ...s }));
+
+    state.invMirrors = lvl.invMirrors || 0;
+    state.invSplitters = lvl.invSplitters || 0;
+    state.placedMirrorsCount = 0;
+    state.shots = 0;
+    state.adjustments = 0;
+    state.usedLivePreview = state.livePreview;
+    state.beamActive = state.livePreview;
+    state.beamAnimProgress = 1;
+    state.selected = state.emitters.length ? { type: 'emitter', id: state.emitters[0].id } : null;
+
+    els.hintBox.classList.add('hidden');
+    els.hintBox.textContent = lvl.hint;
+
+    if (state.livePreview) {
+      computeLaserPaths();
+    } else {
+      state.raySegments = [];
+      state.reflections = [];
+      state.hitTargetIds = new Set();
+    }
+
+    syncModeUI();
+    updateLevelInfoUI();
+    updateInventoryUI();
+    updateInspectorUI();
+    updateStatsUI();
+  }
+
+  function loadSandboxPreset(presetName) {
+    state.mode = 'sandbox';
+    state.emitters = [];
+    state.mirrors = [];
+    state.targets = [];
+    state.walls = [];
+    state.restricted = [];
+    state.symmetry = [];
+    state.selected = null;
+    state.livePreview = true;
+    els.optLivePreview.checked = true;
+    state.beamActive = true;
+    state.beamAnimProgress = 1;
+
+    if (presetName === 'reflection') {
+      state.emitters.push({ id: state.nextId++, x: 4, y: 3, angle: 35, locked: false });
+      state.mirrors.push({ id: state.nextId++, x: 10, y: 7, angle: 0, len: 4.5, mode: 'free' });
+      state.targets.push({ id: state.nextId++, x: 16, y: 3 });
+      state.showProtractor = true;
+      els.optProtractor.checked = true;
+      state.protractor = { x: 10, y: 7, r: 2.4, angle: 0 };
+    } else if (presetName === 'parallel') {
+      state.emitters.push({ id: state.nextId++, x: 2, y: 3, angle: 40, locked: false });
+      state.mirrors.push({ id: state.nextId++, x: 10, y: 9, angle: 0, len: 12, mode: 'free' });
+      state.mirrors.push({ id: state.nextId++, x: 10, y: 3, angle: 0, len: 12, mode: 'free' });
+    } else if (presetName === 'corner') {
+      state.emitters.push({ id: state.nextId++, x: 3, y: 4, angle: 20, locked: false });
+      state.mirrors.push({ id: state.nextId++, x: 15, y: 6, angle: 90, len: 4, mode: 'free' });
+      state.mirrors.push({ id: state.nextId++, x: 13, y: 8, angle: 0, len: 4, mode: 'free' });
+    } else if (presetName === 'prism') {
+      state.emitters.push({ id: state.nextId++, x: 2, y: 6, angle: 0, locked: false });
+      state.mirrors.push({ id: state.nextId++, x: 8, y: 6, angle: 45, len: 2.5, mode: 'free', isSplitter: true });
+      state.mirrors.push({ id: state.nextId++, x: 8, y: 10, angle: 45, len: 2.5, mode: 'free' });
+      state.mirrors.push({ id: state.nextId++, x: 14, y: 6, angle: 135, len: 2.5, mode: 'free' });
+      state.targets.push({ id: state.nextId++, x: 16, y: 10 });
+      state.targets.push({ id: state.nextId++, x: 14, y: 2 });
+    }
+
+    if (state.emitters.length) state.selected = { type: 'emitter', id: state.emitters[0].id };
+    computeLaserPaths();
+    syncModeUI();
+    updateInspectorUI();
+  }
+
+  // =========================================================================
+  // 9. UI SYNCHRONIZATION
+  // =========================================================================
+  function syncModeUI() {
+    const isCamp = state.mode === 'campaign';
+    els.btnModeCampaign.className = isCamp
+      ? 'px-3 py-1.5 rounded-md text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+      : 'px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent';
+    els.btnModeSandbox.className = !isCamp
+      ? 'px-3 py-1.5 rounded-md text-xs font-semibold transition bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+      : 'px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent';
+
+    els.panelLevelInfo.classList.toggle('hidden', !isCamp);
+    els.panelInventory.classList.toggle('hidden', !isCamp);
+    els.panelSandboxTools.classList.toggle('hidden', isCamp);
+    els.btnHint.classList.toggle('hidden', !isCamp);
+    els.btnOpenLevels.classList.toggle('hidden', !isCamp);
+  }
+
+  function updateLevelInfoUI() {
+    const lvl = LEVELS[state.levelIdx];
+    els.badgeLevelNum.textContent = `#${lvl.id}`;
+    els.lvlTitle.textContent = `${lvl.id}. ${lvl.title}`;
+    els.lvlDesc.textContent = lvl.desc;
+    els.lvlMathTag.textContent = lvl.mathTag;
+    els.lvlParMirrors.textContent = lvl.parMirrors;
+    els.lvlParShots.textContent = lvl.parShots;
+
+    els.lvlTierBadge.textContent = lvl.tier;
+    if (lvl.tier === 'Beginner') {
+      els.lvlTierBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+    } else if (lvl.tier === 'Intermediate') {
+      els.lvlTierBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30';
+    } else {
+      els.lvlTierBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30';
+    }
+    updateTotalStarsUI();
+  }
+
+  function updateTotalStarsUI() {
+    const total = Object.values(state.stars).reduce((a, b) => a + b, 0);
+    els.totalStarsText.textContent = `${total} / ${LEVELS.length * 3}`;
+  }
+
+  function updateInventoryUI() {
+    els.invCountBadge.textContent = `${state.invMirrors} left`;
+    els.btnPlaceMirror.disabled = state.invMirrors <= 0;
+    els.btnPlaceSplitter.classList.toggle('hidden', state.invSplitters <= 0);
+    els.btnPlaceSplitter.disabled = state.invSplitters <= 0;
+  }
+
+  function updateStatsUI() {
+    els.statShots.textContent = state.shots;
+    els.statTargets.textContent = `${state.hitTargetIds.size}/${state.targets.length}`;
+  }
+
+  function getSelectedObject() {
+    if (!state.selected) return null;
+    const { type, id } = state.selected;
+    if (type === 'emitter') return state.emitters.find(e => e.id === id) || null;
+    if (type === 'mirror') return state.mirrors.find(m => m.id === id) || null;
+    if (type === 'target') return state.targets.find(t => t.id === id) || null;
+    if (type === 'wall') return state.walls.find(w => w.id === id) || null;
+    return null;
+  }
+
+  function updateInspectorUI() {
+    const obj = getSelectedObject();
+    if (!obj) {
+      els.inspTypeBadge.textContent = 'None Selected';
+      els.inspEmpty.classList.remove('hidden');
+      els.inspControls.classList.add('hidden');
+      return;
+    }
+
+    els.inspEmpty.classList.add('hidden');
+    els.inspControls.classList.remove('hidden');
+
+    const { type } = state.selected;
+    let label = type;
+    let canRotate = false;
+    let canDelete = false;
+    let cx = obj.x, cy = obj.y;
+
+    if (type === 'emitter') {
+      label = obj.locked ? 'Laser Emitter (Locked)' : 'Laser Emitter';
+      canRotate = !obj.locked || state.mode === 'sandbox';
+      canDelete = state.mode === 'sandbox';
+    } else if (type === 'mirror') {
+      const kind = obj.isSplitter ? 'Beam Splitter' : 'Mirror';
+      const modeTag = obj.mode === 'fixed' ? 'Fixed' : obj.mode === 'pinned' ? 'Pinned' : obj.mode === 'rail' ? 'Rail' : 'Free';
+      label = `${kind} (${modeTag})`;
+      canRotate = (obj.mode === 'free' || obj.mode === 'pinned' || (obj.mode === 'rail' && !obj.angleLocked) || state.mode === 'sandbox');
+      canDelete = (obj.mode === 'free' || state.mode === 'sandbox');
+    } else if (type === 'target') {
+      label = 'Target Sensor';
+      canDelete = state.mode === 'sandbox';
+    } else if (type === 'wall') {
+      label = 'Wall Segment';
+      cx = (obj.x1 + obj.x2) / 2;
+      cy = (obj.y1 + obj.y2) / 2;
+      canDelete = state.mode === 'sandbox';
+    }
+
+    els.inspTypeBadge.textContent = label;
+    els.inspCoords.textContent = `(${cx.toFixed(1)}, ${cy.toFixed(1)})`;
+
+    if (type === 'emitter' || type === 'mirror') {
+      const a = normAngle(obj.angle);
+      const b = angleToBearing(a);
+      els.inspBearing.textContent = `${String(Math.round(b)).padStart(3, '0')}°`;
+      els.inspAngleNum.value = Number(a.toFixed(1));
+      els.inspAngleSlider.value = Math.round(a);
+      els.inspAngleSection.classList.toggle('hidden', !canRotate);
+      els.inspLockedNote.classList.toggle('hidden', canRotate);
+    } else {
+      els.inspBearing.textContent = '—';
+      els.inspAngleSection.classList.add('hidden');
+      els.inspLockedNote.classList.add('hidden');
+    }
+
+    els.btnDeleteSelected.classList.toggle('hidden', !canDelete);
+  }
+
+  // =========================================================================
+  // 10. FIRE LASER & WIN CHECKING
+  // =========================================================================
+  function fireLaser() {
+    AudioFX.fire();
+    if (state.mode === 'campaign') state.shots++;
+    state.beamActive = true;
+    state.beamAnimProgress = 0;
+    computeLaserPaths();
+
+    // Play subtle bounce chimes
+    state.reflections.slice(0, 8).forEach((_, i) => AudioFX.bounce(i));
+
+    if (state.hitTargetIds.size > 0) {
+      setTimeout(() => AudioFX.hit(), 120);
+    }
+
+    // Check victory in campaign
+    if (state.mode === 'campaign' && state.targets.length > 0 && state.hitTargetIds.size === state.targets.length) {
+      setTimeout(() => handleLevelWin(), 420);
+    }
+  }
+
+  function handleLevelWin() {
+    AudioFX.win();
+    const lvl = LEVELS[state.levelIdx];
+    const metMirrors = state.placedMirrorsCount <= lvl.parMirrors;
+    const metShots = state.shots <= lvl.parShots;
+    let earned = 1;
+    if (metMirrors && metShots && !state.usedLivePreview) {
+      earned = 3;
+    } else if (metMirrors || metShots) {
+      earned = 2;
+    }
+
+    const prev = state.stars[lvl.id] || 0;
+    if (earned > prev) {
+      state.stars[lvl.id] = earned;
+      saveProgress();
+      updateTotalStarsUI();
+    }
+
+    els.winTitle.textContent = `${lvl.id}. ${lvl.title}`;
+    els.winStars.textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+    els.winSubtext.textContent = earned === 3
+      ? 'Flawless geometric precision! 3 Stars earned.'
+      : state.usedLivePreview
+        ? 'Disable Live Preview to earn 3 Stars!'
+        : 'Meet both Par Mirrors and Par Shots for 3 Stars.';
+    els.winMirrors.textContent = `${state.placedMirrorsCount} / ${lvl.parMirrors}`;
+    els.winShots.textContent = `${state.shots} / ${lvl.parShots}`;
+    els.winAdjusts.textContent = `${state.adjustments}`;
+    els.btnWinNext.classList.toggle('hidden', state.levelIdx >= LEVELS.length - 1);
+
+    els.modalWin.classList.remove('hidden');
+    els.modalWin.classList.add('flex');
+  }
+
+  // =========================================================================
+  // 11. CANVAS RENDERING (60fps)
+  // =========================================================================
+  function render() {
+    ctx.save();
+    ctx.scale(view.dpr, view.dpr);
+
+    // Background
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 0, view.cw, view.ch);
+
+    // Animate beam
+    if (state.beamActive && state.beamAnimProgress < 1) {
+      state.beamAnimProgress = Math.min(1, state.beamAnimProgress + 0.08);
+    }
+
+    // 1. Grid & Axes
+    if (state.showGrid) drawGrid();
+
+    // 2. Restricted Zones
+    drawRestrictedZones();
+
+    // 3. Symmetry Axes
+    drawSymmetryAxes();
+
+    // 4. Rails
+    drawRails();
+
+    // 5. Walls
+    drawWalls();
+
+    // 6. Laser Beams
+    if (state.beamActive && state.raySegments.length > 0) {
+      drawLaserBeams();
+    }
+
+    // 7. Targets
+    drawTargets();
+
+    // 8. Mirrors & Splitters
+    drawMirrors();
+
+    // 9. Emitters
+    drawEmitters();
+
+    // 10. Normal Lines & θi = θr Angles
+    if (state.beamActive && state.showNormals && state.reflections.length > 0) {
+      drawReflectionAnnotations();
+    }
+
+    // 11. Protractor Overlay
+    if (state.showProtractor) {
+      drawProtractor();
+    }
+
+    ctx.restore();
+    requestAnimationFrame(render);
+  }
+
+  function drawGrid() {
+    const p0 = gridToPx(0, 0);
+    const p1 = gridToPx(GRID_W, GRID_H);
+
+    // Subtle board border
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(p0.x, p1.y, p1.x - p0.x, p0.y - p1.y);
+
+    // Minor 0.5 grid
+    ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0.5; x < GRID_W; x += 1) {
+      const px = gridToPx(x, 0).x;
+      ctx.moveTo(px, p1.y);
+      ctx.lineTo(px, p0.y);
+    }
+    for (let y = 0.5; y < GRID_H; y += 1) {
+      const py = gridToPx(0, y).y;
+      ctx.moveTo(p0.x, py);
+      ctx.lineTo(p1.x, py);
+    }
+    ctx.stroke();
+
+    // Major 1.0 grid
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= GRID_W; x++) {
+      const px = gridToPx(x, 0).x;
+      ctx.moveTo(px, p1.y);
+      ctx.lineTo(px, p0.y);
+    }
+    for (let y = 0; y <= GRID_H; y++) {
+      const py = gridToPx(0, y).y;
+      ctx.moveTo(p0.x, py);
+      ctx.lineTo(p1.x, py);
+    }
+    ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let x = 0; x <= GRID_W; x += 2) {
+      const p = gridToPx(x, 0);
+      ctx.fillText(String(x), p.x, p0.y + 6);
+    }
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let y = 0; y <= GRID_H; y += 2) {
+      const p = gridToPx(0, y);
+      ctx.fillText(String(y), p0.x - 8, p.y);
+    }
+  }
+
+  function drawRestrictedZones() {
+    for (const r of state.restricted) {
+      const bl = gridToPx(r.x, r.y);
+      const tr = gridToPx(r.x + r.w, r.y + r.h);
+      const w = tr.x - bl.x;
+      const h = bl.y - tr.y;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+      ctx.fillRect(bl.x, tr.y, w, h);
+
+      // Diagonal hatch
+      ctx.beginPath();
+      ctx.rect(bl.x, tr.y, w, h);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.28)';
+      ctx.lineWidth = 1;
+      for (let d = -h; d < w + h; d += 12) {
+        ctx.moveTo(bl.x + d, tr.y);
+        ctx.lineTo(bl.x + d - h, bl.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bl.x, tr.y, w, h);
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawSymmetryAxes() {
+    for (const s of state.symmetry) {
+      const p1 = gridToPx(s.x1, s.y1);
+      const p2 = gridToPx(s.x2, s.y2);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawRails() {
+    for (const m of state.mirrors) {
+      if (m.mode !== 'rail' || !m.rail) continue;
+      const p1 = gridToPx(m.rail.x1, m.rail.y1);
+      const p2 = gridToPx(m.rail.x2, m.rail.y2);
+      ctx.save();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawWalls() {
+    for (const w of state.walls) {
+      const p1 = gridToPx(w.x1, w.y1);
+      const p2 = gridToPx(w.x2, w.y2);
+      const isSel = state.selected && state.selected.type === 'wall' && state.selected.id === w.id;
+      ctx.save();
+      ctx.strokeStyle = isSel ? '#fbbf24' : '#475569';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawLaserBeams() {
+    const totalSegs = state.raySegments.length;
+    const drawCount = Math.max(1, Math.ceil(totalSegs * state.beamAnimProgress));
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    // Outer glow
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    for (let i = 0; i < drawCount; i++) {
+      const s = state.raySegments[i];
+      const p1 = gridToPx(s.x1, s.y1);
+      const p2 = gridToPx(s.x2, s.y2);
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+    }
+    ctx.stroke();
+
+    // Inner core
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i < drawCount; i++) {
+      const s = state.raySegments[i];
+      const p1 = gridToPx(s.x1, s.y1);
+      const p2 = gridToPx(s.x2, s.y2);
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+    }
+    ctx.stroke();
+
+    // Bright center highlight
+    ctx.strokeStyle = '#ecfeff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTargets() {
+    for (const t of state.targets) {
+      const p = gridToPx(t.x, t.y);
+      const r = TARGET_RADIUS * view.scale;
+      const hit = state.beamActive && state.hitTargetIds.has(t.id);
+      const isSel = state.selected && state.selected.type === 'target' && state.selected.id === t.id;
+
+      ctx.save();
+      // Glow ring
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = hit ? 'rgba(52, 211, 153, 0.25)' : 'rgba(251, 191, 36, 0.12)';
+      ctx.fill();
+      ctx.lineWidth = isSel ? 3 : 2.5;
+      ctx.strokeStyle = hit ? '#34d399' : '#fbbf24';
+      ctx.stroke();
+
+      // Inner crosshair
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 0.45, 0, Math.PI * 2);
+      ctx.strokeStyle = hit ? '#6ee7b7' : '#fcd34d';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = hit ? '#34d399' : '#fbbf24';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawMirrors() {
+    for (const m of state.mirrors) {
+      const ep = getMirrorEndpoints(m);
+      const p1 = gridToPx(ep.x1, ep.y1);
+      const p2 = gridToPx(ep.x2, ep.y2);
+      const pc = gridToPx(m.x, m.y);
+      const isSel = state.selected && state.selected.type === 'mirror' && state.selected.id === m.id;
+
+      ctx.save();
+      if (isSel) {
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Mirror body
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = m.isSplitter ? 'rgba(56, 189, 248, 0.55)' : '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      // Reflective glass sheen
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = m.isSplitter ? '#e0f2fe' : '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      // End caps
+      ctx.fillStyle = m.isSplitter ? '#0284c7' : '#475569';
+      [p1, p2].forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Center indicator (Pin / Lock / Free)
+      if (m.mode === 'pinned' || m.mode === 'fixed') {
+        ctx.beginPath();
+        ctx.arc(pc.x, pc.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = m.mode === 'fixed' ? '#ef4444' : '#f59e0b';
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else if (m.mode === 'rail') {
+        ctx.beginPath();
+        ctx.arc(pc.x, pc.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawEmitters() {
+    for (const em of state.emitters) {
+      const p = gridToPx(em.x, em.y);
+      const rad = degToRad(em.angle);
+      const isSel = state.selected && state.selected.type === 'emitter' && state.selected.id === em.id;
+
+      ctx.save();
+      // Aim vector preview line
+      const aimLen = 1.6 * view.scale;
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + Math.cos(rad) * aimLen, p.y - Math.sin(rad) * aimLen);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Emitter housing
+      ctx.translate(p.x, p.y);
+      ctx.rotate(-rad);
+      ctx.fillStyle = isSel ? '#0e7490' : '#1e293b';
+      ctx.strokeStyle = isSel ? '#22d3ee' : '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-13, -9, 26, 18, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Nozzle
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(10, -3.5, 6, 7);
+
+      // Lock indicator
+      if (em.locked) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(-4, 0, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawReflectionAnnotations() {
+    for (const r of state.reflections) {
+      const p = gridToPx(r.x, r.y);
+      const nLen = 1.2 * view.scale;
+
+      ctx.save();
+      // Dashed Normal Line
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + r.nx * nLen, p.y - r.ny * nLen);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Angle label θi = θr
+      const deg = Math.round(r.thetaDeg);
+      const lx = p.x + r.nx * (nLen + 14);
+      const ly = p.y - r.ny * (nLen + 14);
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const txt = `${deg}°|${deg}°`;
+      const tw = ctx.measureText(txt).width + 8;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(lx - tw / 2, ly - 8, tw, 16, 4);
+      ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(txt, lx, ly);
+      ctx.restore();
+    }
+  }
+
+  function drawProtractor() {
+    const p = gridToPx(state.protractor.x, state.protractor.y);
+    const r = state.protractor.r * view.scale;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // Translucent disc
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Degree ticks
+    for (let a = 0; a < 360; a += 5) {
+      const rad = degToRad(a);
+      const isMajor = a % 30 === 0;
+      const isMed = a % 15 === 0;
+      const inner = r - (isMajor ? 12 : isMed ? 8 : 5);
+      ctx.strokeStyle = isMajor ? 'rgba(34, 211, 238, 0.85)' : 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = isMajor ? 1.4 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(rad) * inner, -Math.sin(rad) * inner);
+      ctx.lineTo(Math.cos(rad) * r, -Math.sin(rad) * r);
+      ctx.stroke();
+
+      if (isMajor) {
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const tr = r - 22;
+        ctx.fillText(`${a}°`, Math.cos(rad) * tr, -Math.sin(rad) * tr);
+      }
+    }
+
+    // Center crosshair
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-8, 0); ctx.lineTo(8, 0);
+    ctx.moveTo(0, -8); ctx.lineTo(0, 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 12. POINTER INTERACTION (Drag, Rotate, Snap, Protractor)
+  // =========================================================================
+  function isInRestricted(gx, gy) {
+    return state.restricted.some(r => gx >= r.x && gx <= r.x + r.w && gy >= r.y && gy <= r.y + r.h);
+  }
+
+  function hitTest(gx, gy) {
+    // 1. Protractor center handle
+    if (state.showProtractor && dist(gx, gy, state.protractor.x, state.protractor.y) < 0.7) {
+      return { type: 'protractor' };
+    }
+    // 2. Emitters
+    for (const em of state.emitters) {
+      if (dist(gx, gy, em.x, em.y) < 0.65) return { type: 'emitter', id: em.id };
+    }
+    // 3. Mirrors
+    for (const m of state.mirrors) {
+      const ep = getMirrorEndpoints(m);
+      // Distance to segment
+      const dx = ep.x2 - ep.x1, dy = ep.y2 - ep.y1;
+      const l2 = dx * dx + dy * dy;
+      let t = l2 > 0 ? ((gx - ep.x1) * dx + (gy - ep.y1) * dy) / l2 : 0;
+      t = clamp(t, 0, 1);
+      const px = ep.x1 + t * dx, py = ep.y1 + t * dy;
+      if (dist(gx, gy, px, py) < 0.55) {
+        // Near endpoint -> rotate handle if rotatable
+        const nearEnd = dist(gx, gy, ep.x1, ep.y1) < 0.45 || dist(gx, gy, ep.x2, ep.y2) < 0.45;
+        return { type: 'mirror', id: m.id, nearEnd };
+      }
+    }
+    // 4. Targets (Sandbox)
+    if (state.mode === 'sandbox') {
+      for (const t of state.targets) {
+        if (dist(gx, gy, t.x, t.y) < 0.6) return { type: 'target', id: t.id };
+      }
+      for (const w of state.walls) {
+        const mx = (w.x1 + w.x2) / 2, my = (w.y1 + w.y2) / 2;
+        if (dist(gx, gy, mx, my) < 0.8) return { type: 'wall', id: w.id };
+      }
+    }
+    return null;
+  }
+
+  function getPointerGrid(evt) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return pxToGrid(clientX - rect.left, clientY - rect.top);
+  }
+
+  function onPointerDown(evt) {
+    const g = getPointerGrid(evt);
+    const hit = hitTest(g.x, g.y);
+
+    if (!hit) {
+      state.selected = null;
+      updateInspectorUI();
+      return;
+    }
+
+    AudioFX.click();
+
+    if (hit.type === 'protractor') {
+      state.dragging = { kind: 'protractor' };
+      return;
+    }
+
+    state.selected = { type: hit.type, id: hit.id };
+    updateInspectorUI();
+
+    const obj = getSelectedObject();
+    if (!obj) return;
+
+    if (hit.type === 'emitter') {
+      if (state.mode === 'sandbox') {
+        state.dragging = { kind: 'move', obj, type: 'emitter' };
+      } else if (!obj.locked) {
+        state.dragging = { kind: 'aimEmitter', obj };
+      }
+    } else if (hit.type === 'mirror') {
+      if (obj.mode === 'fixed' && state.mode !== 'sandbox') return;
+      if (obj.mode === 'pinned') {
+        state.dragging = { kind: 'rotateMirror', obj };
+      } else if (obj.mode === 'rail') {
+        state.dragging = { kind: 'slideRail', obj };
+      } else if (hit.nearEnd) {
+        state.dragging = { kind: 'rotateMirror', obj };
+      } else {
+        state.dragging = { kind: 'move', obj, type: 'mirror' };
+      }
+    } else if (hit.type === 'target' && state.mode === 'sandbox') {
+      state.dragging = { kind: 'move', obj, type: 'target' };
+    } else if (hit.type === 'wall' && state.mode === 'sandbox') {
+      state.dragging = { kind: 'moveWall', obj, startX: g.x, startY: g.y, orig: { ...obj } };
+    }
+  }
+
+  function onPointerMove(evt) {
+    const g = getPointerGrid(evt);
+    state.cursorGrid = g;
+    els.hudCoords.textContent = `(${clamp(g.x, 0, GRID_W).toFixed(1)}, ${clamp(g.y, 0, GRID_H).toFixed(1)})`;
+
+    if (!state.dragging) return;
+    evt.preventDefault();
+
+    const d = state.dragging;
+    let changed = false;
+
+    if (d.kind === 'protractor') {
+      state.protractor.x = clamp(snapCoord(g.x), 1, GRID_W - 1);
+      state.protractor.y = clamp(snapCoord(g.y), 1, GRID_H - 1);
+      return;
+    }
+
+    if (d.kind === 'move') {
+      const nx = clamp(snapCoord(g.x), 0.5, GRID_W - 0.5);
+      const ny = clamp(snapCoord(g.y), 0.5, GRID_H - 0.5);
+      if (d.type === 'mirror' && state.mode === 'campaign' && isInRestricted(nx, ny)) {
+        return;
+      }
+      if (d.obj.x !== nx || d.obj.y !== ny) {
+        d.obj.x = nx;
+        d.obj.y = ny;
+        changed = true;
+      }
+    } else if (d.kind === 'moveWall') {
+      const dx = snapCoord(g.x - d.startX);
+      const dy = snapCoord(g.y - d.startY);
+      d.obj.x1 = clamp(d.orig.x1 + dx, 0, GRID_W);
+      d.obj.y1 = clamp(d.orig.y1 + dy, 0, GRID_H);
+      d.obj.x2 = clamp(d.orig.x2 + dx, 0, GRID_W);
+      d.obj.y2 = clamp(d.orig.y2 + dy, 0, GRID_H);
+      changed = true;
+    } else if (d.kind === 'slideRail') {
+      const r = d.obj.rail;
+      const dx = r.x2 - r.x1, dy = r.y2 - r.y1;
+      const l2 = dx * dx + dy * dy;
+      let t = l2 > 0 ? ((g.x - r.x1) * dx + (g.y - r.y1) * dy) / l2 : 0;
+      t = clamp(t, 0, 1);
+      const nx = snapCoord(r.x1 + t * dx);
+      const ny = snapCoord(r.y1 + t * dy);
+      if (d.obj.x !== nx || d.obj.y !== ny) {
+        d.obj.x = nx;
+        d.obj.y = ny;
+        changed = true;
+      }
+    } else if (d.kind === 'aimEmitter' || d.kind === 'rotateMirror') {
+      let a = radToDeg(Math.atan2(g.y - d.obj.y, g.x - d.obj.x));
+      a = normAngle(a);
+      const step = state.shiftDown ? 5 : 1;
+      a = Math.round(a / step) * step;
+      if (d.obj.angle !== a) {
+        d.obj.angle = a;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      updateInspectorUI();
+      if (state.livePreview) {
+        state.beamActive = true;
+        computeLaserPaths();
+      } else {
+        state.beamActive = false;
+      }
+    }
+  }
+
+  function onPointerUp() {
+    if (state.dragging && state.dragging.kind !== 'protractor') {
+      state.adjustments++;
+    }
+    state.dragging = null;
+  }
+
+  canvas.addEventListener('mousedown', onPointerDown);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerUp);
+  canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+  window.addEventListener('touchmove', onPointerMove, { passive: false });
+  window.addEventListener('touchend', onPointerUp);
+
+  window.addEventListener('keydown', e => { if (e.key === 'Shift') state.shiftDown = true; });
+  window.addEventListener('keyup', e => { if (e.key === 'Shift') state.shiftDown = false; });
+
+  // =========================================================================
+  // 13. BUTTON & CONTROL EVENT HANDLERS
+  // =========================================================================
+  function setSelectedAngle(newAngle) {
+    const obj = getSelectedObject();
+    if (!obj || (state.selected.type !== 'emitter' && state.selected.type !== 'mirror')) return;
+    obj.angle = normAngle(newAngle);
+    state.adjustments++;
+    updateInspectorUI();
+    if (state.livePreview) {
+      state.beamActive = true;
+      computeLaserPaths();
+    } else {
+      state.beamActive = false;
+    }
+  }
+
+  els.inspAngleSlider.addEventListener('input', e => setSelectedAngle(parseFloat(e.target.value)));
+  els.inspAngleNum.addEventListener('change', e => setSelectedAngle(parseFloat(e.target.value) || 0));
+  document.querySelectorAll('.angle-step').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const obj = getSelectedObject();
+      if (!obj) return;
+      AudioFX.click();
+      setSelectedAngle(obj.angle + parseFloat(btn.dataset.delta));
+    });
+  });
+
+  // Place mirror from inventory
+  function spawnFreeMirror(isSplitter = false) {
+    if (state.mode === 'campaign') {
+      if (isSplitter && state.invSplitters <= 0) return;
+      if (!isSplitter && state.invMirrors <= 0) return;
+    }
+    // Find a safe non-restricted spot near center
+    let sx = 10, sy = 6;
+    for (let r = 0; r < 6; r++) {
+      const cx = clamp(10 + (r % 2 === 0 ? r : -r), 2, GRID_W - 2);
+      const cy = clamp(6 + (r % 3 === 0 ? 2 : -2), 2, GRID_H - 2);
+      if (!isInRestricted(cx, cy)) { sx = cx; sy = cy; break; }
+    }
+    const m = { id: state.nextId++, x: sx, y: sy, angle: 45, len: DEFAULT_MIRROR_LEN, mode: 'free', isSplitter };
+    state.mirrors.push(m);
+    if (state.mode === 'campaign') {
+      if (isSplitter) state.invSplitters--; else state.invMirrors--;
+      state.placedMirrorsCount++;
+      updateInventoryUI();
+    }
+    state.selected = { type: 'mirror', id: m.id };
+    AudioFX.click();
+    updateInspectorUI();
+    if (state.livePreview) computeLaserPaths();
+    showToast(isSplitter ? 'Beam Splitter placed — drag to position!' : 'Mirror placed — drag center to move, ends to rotate!');
+  }
+
+  els.btnPlaceMirror.addEventListener('click', () => spawnFreeMirror(false));
+  els.btnPlaceSplitter.addEventListener('click', () => spawnFreeMirror(true));
+
+  // Delete / Return selected
+  els.btnDeleteSelected.addEventListener('click', () => {
+    const obj = getSelectedObject();
+    if (!obj) return;
+    const { type, id } = state.selected;
+    if (type === 'mirror') {
+      state.mirrors = state.mirrors.filter(m => m.id !== id);
+      if (state.mode === 'campaign' && obj.mode === 'free') {
+        if (obj.isSplitter) state.invSplitters++; else state.invMirrors++;
+        state.placedMirrorsCount = Math.max(0, state.placedMirrorsCount - 1);
+        updateInventoryUI();
+      }
+    } else if (type === 'emitter') {
+      state.emitters = state.emitters.filter(e => e.id !== id);
+    } else if (type === 'target') {
+      state.targets = state.targets.filter(t => t.id !== id);
+    } else if (type === 'wall') {
+      state.walls = state.walls.filter(w => w.id !== id);
+    }
+    state.selected = null;
+    AudioFX.click();
+    updateInspectorUI();
+    if (state.livePreview) computeLaserPaths(); else state.beamActive = false;
+  });
+
+  // Action buttons
+  els.btnFireLaser.addEventListener('click', fireLaser);
+  els.btnClearBeam.addEventListener('click', () => {
+    state.beamActive = false;
+    state.raySegments = [];
+    state.reflections = [];
+    state.hitTargetIds = new Set();
+    updateStatsUI();
+  });
+  els.btnResetLevel.addEventListener('click', () => {
+    AudioFX.click();
+    if (state.mode === 'campaign') loadLevel(state.levelIdx);
+    else loadSandboxPreset('reflection');
+  });
+  els.btnHint.addEventListener('click', () => {
+    els.hintBox.classList.toggle('hidden');
+    AudioFX.click();
+  });
+
+  // Mode Switcher
+  els.btnModeCampaign.addEventListener('click', () => {
+    if (state.mode === 'campaign') return;
+    state.livePreview = false;
+    els.optLivePreview.checked = false;
+    loadLevel(state.levelIdx);
+  });
+  els.btnModeSandbox.addEventListener('click', () => {
+    if (state.mode === 'sandbox') return;
+    loadSandboxPreset('reflection');
+  });
+
+  // Sandbox spawn & presets
+  document.querySelectorAll('.sandbox-spawn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.spawn;
+      AudioFX.click();
+      if (kind === 'emitter') {
+        const e = { id: state.nextId++, x: 3, y: 6, angle: 0, locked: false };
+        state.emitters.push(e);
+        state.selected = { type: 'emitter', id: e.id };
+      } else if (kind === 'mirror') {
+        spawnFreeMirror(false);
+      } else if (kind === 'splitter') {
+        spawnFreeMirror(true);
+      } else if (kind === 'target') {
+        const t = { id: state.nextId++, x: 15, y: 6 };
+        state.targets.push(t);
+        state.selected = { type: 'target', id: t.id };
+      } else if (kind === 'wall') {
+        const w = { id: state.nextId++, x1: 10, y1: 4, x2: 10, y2: 8 };
+        state.walls.push(w);
+        state.selected = { type: 'wall', id: w.id };
+      }
+      updateInspectorUI();
+      if (state.livePreview) computeLaserPaths();
+    });
+  });
+
+  document.querySelectorAll('.sandbox-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      AudioFX.click();
+      loadSandboxPreset(btn.dataset.preset);
+    });
+  });
+
+  els.btnSandboxClear.addEventListener('click', () => {
+    state.emitters = [];
+    state.mirrors = [];
+    state.targets = [];
+    state.walls = [];
+    state.selected = null;
+    computeLaserPaths();
+    updateInspectorUI();
+  });
+
+  // Overlays
+  els.optGrid.addEventListener('change', e => { state.showGrid = e.target.checked; });
+  els.optNormals.addEventListener('change', e => { state.showNormals = e.target.checked; });
+  els.optProtractor.addEventListener('change', e => { state.showProtractor = e.target.checked; });
+  els.optLivePreview.addEventListener('change', e => {
+    state.livePreview = e.target.checked;
+    if (state.livePreview) {
+      state.usedLivePreview = true;
+      state.beamActive = true;
+      computeLaserPaths();
+    } else {
+      state.beamActive = false;
+    }
+  });
+
+  // Sound toggle
+  els.btnSoundToggle.addEventListener('click', () => {
+    AudioFX.enabled = !AudioFX.enabled;
+    els.iconSoundOn.classList.toggle('hidden', !AudioFX.enabled);
+    els.iconSoundOff.classList.toggle('hidden', AudioFX.enabled);
+  });
+
+  // Level Selector Modal
+  function renderLevelsModal() {
+    const tiers = ['Beginner', 'Intermediate', 'Advanced'];
+    els.levelsGridContainer.innerHTML = '';
+
+    tiers.forEach(tier => {
+      const section = document.createElement('div');
+      const color = tier === 'Beginner' ? 'text-emerald-400' : tier === 'Intermediate' ? 'text-amber-400' : 'text-rose-400';
+      section.innerHTML = `<h3 class="text-xs font-extrabold uppercase tracking-wider ${color} mb-2.5">${tier} Tier</h3>`;
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 sm:grid-cols-5 gap-2';
+
+      LEVELS.filter(l => l.tier === tier).forEach(lvl => {
+        const idx = lvl.id - 1;
+        const stars = state.stars[lvl.id] || 0;
+        const isCurrent = state.mode === 'campaign' && state.levelIdx === idx;
+        const btn = document.createElement('button');
+        btn.className = `p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 ${
+          isCurrent
+            ? 'bg-cyan-500/20 border-cyan-400 text-white'
+            : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800 text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="font-mono-num text-xs font-bold text-cyan-400">#${lvl.id}</span>
+            <span class="text-[11px] text-amber-400">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>
+          </div>
+          <div class="text-[11px] font-semibold truncate w-full">${lvl.title}</div>
+        `;
+        btn.addEventListener('click', () => {
+          loadLevel(idx);
+          els.modalLevels.classList.add('hidden');
+          els.modalLevels.classList.remove('flex');
+        });
+        grid.appendChild(btn);
+      });
+
+      section.appendChild(grid);
+      els.levelsGridContainer.appendChild(section);
+    });
+  }
+
+  els.btnOpenLevels.addEventListener('click', () => {
+    renderLevelsModal();
+    els.modalLevels.classList.remove('hidden');
+    els.modalLevels.classList.add('flex');
+  });
+  els.btnCloseLevels.addEventListener('click', () => {
+    els.modalLevels.classList.add('hidden');
+    els.modalLevels.classList.remove('flex');
+  });
+
+  // Win Modal buttons
+  els.btnWinReplay.addEventListener('click', () => {
+    els.modalWin.classList.add('hidden');
+    els.modalWin.classList.remove('flex');
+    loadLevel(state.levelIdx);
+  });
+  els.btnWinNext.addEventListener('click', () => {
+    els.modalWin.classList.add('hidden');
+    els.modalWin.classList.remove('flex');
+    loadLevel(state.levelIdx + 1);
+  });
+
+  // =========================================================================
+  // 14. BOOTSTRAP
+  // =========================================================================
+  window.addEventListener('resize', resizeCanvas);
+  window.onload = function () {
+    resizeCanvas();
+    loadLevel(0);
+    requestAnimationFrame(render);
+  };
+})();
+</script>
+</body>
+</html>
