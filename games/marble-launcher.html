@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Marble Launcher — Interactive Linear Equations Game</title>
+  <style>
+    /* ==========================================================================
+       1. SCOPED CSS & CONFIGURABLE DESIGN TOKENS
+       All styles are scoped to #marble-launcher-root to allow safe embedding
+       into any external website without leaking styles.
+       ========================================================================== */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    #marble-launcher-root {
+      --ml-bg: #0f172a;
+      --ml-surface: #1e293b;
+      --ml-surface-2: #334155;
+      --ml-border: #475569;
+      --ml-text: #f8fafc;
+      --ml-text-muted: #94a3b8;
+      --ml-accent: #38bdf8;
+      --ml-accent-hover: #0ea5e9;
+      --ml-success: #22c55e;
+      --ml-warning: #f59e0b;
+      --ml-danger: #ef4444;
+      --ml-purple: #a855f7;
+      --ml-grid-bg: #0b1120;
+      --ml-grid-line: rgba(148, 163, 184, 0.14);
+      --ml-grid-major: rgba(148, 163, 184, 0.28);
+      --ml-axis-line: rgba(248, 250, 252, 0.65);
+      --ml-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --ml-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ml-radius: 12px;
+      --ml-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+
+      font-family: var(--ml-font);
+      color: var(--ml-text);
+      background: var(--ml-bg);
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    #marble-launcher-root *,
+    #marble-launcher-root *::before,
+    #marble-launcher-root *::after {
+      box-sizing: border-box;
+    }
+
+    /* Buttons */
+    #marble-launcher-root button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--ml-text);
+      background: var(--ml-surface-2);
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      min-height: 42px;
+      touch-action: manipulation;
+    }
+
+    #marble-launcher-root button:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+
+    #marble-launcher-root button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    #marble-launcher-root button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #marble-launcher-root .ml-btn-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #082f49;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    #marble-launcher-root .ml-btn-success {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #052e16;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
+    }
+
+    #marble-launcher-root .ml-btn-warning {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #451a03;
+    }
+
+    #marble-launcher-root .ml-btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #ffffff;
+    }
+
+    #marble-launcher-root .ml-btn-ghost {
+      background: transparent;
+      border: 1px solid var(--ml-border);
+      color: var(--ml-text);
+    }
+
+    #marble-launcher-root .ml-btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      min-height: 36px;
+    }
+
+    #marble-launcher-root .ml-btn-icon {
+      padding: 8px;
+      min-width: 40px;
+      min-height: 40px;
+    }
+
+    /* Screens */
+    #marble-launcher-root .ml-screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--ml-bg);
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    #marble-launcher-root .ml-screen.ml-active {
+      display: flex;
+    }
+
+    /* Start Screen */
+    #marble-launcher-root .ml-start-wrap {
+      margin: auto;
+      max-width: 680px;
+      width: 100%;
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #marble-launcher-root .ml-logo-badge {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(14, 165, 233, 0.4);
+    }
+
+    #marble-launcher-root .ml-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #marble-launcher-root .ml-subtitle {
+      margin: 0;
+      color: var(--ml-text-muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    #marble-launcher-root .ml-start-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--ml-surface);
+      padding: 12px 20px;
+      border-radius: var(--ml-radius);
+      border: 1px solid var(--ml-border);
+      font-size: 0.9rem;
+    }
+
+    #marble-launcher-root .ml-start-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Level Select Screen */
+    #marble-launcher-root .ml-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--ml-surface);
+      border-bottom: 1px solid var(--ml-border);
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    #marble-launcher-root .ml-page-content {
+      padding: 20px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    #marble-launcher-root .ml-tier-section {
+      background: var(--ml-surface);
+      border: 1px solid var(--ml-border);
+      border-radius: var(--ml-radius);
+      padding: 16px;
+    }
+
+    #marble-launcher-root .ml-tier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #marble-launcher-root .ml-tier-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    #marble-launcher-root .ml-tier-beginner { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    #marble-launcher-root .ml-tier-intermediate { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    #marble-launcher-root .ml-tier-advanced { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    #marble-launcher-root .ml-level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    #marble-launcher-root .ml-level-card {
+      background: var(--ml-bg);
+      border: 1px solid var(--ml-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    #marble-launcher-root .ml-level-card:hover {
+      border-color: var(--ml-accent);
+      transform: translateY(-2px);
+    }
+
+    #marble-launcher-root .ml-level-card.ml-completed {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    #marble-launcher-root .ml-level-num {
+      font-size: 0.78rem;
+      color: var(--ml-text-muted);
+      font-weight: 700;
+    }
+
+    #marble-launcher-root .ml-level-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ml-text);
+      line-height: 1.25;
+    }
+
+    #marble-launcher-root .ml-stars-row {
+      color: #facc15;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+    }
+
+    /* Main Game Workspace */
+    #marble-launcher-root .ml-game-layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #marble-launcher-root .ml-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--ml-surface);
+      border-bottom: 1px solid var(--ml-border);
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+
+    #marble-launcher-root .ml-topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #marble-launcher-root .ml-level-pill {
+      background: var(--ml-bg);
+      border: 1px solid var(--ml-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Canvas Stage */
+    #marble-launcher-root .ml-stage-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--ml-grid-bg);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    #marble-launcher-root .ml-canvas-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #marble-launcher-root canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #marble-launcher-root .ml-objective-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--ml-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--ml-text);
+      pointer-events: none;
+      max-width: 92%;
+      text-align: center;
+      backdrop-filter: blur(4px);
+      z-index: 3;
+    }
+
+    #marble-launcher-root .ml-coord-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--ml-border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: var(--ml-mono);
+      font-size: 0.82rem;
+      color: var(--ml-accent);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    #marble-launcher-root .ml-stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--ml-surface);
+      border-top: 1px solid var(--ml-border);
+      flex-wrap: wrap;
+    }
+
+    /* Equation Editor Sidebar */
+    #marble-launcher-root .ml-sidebar {
+      width: 370px;
+      max-width: 100%;
+      background: var(--ml-surface);
+      border-left: 1px solid var(--ml-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #marble-launcher-root .ml-sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--ml-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #marble-launcher-root .ml-equations-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #marble-launcher-root .ml-eq-card {
+      background: var(--ml-bg);
+      border: 1px solid var(--ml-border);
+      border-left-width: 5px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #marble-launcher-root .ml-eq-card.ml-eq-invalid {
+      border-color: var(--ml-danger);
+    }
+
+    #marble-launcher-root .ml-eq-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #marble-launcher-root .ml-eq-input {
+      flex: 1;
+      background: var(--ml-surface);
+      border: 1px solid var(--ml-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--ml-text);
+      font-family: var(--ml-mono);
+      font-size: 0.95rem;
+      min-width: 0;
+    }
+
+    #marble-launcher-root .ml-eq-input:focus {
+      outline: 2px solid var(--ml-accent);
+      border-color: transparent;
+    }
+
+    #marble-launcher-root .ml-eq-error {
+      color: #fca5a5;
+      font-size: 0.78rem;
+      margin-top: -4px;
+    }
+
+    #marble-launcher-root .ml-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    #marble-launcher-root .ml-slider-label {
+      width: 68px;
+      color: var(--ml-text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    #marble-launcher-root .ml-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--ml-accent);
+      height: 24px;
+      cursor: pointer;
+    }
+
+    #marble-launcher-root .ml-step-btn {
+      min-width: 30px;
+      min-height: 30px;
+      padding: 0;
+      font-size: 0.95rem;
+      border-radius: 6px;
+    }
+
+    #marble-launcher-root .ml-domain-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--ml-text-muted);
+      background: rgba(30, 41, 59, 0.65);
+      padding: 6px 8px;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+
+    #marble-launcher-root .ml-domain-input {
+      width: 56px;
+      background: var(--ml-bg);
+      border: 1px solid var(--ml-border);
+      color: var(--ml-text);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-family: var(--ml-mono);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    /* Sandbox Toolbar */
+    #marble-launcher-root .ml-sandbox-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--ml-border);
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    #marble-launcher-root .ml-sandbox-bar.ml-active {
+      display: flex;
+    }
+
+    #marble-launcher-root .ml-tool-btn.ml-selected {
+      background: var(--ml-accent);
+      color: #082f49;
+    }
+
+    /* Hint Box */
+    #marble-launcher-root .ml-hint-box {
+      margin: 0 12px 12px;
+      padding: 10px 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #fde68a;
+      display: none;
+    }
+
+    #marble-launcher-root .ml-hint-box.ml-active {
+      display: block;
+    }
+
+    /* Modals */
+    #marble-launcher-root .ml-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 16px;
+    }
+
+    #marble-launcher-root .ml-modal-backdrop.ml-active {
+      display: flex;
+    }
+
+    #marble-launcher-root .ml-modal {
+      background: var(--ml-surface);
+      border: 1px solid var(--ml-border);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: var(--ml-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+
+    #marble-launcher-root .ml-modal h2 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    #marble-launcher-root .ml-modal p {
+      margin: 0;
+      color: var(--ml-text-muted);
+      line-height: 1.5;
+    }
+
+    #marble-launcher-root .ml-modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    #marble-launcher-root .ml-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--ml-bg);
+      border-radius: 10px;
+      border: 1px solid var(--ml-border);
+      text-align: left;
+    }
+
+    /* Progress Bar */
+    #marble-launcher-root .ml-progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--ml-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--ml-border);
+    }
+
+    #marble-launcher-root .ml-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Tutorial Banner */
+    #marble-launcher-root .ml-tutorial-card {
+      position: absolute;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid var(--ml-accent);
+      border-radius: 14px;
+      padding: 14px 18px;
+      max-width: 440px;
+      width: 92%;
+      z-index: 15;
+      box-shadow: var(--ml-shadow);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #marble-launcher-root .ml-tutorial-card.ml-active {
+      display: flex;
+    }
+
+    /* Toast Notification */
+    #marble-launcher-root .ml-toast {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ml-surface-2);
+      border: 1px solid var(--ml-accent);
+      color: var(--ml-text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #marble-launcher-root .ml-toast.ml-show {
+      opacity: 1;
+    }
+
+    /* Responsive Mobile / Tablet Layout */
+    @media (max-width: 860px) {
+      #marble-launcher-root .ml-game-layout {
+        flex-direction: column;
+      }
+      #marble-launcher-root .ml-sidebar {
+        width: 100%;
+        height: 44%;
+        border-left: none;
+        border-top: 1px solid var(--ml-border);
+      }
+      #marble-launcher-root .ml-stage-panel {
+        height: 56%;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      #marble-launcher-root * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="marble-launcher-root" aria-label="Marble Launcher Mathematics Game"></div>
+
+  <script>
+  /**
+   * Marble Launcher — Self-Contained Educational Mathematics Game
+   * Encapsulated in an IIFE to prevent global namespace pollution.
+   * Public API: window.MarbleLauncher = { init, restart, pause, resume, destroy }
+   */
+  (function () {
+    'use strict';
+
+    /* ========================================================================
+       1. CONFIGURATION & CONSTANTS
+       ======================================================================== */
+    const CONFIG = {
+      X_MIN: -10,
+      X_MAX: 10,
+      Y_MIN: -8,
+      Y_MAX: 8,
+      PHYSICS_HZ: 120,
+      GRAVITY: -15.5,
+      MARBLE_RADIUS: 0.36,
+      STAR_RADIUS: 0.46,
+      WALL_RADIUS: 0.22,
+      BUMPER_RADIUS: 0.58,
+      HAZARD_RADIUS: 0.46,
+      PORTAL_RADIUS: 0.55,
+      MARBLES_PER_LAUNCHER: 3,
+      SPAWN_INTERVAL: 0.45,
+      LINE_STYLES: [
+        { color: '#38bdf8', dash: [], name: 'Solid Cyan' },
+        { color: '#f472b6', dash: [10, 5], name: 'Dashed Pink' },
+        { color: '#a3e635', dash: [4, 4], name: 'Dotted Lime' },
+        { color: '#fb923c', dash: [12, 4, 3, 4], name: 'Dash-Dot Orange' },
+        { color: '#c084fc', dash: [16, 6], name: 'Long-Dash Purple' }
+      ],
+      STORAGE_KEY: 'marble_launcher_save_v1'
+    };
+
+    /* ========================================================================
+       2. SAFE STORAGE MANAGER (localStorage with in-memory fallback)
+       ======================================================================== */
+    const StorageManager = (function () {
+      let memoryStore = null;
+
+      function defaultData() {
+        return {
+          completed: {}, // { levelId: { stars: 1..3, bestScore: number } }
+          soundEnabled: true,
+          reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          endlessSolved: 0,
+          lastLevelId: 1
+        };
+      }
+
+      function load() {
+        try {
+          const raw = window.localStorage.getItem(CONFIG.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return Object.assign(defaultData(), parsed);
+          }
+        } catch (e) {
+          // localStorage unavailable or blocked
+        }
+        return memoryStore ? Object.assign(defaultData(), memoryStore) : defaultData();
+      }
+
+      function save(data) {
+        memoryStore = JSON.parse(JSON.stringify(data));
+        try {
+          window.localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Fallback silently to memoryStore
+        }
+      }
+
+      function reset() {
+        const fresh = defaultData();
+        save(fresh);
+        return fresh;
+      }
+
+      return { load, save, reset };
+    })();
+
+    /* ========================================================================
+       3. PROCEDURAL WEB AUDIO ENGINE (Zero external audio assets)
+       ======================================================================== */
+    const AudioEngine = (function () {
+      let ctx = null;
+      let enabled = true;
+      const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+
+      function ensureContext() {
+        if (!enabled) return null;
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+        } catch (e) {
+          return null;
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration, type, gainVal, slideTo) {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(gainVal || 0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      return {
+        setEnabled(val) { enabled = !!val; },
+        isEnabled() { return enabled; },
+        star(index) {
+          const note = PENTATONIC[index % PENTATONIC.length];
+          playTone(note, 0.28, 'sine', 0.14, note * 1.02);
+        },
+        launch() {
+          playTone(220, 0.22, 'triangle', 0.12, 480);
+        },
+        clink() {
+          playTone(340 + Math.random() * 80, 0.06, 'sine', 0.04);
+        },
+        bumper() {
+          playTone(260, 0.16, 'sine', 0.14, 520);
+        },
+        portal() {
+          playTone(440, 0.22, 'sine', 0.11, 880);
+        },
+        hazard() {
+          playTone(180, 0.22, 'sawtooth', 0.1, 70);
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.35, 'triangle', 0.13), i * 95);
+          });
+        }
+      };
+    })();
+
+    /* ========================================================================
+       4. MATH PARSER & FORMATTER
+       Parses slope-intercept equations: y = mx + c {a <= x <= b}
+       Supports fractions (e.g., -2/3x), decimals, horizontal lines (y = 3),
+       implicit 1 (y = x, y = -x), and domain restrictions.
+       ======================================================================== */
+    const MathParser = (function () {
+      function parseNumberToken(str) {
+        if (!str) return NaN;
+        const clean = str.replace(/\s+/g, '');
+        if (clean.includes('/')) {
+          const parts = clean.split('/');
+          if (parts.length !== 2) return NaN;
+          const num = parseFloat(parts[0]);
+          const den = parseFloat(parts[1]);
+          if (!isFinite(num) || !isFinite(den) || den === 0) return NaN;
+          return num / den;
+        }
+        return parseFloat(clean);
+      }
+
+      function parseEquation(raw) {
+        const result = {
+          valid: false,
+          m: 0,
+          c: 0,
+          xMin: CONFIG.X_MIN,
+          xMax: CONFIG.X_MAX,
+          hasDomain: false,
+          error: ''
+        };
+        if (!raw || typeof raw !== 'string') {
+          result.error = 'Enter an equation like y = 0.5x + 2';
+          return result;
+        }
+
+        let str = raw.trim();
+        // Extract optional domain restriction { ... }
+        const domainMatch = str.match(/\{([^}]*)\}/);
+        if (domainMatch) {
+          const dStr = domainMatch[1].replace(/\s+/g, '').replace(/≤/g, '<=');
+          const rangeMatch = dStr.match(/^(-?\d*\.?\d+(?:\/\d+)?)<=?x<=?(-?\d*\.?\d+(?:\/\d+)?)$/i);
+          const gtMatch = dStr.match(/^x>=?(-?\d*\.?\d+(?:\/\d+)?)$/i);
+          const ltMatch = dStr.match(/^x<=?(-?\d*\.?\d+(?:\/\d+)?)$/i);
+
+          if (rangeMatch) {
+            const a = parseNumberToken(rangeMatch[1]);
+            const b = parseNumberToken(rangeMatch[2]);
+            if (!isFinite(a) || !isFinite(b) || a >= b) {
+              result.error = 'Domain must have min < max, e.g. {-4 <= x <= 5}';
+              return result;
+            }
+            result.xMin = Math.max(CONFIG.X_MIN, a);
+            result.xMax = Math.min(CONFIG.X_MAX, b);
+            result.hasDomain = true;
+          } else if (gtMatch) {
+            const a = parseNumberToken(gtMatch[1]);
+            if (!isFinite(a)) { result.error = 'Invalid domain bound'; return result; }
+            result.xMin = Math.max(CONFIG.X_MIN, a);
+            result.hasDomain = true;
+          } else if (ltMatch) {
+            const b = parseNumberToken(ltMatch[1]);
+            if (!isFinite(b)) { result.error = 'Invalid domain bound'; return result; }
+            result.xMax = Math.min(CONFIG.X_MAX, b);
+            result.hasDomain = true;
+          } else {
+            result.error = 'Use domain format {-4 <= x <= 5}';
+            return result;
+          }
+          str = str.replace(domainMatch[0], '').trim();
+        }
+
+        // Strip spaces and check y = ...
+        const compact = str.replace(/\s+/g, '').toLowerCase();
+        if (!compact.startsWith('y=')) {
+          result.error = 'Start with "y =", e.g. y = 0.5x + 1';
+          return result;
+        }
+        const rhs = compact.slice(2);
+        if (!rhs) {
+          result.error = 'Complete the right side of y =';
+          return result;
+        }
+
+        // Tokenize terms split by + or - (keeping sign)
+        const terms = rhs.match(/[+-]?[^+-]+/g);
+        if (!terms) {
+          result.error = 'Could not read expression';
+          return result;
+        }
+
+        let m = 0;
+        let c = 0;
+        for (let i = 0; i < terms.length; i++) {
+          const t = terms[i];
+          if (t.includes('x')) {
+            const coeffStr = t.replace('x', '');
+            let val;
+            if (coeffStr === '' || coeffStr === '+') val = 1;
+            else if (coeffStr === '-') val = -1;
+            else val = parseNumberToken(coeffStr);
+            if (!isFinite(val)) {
+              result.error = 'Invalid gradient near "' + t + '"';
+              return result;
+            }
+            m += val;
+          } else {
+            const val = parseNumberToken(t);
+            if (!isFinite(val)) {
+              result.error = 'Invalid number "' + t + '"';
+              return result;
+            }
+            c += val;
+          }
+        }
+
+        result.valid = true;
+        result.m = Math.round(m * 1000) / 1000;
+        result.c = Math.round(c * 1000) / 1000;
+        return result;
+      }
+
+      function formatNum(n) {
+        const rounded = Math.round(n * 100) / 100;
+        return Object.is(rounded, -0) ? '0' : String(rounded);
+      }
+
+      function formatEquation(m, c, hasDomain, xMin, xMax) {
+        const rm = Math.round(m * 100) / 100;
+        const rc = Math.round(c * 100) / 100;
+        let eq = 'y = ';
+        if (rm === 0) {
+          eq += formatNum(rc);
+        } else {
+          if (rm === 1) eq += 'x';
+          else if (rm === -1) eq += '-x';
+          else eq += formatNum(rm) + 'x';
+
+          if (rc > 0) eq += ' + ' + formatNum(rc);
+          else if (rc < 0) eq += ' - ' + formatNum(Math.abs(rc));
+        }
+        if (hasDomain) {
+          eq += ` {${formatNum(xMin)} <= x <= ${formatNum(xMax)}}`;
+        }
+        return eq;
+      }
+
+      return { parseEquation, formatEquation, formatNum };
+    })();
+
+    /* ========================================================================
+       5. 30 DISTINCT, MATHEMATICALLY VERIFIED SOLVABLE LEVELS
+       Organised into Beginner (1-10), Intermediate (11-20), Advanced (21-30).
+       ======================================================================== */
+    const LEVELS = [
+      // --- BEGINNER (1–10): Foundations ---
+      {
+        id: 1, tier: 'Beginner', title: 'First Roll',
+        objective: 'Adjust the gradient (m) and y-intercept (c) so the marble rolls through all 3 stars.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -7, y: 6 }],
+        stars: [{ x: -3, y: 2.5 }, { x: 1, y: 0.5 }, { x: 5, y: -1.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.2x + 3' }],
+        hints: [
+          'The stars go downhill from left to right, so you need a negative gradient (m < 0).',
+          'Try a gradient of m = -0.5 and a y-intercept of c = 0.5 (y = -0.5x + 0.5).'
+        ]
+      },
+      {
+        id: 2, tier: 'Beginner', title: 'Positive Climb',
+        objective: 'Roll marbles from right to left using a positive gradient.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: 7, y: 6 }],
+        stars: [{ x: 4, y: 2.5 }, { x: 0, y: 0.5 }, { x: -4, y: -1.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = 0.2x - 2' }],
+        hints: [
+          'A line going up from left to right has a positive gradient (m > 0), so marbles roll down to the left!',
+          'Try y = 0.5x + 0.'
+        ]
+      },
+      {
+        id: 3, tier: 'Beginner', title: 'Y-Intercept Shift',
+        objective: 'The gradient is already correct—shift the y-intercept (c) to catch the stars.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -6, y: 6 }],
+        stars: [{ x: -4, y: -1 }, { x: 0, y: -3 }, { x: 4, y: -5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 2' }],
+        hints: [
+          'Keep m = -0.5 and lower the y-intercept c so the line passes just below (0, -3).',
+          'Try y = -0.5x - 3.4.'
+        ]
+      },
+      {
+        id: 4, tier: 'Beginner', title: 'Steep Drop',
+        objective: 'Use a steeper negative gradient to dive through the stars.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -4, y: 7 }],
+        stars: [{ x: -2, y: 3 }, { x: 0, y: 0 }, { x: 2, y: -3 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 1' }],
+        hints: [
+          'The stars drop 3 units for every 2 units across: rise = -3, run = 2.',
+          'Try y = -1.5x - 0.5.'
+        ]
+      },
+      {
+        id: 5, tier: 'Beginner', title: 'Through the Origin',
+        objective: 'Guide the marble along a proportional relationship (c = 0).',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -6, y: 7 }],
+        stars: [{ x: -4, y: 4.5 }, { x: 0, y: 0.5 }, { x: 4, y: -3.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 2' }],
+        hints: [
+          'A proportional line passes through (0, 0), meaning c = 0.',
+          'Try y = -x (gradient -1, y-intercept 0).'
+        ]
+      },
+      {
+        id: 6, tier: 'Beginner', title: 'Gentle Slope',
+        objective: 'Use a fractional gradient to roll gently across the whole grid.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -8, y: 4 }],
+        stars: [{ x: -4, y: 1.5 }, { x: 0, y: 0.5 }, { x: 4, y: -0.5 }, { x: 8, y: -1.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -1x + 0' }],
+        hints: [
+          'The stars drop by 1 unit for every 4 units right: m = -1/4 = -0.25.',
+          'Try y = -0.25x.'
+        ]
+      },
+      {
+        id: 7, tier: 'Beginner', title: 'Over the Wall',
+        objective: 'Build a ramp that carries the marbles safely above the wall.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -7, y: 6.5 }],
+        stars: [{ x: -3, y: 4 }, { x: 2, y: 2 }, { x: 6, y: 0.4 }],
+        walls: [{ x1: 0, y1: -8, x2: 0, y2: 1.2 }],
+        hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.4x' }],
+        hints: [
+          'Raise the y-intercept so your line clears the top of the wall at (0, 1.2).',
+          'Try y = -0.4x + 2.4.'
+        ]
+      },
+      {
+        id: 8, tier: 'Beginner', title: 'Under the Barrier',
+        objective: 'Send the marbles beneath the hanging wall to reach the stars.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -7, y: 3 }],
+        stars: [{ x: -3, y: -1 }, { x: 1, y: -2.6 }, { x: 5, y: -4.2 }],
+        walls: [{ x1: 0, y1: 0, x2: 0, y2: 8 }],
+        hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.4x + 1' }],
+        hints: [
+          'The wall hangs down to y = 0, so your y-intercept must be below 0.',
+          'Try y = -0.4x - 2.6.'
+        ]
+      },
+      {
+        id: 9, tier: 'Beginner', title: 'V-Valley',
+        objective: 'Use TWO lines to guide marbles from both launchers into the center stars.',
+        parLines: 2, allowDomain: false,
+        launchers: [{ x: -7, y: 6 }, { x: 7, y: 6 }],
+        stars: [{ x: -4, y: 2.5 }, { x: 4, y: 2.5 }, { x: 0, y: -1.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -1x - 2' }],
+        hints: [
+          'Click "+ Add Line" to create a second equation. One needs a negative slope, the other positive.',
+          'Try y = -x - 2 and y = x - 2.'
+        ]
+      },
+      {
+        id: 10, tier: 'Beginner', title: 'Hazard Dodge',
+        objective: 'Steer your ramp cleanly between the two red hazards.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -7, y: 6 }],
+        stars: [{ x: -3, y: 2.5 }, { x: 1, y: 0.5 }, { x: 5, y: -1.5 }],
+        walls: [],
+        hazards: [{ x: -1, y: 3.2 }, { x: 2, y: -2.2 }],
+        bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 2' }],
+        hints: [
+          'Aim right through the gap between (-1, 3.2) and (2, -2.2).',
+          'Try y = -0.5x + 0.5.'
+        ]
+      },
+
+      // --- INTERMEDIATE (11–20): Domains, Multi-Line Systems & Mechanics ---
+      {
+        id: 11, tier: 'Intermediate', title: 'Mind the Gap',
+        objective: 'Use a domain restriction {a <= x <= b} so the marble drops off the first ramp onto the stars below.',
+        parLines: 1, allowDomain: true,
+        launchers: [{ x: -7, y: 6.5 }],
+        stars: [{ x: -3, y: 3.5 }, { x: 1, y: 1.5 }, { x: 2.5, y: -4 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 1.5 {-8 <= x <= 10}' }],
+        hints: [
+          'If the line continues past x = 2, the marble will roll right over the bottom star!',
+          'Restrict the domain to end around x = 2: y = -0.5x + 1.5 {-8 <= x <= 2}.'
+        ]
+      },
+      {
+        id: 12, tier: 'Intermediate', title: 'Two-Step Cascade',
+        objective: 'End the top ramp so marbles drop onto a second ramp heading the opposite way.',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 7 }],
+        stars: [{ x: -2, y: 4 }, { x: 3, y: 2 }, { x: 0, y: -2.5 }, { x: -4, y: -4.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.4x + 2.8 {-8 <= x <= 4}' }],
+        hints: [
+          'Let the marble fall off the first ramp around x = 4, then catch it with a positive-slope ramp.',
+          'Line 1: y = -0.4x + 2.8 {-8 <= x <= 4}. Line 2: y = 0.5x - 3.'
+        ]
+      },
+      {
+        id: 13, tier: 'Intermediate', title: 'Parallel Tracks',
+        objective: 'Two launchers need parallel lines (same gradient, different y-intercepts).',
+        parLines: 2, allowDomain: false,
+        launchers: [{ x: -7, y: 6.5 }, { x: -7, y: 1.5 }],
+        stars: [
+          { x: -2, y: 4.5 }, { x: 4, y: 1.5 },
+          { x: -2, y: -0.5 }, { x: 4, y: -3.5 }
+        ],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 3' }],
+        hints: [
+          'Parallel lines share the exact same gradient m = -0.5.',
+          'Try y = -0.5x + 3 and y = -0.5x - 2.'
+        ]
+      },
+      {
+        id: 14, tier: 'Intermediate', title: 'Bumper Boost',
+        objective: 'Roll marbles into the elastic bumper so they bounce up to the high star!',
+        parLines: 1, allowDomain: true,
+        launchers: [{ x: -7, y: 5 }],
+        stars: [{ x: -2, y: 0.5 }, { x: 3, y: 4.5 }],
+        walls: [], hazards: [],
+        bumpers: [{ x: 2, y: -1.8 }],
+        portals: [],
+        starterLines: [{ text: 'y = -0.8x - 1.5 {-8 <= x <= 1.5}' }],
+        hints: [
+          'Guide the marble to hit the top-left of the bumper at (2, -1.8) so it bounces up and right.',
+          'Try y = -0.8x - 1.5 {-8 <= x <= 1.4}.'
+        ]
+      },
+      {
+        id: 15, tier: 'Intermediate', title: 'Narrow Gate',
+        objective: 'Thread the needle through the gap between two vertical walls.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -7, y: 6 }],
+        stars: [{ x: -3, y: 2.8 }, { x: 1, y: 0.4 }, { x: 5, y: -2 }],
+        walls: [
+          { x1: 1, y1: 2.2, x2: 1, y2: 8 },
+          { x1: 1, y1: -8, x2: 1, y2: -1.4 }
+        ],
+        hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.6x + 0.5' }],
+        hints: [
+          'The gate at x = 1 opens from y = -1.4 to y = 2.2. Aim through (1, 0).',
+          'Try y = -0.6x + 0.6.'
+        ]
+      },
+      {
+        id: 16, tier: 'Intermediate', title: 'Horizontal Bridge',
+        objective: 'Use a sloped ramp to build speed, then a zero-slope line (y = c) to glide across.',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 6 }],
+        stars: [{ x: -4, y: 2 }, { x: 0, y: -1.5 }, { x: 5, y: -1.5 }],
+        walls: [],
+        hazards: [{ x: 2.5, y: -3.5 }],
+        bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -1x - 2.5 {-8 <= x <= -0.5}' }],
+        hints: [
+          'Once a marble has horizontal speed, it will keep rolling along a flat line y = -2!',
+          'Line 1: y = -x - 2.5 {-8 <= x <= -0.5}. Line 2: y = -2 {-1 <= x <= 8}.'
+        ]
+      },
+      {
+        id: 17, tier: 'Intermediate', title: 'Twin Funnel',
+        objective: 'Funnel marbles from both sides through a single central drop.',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 6.5 }, { x: 7, y: 6.5 }],
+        stars: [{ x: -3, y: 3 }, { x: 3, y: 3 }, { x: 0, y: -4.5 }],
+        walls: [],
+        hazards: [{ x: -3, y: -4.5 }, { x: 3, y: -4.5 }],
+        bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.6x + 0.8 {-8 <= x <= -0.6}' }],
+        hints: [
+          'Stop both ramps just before x = 0 so the marbles fall straight down through (0, -4.5).',
+          'Line 1: y = -0.6x + 0.8 {-8 <= x <= -0.6}. Line 2: y = 0.6x + 0.8 {0.6 <= x <= 8}.'
+        ]
+      },
+      {
+        id: 18, tier: 'Intermediate', title: 'Portal Leap',
+        objective: 'Roll into the blue portal to teleport across the wall to the orange exit!',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 5.5 }],
+        stars: [{ x: -4, y: 2.5 }, { x: 4, y: 3 }, { x: 7, y: 1.5 }],
+        walls: [{ x1: 0, y1: -8, x2: 0, y2: 8 }],
+        hazards: [], bumpers: [],
+        portals: [{ ax: -2, ay: 1.2, bx: 2, by: 5 }],
+        starterLines: [{ text: 'y = -0.6x - 0.3 {-8 <= x <= -1}' }],
+        hints: [
+          'Guide the marble into the entry portal at (-2, 1.2), then catch it below the exit at (2, 5).',
+          'Line 1: y = -0.6x - 0.3 {-8 <= x <= -1}. Line 2: y = -0.5x + 4.5 {1 <= x <= 9}.'
+        ]
+      },
+      {
+        id: 19, tier: 'Intermediate', title: 'The Staircase',
+        objective: 'Create three short stepped ramps to descend past the hazards.',
+        parLines: 3, allowDomain: true,
+        launchers: [{ x: -7, y: 7 }],
+        stars: [{ x: -4, y: 4.5 }, { x: 0, y: 1 }, { x: 4, y: -2.5 }],
+        walls: [],
+        hazards: [{ x: -2, y: 1.5 }, { x: 2, y: -2 }],
+        bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 2 {-8 <= x <= -2.5}' }],
+        hints: [
+          'Use short domain-restricted ramps so the marble drops cleanly between hazards.',
+          'Try y = -0.5x + 2 {-8 <= x <= -2.5}, y = -0.5x + 0.5 {-1.5 <= x <= 1.5}, y = -0.5x - 1 {2.5 <= x <= 7}.'
+        ]
+      },
+      {
+        id: 20, tier: 'Intermediate', title: 'Fractional Precision',
+        objective: 'Use an exact fractional gradient (like -2/3) to thread between three hazards.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -6, y: 6.5 }],
+        stars: [{ x: -3, y: 3.5 }, { x: 0, y: 1.5 }, { x: 3, y: -0.5 }, { x: 6, y: -2.5 }],
+        walls: [],
+        hazards: [{ x: -1.5, y: 4.2 }, { x: 1.5, y: -1.2 }, { x: 4.5, y: 0.4 }],
+        bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -2/3x + 1' }],
+        hints: [
+          'The stars drop 2 units for every 3 units right: m = -2/3.',
+          'Try y = -2/3x + 1.1.'
+        ]
+      },
+
+      // --- ADVANCED (21–30): Complex Multi-Step Reasoning ---
+      {
+        id: 21, tier: 'Advanced', title: 'Triple Switchback',
+        objective: 'Zig-zag down the entire grid with three alternating slopes.',
+        parLines: 3, allowDomain: true,
+        launchers: [{ x: -7, y: 7 }],
+        stars: [{ x: 2, y: 4 }, { x: -3, y: 0 }, { x: 4, y: -4.5 }],
+        walls: [],
+        hazards: [{ x: -6, y: 1.5 }, { x: 6, y: -1.5 }],
+        bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.3x + 4.2 {-8 <= x <= 4.5}' }],
+        hints: [
+          'Alternate negative, positive, and negative gradients with careful domain cutoffs.',
+          '1: y = -0.3x + 4.2 {-8 <= x <= 4.5}, 2: y = 0.4x + 0.8 {-5 <= x <= 5}, 3: y = -0.4x - 3.3 {-5.5 <= x <= 7}.'
+        ]
+      },
+      {
+        id: 22, tier: 'Advanced', title: 'Double Portal Maze',
+        objective: 'Chain two portals together to collect stars in all three chambers.',
+        parLines: 3, allowDomain: true,
+        launchers: [{ x: -8, y: 6 }],
+        stars: [{ x: -5, y: 3.5 }, { x: 0, y: 3.5 }, { x: 6, y: 3 }],
+        walls: [
+          { x1: -3, y1: -8, x2: -3, y2: 8 },
+          { x1: 3, y1: -8, x2: 3, y2: 8 }
+        ],
+        hazards: [], bumpers: [],
+        portals: [
+          { ax: -4, ay: 2.5, bx: -1.5, by: 5.5 },
+          { ax: 1.5, ay: 2, bx: 4.5, by: 5.5 }
+        ],
+        starterLines: [{ text: 'y = -0.5x + 0.5 {-9 <= x <= -3.5}' }],
+        hints: [
+          'Each chamber needs one short ramp inside its own x-domain.',
+          '1: y = -0.5x + 0.5 {-9 <= x <= -3.5}, 2: y = -0.6x + 3 {-2.5 <= x <= 2.5}, 3: y = -0.5x + 5.5 {3.5 <= x <= 8}.'
+        ]
+      },
+      {
+        id: 23, tier: 'Advanced', title: 'Bumper Ricochet',
+        objective: 'Bounce off the bumper and catch the marble on an upper-right track!',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 5 }],
+        stars: [{ x: -3, y: 1.5 }, { x: 2, y: 4 }, { x: 6, y: 2.5 }],
+        walls: [], hazards: [],
+        bumpers: [{ x: 0, y: -1.8 }],
+        portals: [],
+        starterLines: [{ text: 'y = -0.7x - 1 {-8 <= x <= -0.5}' }],
+        hints: [
+          'Aim for the bumper at (0, -1.8), then place a second ramp starting around x = 2 to catch the bounced marble.',
+          '1: y = -0.7x - 1 {-8 <= x <= -0.4}, 2: y = -0.4x + 4.4 {1.5 <= x <= 8}.'
+        ]
+      },
+      {
+        id: 24, tier: 'Advanced', title: 'Crossfire',
+        objective: 'Two launchers cross paths! Use intersecting lines with domain gaps.',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 6.5 }, { x: 7, y: 6.5 }],
+        stars: [{ x: -3, y: 3.5 }, { x: 3, y: 3.5 }, { x: 4, y: -1.5 }, { x: -4, y: -1.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.6x + 1.2 {-8 <= x <= 6}' }],
+        hints: [
+          'Two lines that cross at (0, 1.2) will guide each marble straight through the intersection!',
+          'Try y = -0.6x + 1.2 and y = 0.6x + 1.2.'
+        ]
+      },
+      {
+        id: 25, tier: 'Advanced', title: 'Hazard Canyon',
+        objective: 'Navigate a narrow canyon lined with hazards on both sides.',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -8, y: 6 }],
+        stars: [{ x: -4, y: 3 }, { x: 0, y: 0.6 }, { x: 4, y: -1.8 }, { x: 8, y: -4.2 }],
+        walls: [],
+        hazards: [
+          { x: -4, y: 5 }, { x: -4, y: 0.8 },
+          { x: 0, y: 2.6 }, { x: 0, y: -1.4 },
+          { x: 4, y: 0.2 }, { x: 4, y: -3.8 }
+        ],
+        bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.6x + 0.2' }],
+        hints: [
+          'Calculate the exact gradient between (-4, 3) and (4, -1.8): rise = -4.8, run = 8, so m = -0.6.',
+          'Try y = -0.6x + 0.2.'
+        ]
+      },
+      {
+        id: 26, tier: 'Advanced', title: 'The Drop-Through',
+        objective: 'Collect the upper stars, drop through the wall gap, and reverse direction.',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 7 }],
+        stars: [{ x: -3, y: 4.5 }, { x: 2, y: 2.5 }, { x: 4, y: -1 }, { x: -1, y: -4 }],
+        walls: [{ x1: -10, y1: 0, x2: 2.5, y2: 0 }],
+        hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.4x + 2.8 {-8 <= x <= 3.8}' }],
+        hints: [
+          'The horizontal wall stops at x = 2.5. End your top ramp around x = 3.8 so marbles fall past the wall.',
+          '1: y = -0.4x + 2.8 {-8 <= x <= 3.8}, 2: y = 0.5x - 4 {-4 <= x <= 6}.'
+        ]
+      },
+      {
+        id: 27, tier: 'Advanced', title: 'Portal Elevator',
+        objective: 'Drop down to the bottom portal to warp back up to the top-right!',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 4 }],
+        stars: [{ x: -3, y: 0 }, { x: 3, y: 5.5 }, { x: 7, y: 3.5 }],
+        walls: [],
+        hazards: [{ x: 0, y: 2 }],
+        bumpers: [],
+        portals: [{ ax: 0, ay: -3.2, bx: 1, by: 6.5 }],
+        starterLines: [{ text: 'y = -0.8x - 3.5 {-8 <= x <= 1}' }],
+        hints: [
+          'Roll down into the portal at (0, -3.2), then catch the marble below (1, 6.5).',
+          '1: y = -0.8x - 3.5 {-8 <= x <= 1}, 2: y = -0.5x + 6.5 {0.5 <= x <= 9}.'
+        ]
+      },
+      {
+        id: 28, tier: 'Advanced', title: 'Efficiency Challenge',
+        objective: 'Collect all 4 scattered stars using ONLY ONE straight line!',
+        parLines: 1, allowDomain: false,
+        launchers: [{ x: -8, y: 5 }],
+        stars: [{ x: -6, y: 2.5 }, { x: -2, y: 1.5 }, { x: 2, y: 0.5 }, { x: 6, y: -0.5 }],
+        walls: [], hazards: [], bumpers: [], portals: [],
+        starterLines: [{ text: 'y = -0.5x + 1' }],
+        hints: [
+          'Check if all 4 stars are collinear! From (-6, 2.5) to (6, -0.5): rise = -3, run = 12.',
+          'm = -3/12 = -0.25, and y-intercept is around c = 0.6. Try y = -0.25x + 0.6.'
+        ]
+      },
+      {
+        id: 29, tier: 'Advanced', title: 'Twin Bumpers',
+        objective: 'Use two ramps and a bumper to reach both high and low stars.',
+        parLines: 2, allowDomain: true,
+        launchers: [{ x: -7, y: 6 }, { x: 7, y: 6 }],
+        stars: [{ x: -3, y: 2.5 }, { x: 0, y: 4.5 }, { x: 4, y: 2 }, { x: 0, y: -3.5 }],
+        walls: [], hazards: [],
+        bumpers: [{ x: -1, y: -0.5 }],
+        portals: [],
+        starterLines: [{ text: 'y = -0.7x - 0.2 {-8 <= x <= -1.4}' }],
+        hints: [
+          'Left launcher hits the bumper at (-1, -0.5) to bounce up to (0, 4.5); right launcher rolls down to (0, -3.5).',
+          '1: y = -0.7x - 0.2 {-8 <= x <= -1.4}, 2: y = 0.8x - 2 {-1 <= x <= 8}.'
+        ]
+      },
+      {
+        id: 30, tier: 'Advanced', title: 'Grand Finale',
+        objective: 'Combine portals, domain restrictions, and multi-line reasoning to master Marble Launcher!',
+        parLines: 3, allowDomain: true,
+        launchers: [{ x: -8, y: 7 }],
+        stars: [
+          { x: -4, y: 4.5 }, { x: 1, y: 2 },
+          { x: 5, y: 4.5 }, { x: 1, y: -2.5 }, { x: -4, y: -5 }
+        ],
+        walls: [{ x1: 3, y1: 0, x2: 3, y2: 8 }],
+        hazards: [{ x: -1, y: 0.2 }, { x: 6, y: -1 }],
+        bumpers: [],
+        portals: [{ ax: 2, ay: 1.2, bx: 4, by: 6 }],
+        starterLines: [{ text: 'y = -0.5x + 2 {-9 <= x <= 2.5}' }],
+        hints: [
+          'Ramp 1 leads into the portal at (2, 1.2). Ramp 2 catches the exit at (4, 6) and sends marbles left below the wall.',
+          '1: y = -0.5x + 2 {-9 <= x <= 2.5}, 2: y = 0.5x + 1.5 {3.5 <= x <= 7}, 3: y = 0.5x - 3.5 {-6 <= x <= 4}.'
+        ]
+      }
+    ];
+
+    /* ========================================================================
+       6. PROCEDURAL LEVEL GENERATOR (Guaranteed Solvable)
+       Constructs a valid linear path first, places stars along the path,
+       and adds non-blocking obstacles/hazards.
+       ======================================================================== */
+    const ProceduralGenerator = (function () {
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generate(difficulty) {
+        const isLeftToRight = Math.random() < 0.5;
+        const dir = isLeftToRight ? 1 : -1;
+
+        if (difficulty === 'Beginner') {
+          const slopes = [0.25, 0.5, 0.75, 1, 1.25];
+          const mMag = slopes[randInt(0, slopes.length - 1)];
+          const m = -dir * mMag;
+          const c = randInt(-2, 2) * 0.5;
+          const startX = -dir * randInt(6, 8);
+          const startY = Math.min(7, m * startX + c + 1.8);
+
+          const stars = [];
+          for (let i = 0; i < 3; i++) {
+            const sx = -dir * 4 + dir * (i * 4);
+            const sy = m * sx + c + 0.55;
+            if (sy > -7 && sy < 7) stars.push({ x: Math.round(sx * 10) / 10, y: Math.round(sy * 10) / 10 });
+          }
+
+          return {
+            id: 'endless', tier: 'Beginner', title: 'Endless Challenge (Beginner)',
+            objective: 'Find the linear equation y = mx + c to collect all stars.',
+            parLines: 1, allowDomain: false,
+            launchers: [{ x: startX, y: Math.round(startY * 10) / 10 }],
+            stars, walls: [], hazards: [], bumpers: [], portals: [],
+            starterLines: [{ text: 'y = 0' }],
+            hints: [
+              `The line slopes ${m < 0 ? 'downward' : 'upward'} from left to right.`,
+              `Try m = ${m} and c = ${c} (y = ${m}x ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)}).`
+            ]
+          };
+        }
+
+        if (difficulty === 'Intermediate') {
+          // 1-line with hazard dodge or 2-line switchback
+          const m1 = -0.5;
+          const c1 = randInt(1, 3);
+          const cutoff = randInt(1, 3);
+          const m2 = 0.5;
+          const c2 = (m1 * cutoff + c1) - 3.5 - m2 * cutoff;
+
+          const stars = [
+            { x: -4, y: m1 * -4 + c1 + 0.5 },
+            { x: cutoff - 1, y: m1 * (cutoff - 1) + c1 + 0.5 },
+            { x: cutoff - 1, y: m2 * (cutoff - 1) + c2 + 0.5 },
+            { x: cutoff - 5, y: m2 * (cutoff - 5) + c2 + 0.5 }
+          ].map(s => ({ x: Math.round(s.x * 10) / 10, y: Math.max(-7, Math.min(7, Math.round(s.y * 10) / 10)) }));
+
+          return {
+            id: 'endless', tier: 'Intermediate', title: 'Endless Challenge (Intermediate)',
+            objective: 'Use a domain restriction to drop onto a second ramp.',
+            parLines: 2, allowDomain: true,
+            launchers: [{ x: -7, y: Math.min(7.2, m1 * -7 + c1 + 1.5) }],
+            stars, walls: [],
+            hazards: [{ x: cutoff + 2.5, y: m1 * (cutoff + 2.5) + c1 + 0.5 }],
+            bumpers: [], portals: [],
+            starterLines: [{ text: `y = -0.5x + ${c1} {-8 <= x <= ${cutoff}}` }],
+            hints: [
+              `End the first ramp around x = ${cutoff} so the marble drops onto the lower stars.`,
+              `Line 1: y = -0.5x + ${c1} {-8 <= x <= ${cutoff}}. Line 2: y = 0.5x ${c2 >= 0 ? '+ ' + Math.round(c2 * 10) / 10 : '- ' + Math.abs(Math.round(c2 * 10) / 10)}.`
+            ]
+          };
+        }
+
+        // Advanced: Portal across a central wall
+        const m1 = -0.5;
+        const c1 = randInt(-1, 1);
+        const portalAy = m1 * -2 + c1 + 0.5;
+        const portalBy = randInt(4, 6);
+        const m2 = -0.5;
+        const c2 = portalBy - 1.5 - m2 * 2;
+
+        return {
+          id: 'endless', tier: 'Advanced', title: 'Endless Challenge (Advanced)',
+          objective: 'Use the portal to cross the wall and collect all stars.',
+          parLines: 2, allowDomain: true,
+          launchers: [{ x: -7, y: Math.min(7.2, m1 * -7 + c1 + 1.6) }],
+          stars: [
+            { x: -4.5, y: Math.round((m1 * -4.5 + c1 + 0.5) * 10) / 10 },
+            { x: 4, y: Math.round((m2 * 4 + c2 + 0.5) * 10) / 10 },
+            { x: 7, y: Math.round((m2 * 7 + c2 + 0.5) * 10) / 10 }
+          ],
+          walls: [{ x1: 0, y1: -8, x2: 0, y2: 8 }],
+          hazards: [{ x: 5.5, y: Math.round((m2 * 5.5 + c2 - 2.2) * 10) / 10 }],
+          bumpers: [],
+          portals: [{ ax: -2, ay: Math.round(portalAy * 10) / 10, bx: 2, by: portalBy }],
+          starterLines: [{ text: `y = -0.5x + ${c1} {-8 <= x <= -1}` }],
+          hints: [
+            `Aim for the portal at (-2, ${Math.round(portalAy * 10) / 10}), then catch the marble below (2, ${portalBy}).`,
+            `Line 1: y = -0.5x + ${c1} {-8 <= x <= -1}. Line 2: y = -0.5x + ${Math.round(c2 * 10) / 10} {1 <= x <= 9}.`
+          ]
+        };
+      }
+
+      return { generate };
+    })();
+
+    /* ========================================================================
+       7. DETERMINISTIC FIXED-TIMESTEP 2D PHYSICS ENGINE (120Hz)
+       ======================================================================== */
+    const PhysicsEngine = (function () {
+      function closestPointOnSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return { x: x1, y: y1, t: 0 };
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return { x: x1 + t * dx, y: y1 + t * dy, t };
+      }
+
+      function collideMarbleWithSegment(m, x1, y1, x2, y2, segRadius, restitution, onHit) {
+        const cp = closestPointOnSegment(m.x, m.y, x1, y1, x2, y2);
+        const dx = m.x - cp.x;
+        const dy = m.y - cp.y;
+        const distSq = dx * dx + dy * dy;
+        const minDist = m.r + segRadius;
+
+        if (distSq < minDist * minDist && distSq > 1e-10) {
+          const dist = Math.sqrt(distSq);
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          // Separate marble from segment
+          const overlap = minDist - dist;
+          m.x += nx * overlap;
+          m.y += ny * overlap;
+
+          // Velocity along normal
+          const vn = m.vx * nx + m.vy * ny;
+          if (vn < 0) {
+            if (vn < -2.2 && onHit) onHit();
+            const bounce = Math.abs(vn) < 0.8 ? 0 : restitution;
+            m.vx -= (1 + bounce) * vn * nx;
+            m.vy -= (1 + bounce) * vn * ny;
+
+            // Gentle rolling friction along tangent
+            const tx = -ny;
+            const ty = nx;
+            const vt = m.vx * tx + m.vy * ty;
+            m.vx -= vt * 0.0012 * tx;
+            m.vy -= vt * 0.0012 * ty;
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function step(sim, dt, callbacks) {
+        // Spawn marbles from launchers
+        sim.elapsed += dt;
+        sim.launchers.forEach((l) => {
+          if (l.spawned < CONFIG.MARBLES_PER_LAUNCHER && sim.elapsed >= l.nextSpawn) {
+            sim.marbles.push({
+              x: l.x,
+              y: l.y,
+              vx: 0,
+              vy: 0,
+              r: CONFIG.MARBLE_RADIUS,
+              alive: true,
+              portalCooldown: 0
+            });
+            l.spawned++;
+            l.nextSpawn += CONFIG.SPAWN_INTERVAL;
+          }
+        });
+
+        // Update particles
+        for (let i = sim.particles.length - 1; i >= 0; i--) {
+          const p = sim.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) sim.particles.splice(i, 1);
+        }
+
+        // Update marbles
+        let activeCount = 0;
+        for (let i = 0; i < sim.marbles.length; i++) {
+          const m = sim.marbles[i];
+          if (!m.alive) continue;
+
+          if (m.portalCooldown > 0) m.portalCooldown -= dt;
+
+          // Gravity
+          m.vy += CONFIG.GRAVITY * dt;
+
+          // Clamp max speed for stability
+          const speedSq = m.vx * m.vx + m.vy * m.vy;
+          if (speedSq > 400) {
+            const s = 20 / Math.sqrt(speedSq);
+            m.vx *= s;
+            m.vy *= s;
+          }
+
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+
+          // Collide with student equation lines
+          for (let j = 0; j < sim.segments.length; j++) {
+            const seg = sim.segments[j];
+            collideMarbleWithSegment(m, seg.x1, seg.y1, seg.x2, seg.y2, 0.07, 0.18, callbacks.onClink);
+          }
+
+          // Collide with walls
+          for (let j = 0; j < sim.walls.length; j++) {
+            const w = sim.walls[j];
+            collideMarbleWithSegment(m, w.x1, w.y1, w.x2, w.y2, CONFIG.WALL_RADIUS, 0.45, callbacks.onClink);
+          }
+
+          // Collide with bumpers
+          for (let j = 0; j < sim.bumpers.length; j++) {
+            const b = sim.bumpers[j];
+            const dx = m.x - b.x;
+            const dy = m.y - b.y;
+            const distSq = dx * dx + dy * dy;
+            const minDist = m.r + CONFIG.BUMPER_RADIUS;
+            if (distSq < minDist * minDist && distSq > 1e-8) {
+              const dist = Math.sqrt(distSq);
+              const nx = dx / dist;
+              const ny = dy / dist;
+              m.x = b.x + nx * minDist;
+              m.y = b.y + ny * minDist;
+              const boost = Math.max(9.5, Math.hypot(m.vx, m.vy) * 1.15);
+              m.vx = nx * boost;
+              m.vy = ny * boost;
+              b.pulse = 1.0;
+              if (callbacks.onBumper) callbacks.onBumper(b.x, b.y);
+            }
+          }
+
+          // Check hazards
+          for (let j = 0; j < sim.hazards.length; j++) {
+            const h = sim.hazards[j];
+            const dx = m.x - h.x;
+            const dy = m.y - h.y;
+            const minDist = m.r + CONFIG.HAZARD_RADIUS * 0.85;
+            if (dx * dx + dy * dy < minDist * minDist) {
+              m.alive = false;
+              if (callbacks.onHazard) callbacks.onHazard(m.x, m.y);
+              break;
+            }
+          }
+          if (!m.alive) continue;
+
+          // Check portals
+          if (m.portalCooldown <= 0) {
+            for (let j = 0; j < sim.portals.length; j++) {
+              const p = sim.portals[j];
+              const dx = m.x - p.ax;
+              const dy = m.y - p.ay;
+              if (dx * dx + dy * dy < Math.pow(m.r + CONFIG.PORTAL_RADIUS, 2)) {
+                m.x = p.bx;
+                m.y = p.by;
+                m.vx *= 0.6;
+                m.vy = Math.min(m.vy, -1);
+                m.portalCooldown = 0.4;
+                if (callbacks.onPortal) callbacks.onPortal(p.bx, p.by);
+                break;
+              }
+            }
+          }
+
+          // Check stars
+          for (let j = 0; j < sim.stars.length; j++) {
+            const s = sim.stars[j];
+            if (s.collected) continue;
+            const dx = m.x - s.x;
+            const dy = m.y - s.y;
+            const minDist = m.r + CONFIG.STAR_RADIUS;
+            if (dx * dx + dy * dy < minDist * minDist) {
+              s.collected = true;
+              sim.collectedStars++;
+              if (callbacks.onStar) callbacks.onStar(s.x, s.y, sim.collectedStars - 1);
+            }
+          }
+
+          // Out of bounds check
+          if (m.x < CONFIG.X_MIN - 2 || m.x > CONFIG.X_MAX + 2 || m.y < CONFIG.Y_MIN - 2 || m.y > CONFIG.Y_MAX + 6) {
+            m.alive = false;
+          } else {
+            activeCount++;
+          }
+        }
+
+        // Decay bumper pulse
+        sim.bumpers.forEach(b => { if (b.pulse > 0) b.pulse = Math.max(0, b.pulse - dt * 4); });
+
+        // Check victory
+        if (sim.stars.length > 0 && sim.collectedStars === sim.stars.length && !sim.won) {
+          sim.won = true;
+          if (callbacks.onVictory) callbacks.onVictory();
+        }
+      }
+
+      return { step };
+    })();
+
+    /* ========================================================================
+       8. CANVAS RENDERER (1:1 Aspect Ratio Cartesian Grid)
+       ======================================================================== */
+    const CanvasRenderer = (function () {
+      function getTransform(canvas) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const mathW = CONFIG.X_MAX - CONFIG.X_MIN; // 20
+        const mathH = CONFIG.Y_MAX - CONFIG.Y_MIN; // 16
+        const scale = Math.min(w / mathW, h / mathH);
+        const offsetX = (w - mathW * scale) / 2;
+        const offsetY = (h - mathH * scale) / 2;
+        return {
+          w, h, scale, offsetX, offsetY,
+          toPxX: (x) => offsetX + (x - CONFIG.X_MIN) * scale,
+          toPxY: (y) => offsetY + (CONFIG.Y_MAX - y) * scale,
+          toMathX: (px) => CONFIG.X_MIN + (px - offsetX) / scale,
+          toMathY: (py) => CONFIG.Y_MAX - (py - offsetY) / scale
+        };
+      }
+
+      function drawStarShape(ctx, cx, cy, spikes, outerR, innerR) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.closePath();
+      }
+
+      function render(canvas, state, time) {
+        const dpr = window.devicePixelRatio || 1;
+        const cw = canvas.clientWidth;
+        const ch = canvas.clientHeight;
+        if (cw === 0 || ch === 0) return;
+        if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+          canvas.width = Math.round(cw * dpr);
+          canvas.height = Math.round(ch * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const tf = getTransform(canvas);
+
+        // Background
+        ctx.fillStyle = '#0b1120';
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Clip to grid bounds
+        const gx0 = tf.toPxX(CONFIG.X_MIN);
+        const gy0 = tf.toPxY(CONFIG.Y_MAX);
+        const gw = (CONFIG.X_MAX - CONFIG.X_MIN) * tf.scale;
+        const gh = (CONFIG.Y_MAX - CONFIG.Y_MIN) * tf.scale;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(gx0, gy0, gw, gh);
+
+        // Grid lines
+        for (let x = CONFIG.X_MIN; x <= CONFIG.X_MAX; x++) {
+          const px = tf.toPxX(x);
+          ctx.beginPath();
+          ctx.moveTo(px, gy0);
+          ctx.lineTo(px, gy0 + gh);
+          ctx.strokeStyle = x === 0 ? 'rgba(248,250,252,0.65)' : (x % 2 === 0 ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.1)');
+          ctx.lineWidth = x === 0 ? 2 : 1;
+          ctx.stroke();
+        }
+        for (let y = CONFIG.Y_MIN; y <= CONFIG.Y_MAX; y++) {
+          const py = tf.toPxY(y);
+          ctx.beginPath();
+          ctx.moveTo(gx0, py);
+          ctx.lineTo(gx0 + gw, py);
+          ctx.strokeStyle = y === 0 ? 'rgba(248,250,252,0.65)' : (y % 2 === 0 ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.1)');
+          ctx.lineWidth = y === 0 ? 2 : 1;
+          ctx.stroke();
+        }
+
+        // Axis labels
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const axisY = tf.toPxY(0);
+        const axisX = tf.toPxX(0);
+        for (let x = CONFIG.X_MIN; x <= CONFIG.X_MAX; x += 2) {
+          if (x === 0) continue;
+          ctx.fillText(String(x), tf.toPxX(x), axisY + 4);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let y = CONFIG.Y_MIN; y <= CONFIG.Y_MAX; y += 2) {
+          if (y === 0) continue;
+          ctx.fillText(String(y), axisX - 5, tf.toPxY(y));
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(gx0, gy0, gw, gh);
+        ctx.clip();
+
+        // Draw Student Equations
+        state.equations.forEach((eq, idx) => {
+          if (!eq.parsed || !eq.parsed.valid) return;
+          const style = CONFIG.LINE_STYLES[idx % CONFIG.LINE_STYLES.length];
+          const x1 = eq.parsed.xMin;
+          const y1 = eq.parsed.m * x1 + eq.parsed.c;
+          const x2 = eq.parsed.xMax;
+          const y2 = eq.parsed.m * x2 + eq.parsed.c;
+
+          ctx.save();
+          ctx.strokeStyle = style.color;
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.setLineDash(style.dash);
+          ctx.beginPath();
+          ctx.moveTo(tf.toPxX(x1), tf.toPxY(y1));
+          ctx.lineTo(tf.toPxX(x2), tf.toPxY(y2));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Domain endpoint dots if restricted
+          if (eq.parsed.hasDomain) {
+            ctx.fillStyle = style.color;
+            [{ x: x1, y: y1 }, { x: x2, y: y2 }].forEach(pt => {
+              ctx.beginPath();
+              ctx.arc(tf.toPxX(pt.x), tf.toPxY(pt.y), 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+
+          // Slope Triangle Helper (Rise / Run)
+          if (state.showSlopeTriangle && idx === 0 && Math.abs(eq.parsed.m) > 0.001) {
+            const bx = Math.max(x1 + 1, Math.min(x2 - 3, 0));
+            const by = eq.parsed.m * bx + eq.parsed.c;
+            const run = 2;
+            const rise = eq.parsed.m * run;
+            const px1 = tf.toPxX(bx), py1 = tf.toPxY(by);
+            const px2 = tf.toPxX(bx + run), py2 = tf.toPxY(by);
+            const px3 = tf.toPxX(bx + run), py3 = tf.toPxY(by + rise);
+
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(px1, py1);
+            ctx.lineTo(px2, py2);
+            ctx.lineTo(px3, py3);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = '700 11px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('run: ' + run, (px1 + px2) / 2, py1 + (rise > 0 ? 14 : -10));
+            ctx.textAlign = 'left';
+            ctx.fillText('rise: ' + MathParser.formatNum(rise), px2 + 6, (py2 + py3) / 2);
+          }
+
+          // Y-intercept dot
+          if (0 >= x1 && 0 <= x2 && eq.parsed.c >= CONFIG.Y_MIN && eq.parsed.c <= CONFIG.Y_MAX) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(tf.toPxX(0), tf.toPxY(eq.parsed.c), 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        });
+
+        const level = state.sim || state.currentLevel;
+
+        // Walls
+        (level.walls || []).forEach(w => {
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = CONFIG.WALL_RADIUS * 2 * tf.scale;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tf.toPxX(w.x1), tf.toPxY(w.y1));
+          ctx.lineTo(tf.toPxX(w.x2), tf.toPxY(w.y2));
+          ctx.stroke();
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+
+        // Portals
+        (level.portals || []).forEach(p => {
+          const pr = CONFIG.PORTAL_RADIUS * tf.scale;
+          const spin = state.reducedMotion ? 0 : time * 2.5;
+          // Entry (Blue)
+          ctx.save();
+          ctx.translate(tf.toPxX(p.ax), tf.toPxY(p.ay));
+          ctx.rotate(spin);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([8, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, pr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+          ctx.fill();
+          ctx.restore();
+
+          // Exit (Orange)
+          ctx.save();
+          ctx.translate(tf.toPxX(p.bx), tf.toPxY(p.by));
+          ctx.rotate(-spin);
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([8, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, pr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Bumpers
+        (level.bumpers || []).forEach(b => {
+          const pulse = b.pulse ? b.pulse * 4 : 0;
+          const br = CONFIG.BUMPER_RADIUS * tf.scale + pulse;
+          const px = tf.toPxX(b.x);
+          const py = tf.toPxY(b.y);
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.arc(px, py, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#e9d5ff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        });
+
+        // Hazards
+        (level.hazards || []).forEach(h => {
+          const hr = CONFIG.HAZARD_RADIUS * tf.scale;
+          const px = tf.toPxX(h.x);
+          const py = tf.toPxY(h.y);
+          ctx.save();
+          ctx.translate(px, py);
+          if (!state.reducedMotion) ctx.rotate(time * 1.2);
+          drawStarShape(ctx, 0, 0, 8, hr, hr * 0.62);
+          ctx.fillStyle = '#ef4444';
+          ctx.fill();
+          ctx.strokeStyle = '#fecaca';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Stars
+        (level.stars || []).forEach((s, idx) => {
+          if (s.collected) return;
+          const px = tf.toPxX(s.x);
+          const py = tf.toPxY(s.y);
+          const bob = state.reducedMotion ? 0 : Math.sin(time * 3 + idx) * 2.5;
+          const r = CONFIG.STAR_RADIUS * tf.scale;
+          ctx.save();
+          ctx.translate(px, py + bob);
+          drawStarShape(ctx, 0, 0, 5, r, r * 0.45);
+          ctx.fillStyle = '#facc15';
+          ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Launchers
+        (level.launchers || []).forEach(l => {
+          const px = tf.toPxX(l.x);
+          const py = tf.toPxY(l.y);
+          const r = 0.52 * tf.scale;
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Down arrow inside launcher
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(px, py + r * 0.45);
+          ctx.lineTo(px - r * 0.35, py - r * 0.2);
+          ctx.lineTo(px + r * 0.35, py - r * 0.2);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Marbles & Particles (when running)
+        if (state.sim) {
+          state.sim.particles.forEach(p => {
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(tf.toPxX(p.x), tf.toPxY(p.y), p.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          state.sim.marbles.forEach(m => {
+            if (!m.alive) return;
+            const px = tf.toPxX(m.x);
+            const py = tf.toPxY(m.y);
+            const r = m.r * tf.scale;
+            const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, '#38bdf8');
+            grad.addColorStop(1, '#0369a1');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        ctx.restore(); // end clip
+        ctx.restore();
+      }
+
+      return { render, getTransform };
+    })();
+
+    /* ========================================================================
+       9. MAIN GAME CONTROLLER & UI
+       ======================================================================== */
+    let instance = null;
+
+    function createGame(container) {
+      let saveData = StorageManager.load();
+      AudioEngine.setEnabled(saveData.soundEnabled);
+
+      const state = {
+        screen: 'start',
+        mode: 'campaign', // 'campaign' | 'endless' | 'sandbox' | 'tutorial'
+        currentLevel: LEVELS[0],
+        equations: [],
+        running: false,
+        paused: false,
+        sim: null,
+        showSlopeTriangle: false,
+        reducedMotion: saveData.reducedMotion,
+        hintStep: 0,
+        usedHint: false,
+        sandboxTool: 'star',
+        tutorialStep: 0,
+        rafId: null,
+        lastTime: 0,
+        accumulator: 0
+      };
+
+      // Build DOM structure inside container
+      container.innerHTML = `
+        <!-- START SCREEN -->
+        <div class="ml-screen ml-active" data-screen="start">
+          <div class="ml-start-wrap">
+            <div class="ml-logo-badge" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+                <path d="M6 34 L40 14" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="17" cy="21" r="6" fill="#facc15"/>
+                <circle cx="34" cy="11" r="4" fill="#38bdf8"/>
+              </svg>
+            </div>
+            <h1 class="ml-title">Marble Launcher</h1>
+            <p class="ml-subtitle">
+              Master linear equations (<strong>y = mx + c</strong>), gradients, y-intercepts, and domains by building ramps to guide marbles through every star!
+            </p>
+            <div class="ml-start-stats" id="ml-start-stats"></div>
+            <div class="ml-start-actions">
+              <button class="ml-btn-primary" id="ml-btn-play">▶ Play / Continue</button>
+              <button class="ml-btn-success" id="ml-btn-tutorial">🎓 Interactive Tutorial</button>
+              <button id="ml-btn-levels">🗺️ Level Select (30)</button>
+              <button id="ml-btn-endless">♾️ Endless Mode</button>
+              <button id="ml-btn-sandbox">🛠️ Sandbox Mode</button>
+              <button class="ml-btn-ghost" id="ml-btn-settings">⚙️ Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL SELECT SCREEN -->
+        <div class="ml-screen" data-screen="levels">
+          <div class="ml-page-header">
+            <button class="ml-btn-ghost ml-btn-sm" id="ml-levels-back">← Home</button>
+            <h2 style="margin:0;font-size:1.2rem;">Level Select</h2>
+            <div style="width:180px;">
+              <div class="ml-progress-track"><div class="ml-progress-fill" id="ml-progress-fill"></div></div>
+            </div>
+          </div>
+          <div class="ml-page-content" id="ml-levels-container"></div>
+        </div>
+
+        <!-- GAMEPLAY SCREEN -->
+        <div class="ml-screen" data-screen="game">
+          <div class="ml-topbar">
+            <div class="ml-topbar-group">
+              <button class="ml-btn-ghost ml-btn-sm" id="ml-game-home">🏠 Home</button>
+              <button class="ml-btn-ghost ml-btn-sm" id="ml-game-levels">🗺️ Levels</button>
+              <div class="ml-level-pill" id="ml-level-pill">Level 1</div>
+            </div>
+            <div class="ml-topbar-group">
+              <button class="ml-btn-sm" id="ml-btn-slope" title="Toggle Slope Triangle (Rise/Run)">📐 Slope Helper</button>
+              <button class="ml-btn-warning ml-btn-sm" id="ml-btn-hint">💡 Hint</button>
+              <button class="ml-btn-ghost ml-btn-icon" id="ml-btn-pause" title="Pause">⏸️</button>
+              <button class="ml-btn-ghost ml-btn-icon" id="ml-btn-mute" title="Toggle Sound">🔊</button>
+            </div>
+          </div>
+
+          <div class="ml-sandbox-bar" id="ml-sandbox-bar">
+            <span style="color:var(--ml-text-muted);font-weight:700;">Tap grid to place:</span>
+            <button class="ml-btn-sm ml-tool-btn ml-selected" data-tool="star">⭐ Star</button>
+            <button class="ml-btn-sm ml-tool-btn" data-tool="launcher">🔵 Launcher</button>
+            <button class="ml-btn-sm ml-tool-btn" data-tool="bumper">🟣 Bumper</button>
+            <button class="ml-btn-sm ml-tool-btn" data-tool="hazard">🔴 Hazard</button>
+            <button class="ml-btn-sm ml-tool-btn" data-tool="erase">🧹 Erase</button>
+            <button class="ml-btn-danger ml-btn-sm" id="ml-sandbox-clear">Clear All</button>
+          </div>
+
+          <div class="ml-game-layout">
+            <div class="ml-stage-panel">
+              <div class="ml-canvas-wrap">
+                <div class="ml-objective-banner" id="ml-objective-banner"></div>
+                <canvas id="ml-canvas"></canvas>
+                <div class="ml-coord-badge" id="ml-coord-badge">(0, 0)</div>
+
+                <div class="ml-tutorial-card" id="ml-tutorial-card">
+                  <div id="ml-tutorial-text" style="font-size:0.92rem;line-height:1.45;"></div>
+                  <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button class="ml-btn-ghost ml-btn-sm" id="ml-tut-skip">Skip</button>
+                    <button class="ml-btn-primary ml-btn-sm" id="ml-tut-next">Next →</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ml-stage-controls">
+                <button class="ml-btn-success" id="ml-btn-launch">🚀 Launch Marbles</button>
+                <button class="ml-btn-danger" id="ml-btn-stop" style="display:none;">⏹ Stop & Edit</button>
+                <button class="ml-btn-ghost" id="ml-btn-reset-level">↺ Reset Level</button>
+                <div id="ml-endless-controls" style="display:none;gap:8px;">
+                  <button class="ml-btn-sm" data-gen="Beginner">New Beginner</button>
+                  <button class="ml-btn-sm" data-gen="Intermediate">New Interm.</button>
+                  <button class="ml-btn-sm" data-gen="Advanced">New Advanced</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="ml-sidebar">
+              <div class="ml-sidebar-header">
+                <strong style="font-size:0.95rem;">Equations (y = mx + c)</strong>
+                <button class="ml-btn-primary ml-btn-sm" id="ml-btn-add-eq">+ Add Line</button>
+              </div>
+              <div class="ml-equations-list" id="ml-equations-list"></div>
+              <div class="ml-hint-box" id="ml-hint-box"></div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- MODALS -->
+        <div class="ml-modal-backdrop" id="ml-modal-victory">
+          <div class="ml-modal">
+            <h2>🎉 Level Complete!</h2>
+            <div class="ml-stars-row" id="ml-victory-stars" style="font-size:2rem;">★★★</div>
+            <p id="ml-victory-stats"></p>
+            <div class="ml-modal-actions">
+              <button class="ml-btn-ghost" id="ml-vic-replay">↺ Replay</button>
+              <button class="ml-btn-primary" id="ml-vic-next">Next Level →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ml-modal-backdrop" id="ml-modal-pause">
+          <div class="ml-modal">
+            <h2>⏸️ Game Paused</h2>
+            <p>Take your time! Mathematics rewards careful thinking.</p>
+            <div class="ml-modal-actions">
+              <button class="ml-btn-primary" id="ml-pause-resume">▶ Resume</button>
+              <button class="ml-btn-ghost" id="ml-pause-restart">↺ Restart</button>
+              <button class="ml-btn-ghost" id="ml-pause-home">🏠 Home</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ml-modal-backdrop" id="ml-modal-settings">
+          <div class="ml-modal">
+            <h2>⚙️ Settings</h2>
+            <div class="ml-setting-row">
+              <span>Sound Effects</span>
+              <button class="ml-btn-sm" id="ml-set-sound">ON</button>
+            </div>
+            <div class="ml-setting-row">
+              <span>Reduced Motion</span>
+              <button class="ml-btn-sm" id="ml-set-motion">OFF</button>
+            </div>
+            <div class="ml-setting-row">
+              <span>Reset All Progress</span>
+              <button class="ml-btn-danger ml-btn-sm" id="ml-set-reset">Reset</button>
+            </div>
+            <div id="ml-reset-confirm" style="display:none;background:rgba(239,68,68,0.15);padding:10px;border-radius:10px;font-size:0.85rem;">
+              Are you sure? All stars and scores will be cleared.
+              <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;">
+                <button class="ml-btn-danger ml-btn-sm" id="ml-reset-yes">Yes, Reset</button>
+                <button class="ml-btn-ghost ml-btn-sm" id="ml-reset-no">Cancel</button>
+              </div>
+            </div>
+            <div class="ml-modal-actions">
+              <button class="ml-btn-primary" id="ml-set-close">Done</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ml-toast" id="ml-toast"></div>
+      `;
+
+      const $ = (sel) => container.querySelector(sel);
+      const $$ = (sel) => container.querySelectorAll(sel);
+      const canvas = $('#ml-canvas');
+
+      function showToast(msg) {
+        const el = $('#ml-toast');
+        el.textContent = msg;
+        el.classList.add('ml-show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('ml-show'), 2200);
+      }
+
+      function setScreen(name) {
+        state.screen = name;
+        $$('.ml-screen').forEach(s => s.classList.toggle('ml-active', s.dataset.screen === name));
+        if (name === 'start') updateStartStats();
+        if (name === 'levels') renderLevelSelect();
+      }
+
+      function updateStartStats() {
+        const completedCount = Object.keys(saveData.completed).length;
+        let totalStars = 0;
+        let totalScore = 0;
+        Object.values(saveData.completed).forEach(c => {
+          totalStars += c.stars || 0;
+          totalScore += c.bestScore || 0;
+        });
+        $('#ml-start-stats').innerHTML = `
+          <span><strong>${completedCount} / ${LEVELS.length}</strong> Levels</span>
+          <span><strong>★ ${totalStars} / ${LEVELS.length * 3}</strong> Stars</span>
+          <span><strong>${totalScore.toLocaleString()}</strong> Best Score</span>
+        `;
+      }
+
+      function renderLevelSelect() {
+        const wrap = $('#ml-levels-container');
+        const completedCount = Object.keys(saveData.completed).length;
+        $('#ml-progress-fill').style.width = Math.round((completedCount / LEVELS.length) * 100) + '%';
+
+        const tiers = ['Beginner', 'Intermediate', 'Advanced'];
+        wrap.innerHTML = '';
+        tiers.forEach(tier => {
+          const sec = document.createElement('div');
+          sec.className = 'ml-tier-section';
+          const list = LEVELS.filter(l => l.tier === tier);
+          sec.innerHTML = `
+            <div class="ml-tier-header">
+              <strong style="font-size:1.05rem;">${tier} Levels</strong>
+              <span class="ml-tier-badge ml-tier-${tier.toLowerCase()}">${list.length} Challenges</span>
+            </div>
+            <div class="ml-level-grid"></div>
+          `;
+          const grid = sec.querySelector('.ml-level-grid');
+          list.forEach(lvl => {
+            const rec = saveData.completed[lvl.id];
+            const stars = rec ? rec.stars : 0;
+            const card = document.createElement('button');
+            card.className = 'ml-level-card' + (rec ? ' ml-completed' : '');
+            card.innerHTML = `
+              <span class="ml-level-num">Level ${lvl.id}</span>
+              <span class="ml-level-name">${lvl.title}</span>
+              <span class="ml-stars-row">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>
+            `;
+            card.addEventListener('click', () => loadLevel(lvl, 'campaign'));
+            grid.appendChild(card);
+          });
+          wrap.appendChild(sec);
+        });
+      }
+
+      function loadLevel(lvl, mode) {
+        stopSimulation();
+        state.mode = mode || 'campaign';
+        state.currentLevel = JSON.parse(JSON.stringify(lvl));
+        state.hintStep = 0;
+        state.usedHint = false;
+        $('#ml-hint-box').classList.remove('ml-active');
+        $('#ml-hint-box').textContent = '';
+
+        if (state.mode === 'campaign' && typeof lvl.id === 'number') {
+          saveData.lastLevelId = lvl.id;
+          StorageManager.save(saveData);
+        }
+
+        // Load starter equations
+        state.equations = (lvl.starterLines || [{ text: 'y = -0.5x + 1' }]).map(item => {
+          const parsed = MathParser.parseEquation(item.text);
+          return { text: item.text, parsed };
+        });
+
+        $('#ml-level-pill').textContent = typeof lvl.id === 'number' ? `Lvl ${lvl.id}: ${lvl.title}` : lvl.title;
+        $('#ml-objective-banner').textContent = lvl.objective;
+        $('#ml-sandbox-bar').classList.toggle('ml-active', state.mode === 'sandbox');
+        $('#ml-endless-controls').style.display = state.mode === 'endless' ? 'flex' : 'none';
+        $('#ml-btn-hint').style.display = (lvl.hints && lvl.hints.length) ? 'inline-flex' : 'none';
+
+        renderEquationsUI();
+        setScreen('game');
+
+        if (state.mode === 'tutorial') {
+          state.tutorialStep = 0;
+          showTutorialStep();
+        } else {
+          $('#ml-tutorial-card').classList.remove('ml-active');
+        }
+      }
+
+      const TUTORIAL_STEPS = [
+        'Welcome to <strong>Marble Launcher</strong>! Your goal is to guide rolling marbles through all the yellow stars using linear equations: <strong>y = mx + c</strong>.',
+        '<strong>Gradient (m)</strong> controls steepness. Negative slopes go downhill to the right; positive slopes go downhill to the left. Try dragging the <strong>Gradient (m)</strong> slider to <strong>-0.5</strong>.',
+        '<strong>Y-Intercept (c)</strong> moves the line up or down where it crosses the y-axis. Try setting <strong>y-intercept (c)</strong> to <strong>0.5</strong>.',
+        'Awesome! Now press <strong>🚀 Launch Marbles</strong> at the bottom to test your equation and collect all 3 stars!'
+      ];
+
+      function showTutorialStep() {
+        const card = $('#ml-tutorial-card');
+        if (state.tutorialStep >= TUTORIAL_STEPS.length) {
+          card.classList.remove('ml-active');
+          return;
+        }
+        $('#ml-tutorial-text').innerHTML = TUTORIAL_STEPS[state.tutorialStep];
+        $('#ml-tut-next').textContent = state.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Got it!' : 'Next →';
+        card.classList.add('ml-active');
+      }
+
+      function renderEquationsUI() {
+        const list = $('#ml-equations-list');
+        list.innerHTML = '';
+
+        state.equations.forEach((eq, idx) => {
+          const style = CONFIG.LINE_STYLES[idx % CONFIG.LINE_STYLES.length];
+          const p = eq.parsed;
+          const card = document.createElement('div');
+          card.className = 'ml-eq-card' + (p.valid ? '' : ' ml-eq-invalid');
+          card.style.borderLeftColor = style.color;
+
+          const mVal = p.valid ? Math.max(-4, Math.min(4, p.m)) : 0;
+          const cVal = p.valid ? Math.max(-8, Math.min(8, p.c)) : 0;
+
+          card.innerHTML = `
+            <div class="ml-eq-top">
+              <input type="text" class="ml-eq-input" value="${eq.text.replace(/"/g, '&quot;')}" aria-label="Equation ${idx + 1}" />
+              ${state.equations.length > 1 ? `<button class="ml-btn-ghost ml-btn-icon ml-del-eq" title="Delete Line">🗑️</button>` : ''}
+            </div>
+            ${!p.valid ? `<div class="ml-eq-error">${p.error}</div>` : ''}
+            <div class="ml-slider-row">
+              <span class="ml-slider-label">Slope (m)</span>
+              <button class="ml-step-btn ml-m-dec" aria-label="Decrease slope">-</button>
+              <input type="range" class="ml-m-slider" min="-3" max="3" step="0.1" value="${mVal}">
+              <button class="ml-step-btn ml-m-inc" aria-label="Increase slope">+</button>
+            </div>
+            <div class="ml-slider-row">
+              <span class="ml-slider-label">Int. (c)</span>
+              <button class="ml-step-btn ml-c-dec" aria-label="Decrease y-intercept">-</button>
+              <input type="range" class="ml-c-slider" min="-8" max="8" step="0.2" value="${cVal}">
+              <button class="ml-step-btn ml-c-inc" aria-label="Increase y-intercept">+</button>
+            </div>
+            ${state.currentLevel.allowDomain ? `
+              <div class="ml-domain-box">
+                <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" class="ml-dom-toggle" ${p.hasDomain ? 'checked' : ''}> Domain:
+                </label>
+                <input type="number" class="ml-domain-input ml-dom-min" value="${p.xMin}" min="-10" max="10" step="0.5" ${p.hasDomain ? '' : 'disabled'}>
+                <span>≤ x ≤</span>
+                <input type="number" class="ml-domain-input ml-dom-max" value="${p.xMax}" min="-10" max="10" step="0.5" ${p.hasDomain ? '' : 'disabled'}>
+              </div>
+            ` : ''}
+          `;
+
+          const input = card.querySelector('.ml-eq-input');
+          input.addEventListener('input', () => {
+            eq.text = input.value;
+            eq.parsed = MathParser.parseEquation(eq.text);
+            card.classList.toggle('ml-eq-invalid', !eq.parsed.valid);
+            if (state.running) stopSimulation();
+          });
+          input.addEventListener('change', () => renderEquationsUI());
+
+          function updateFromControls(newM, newC, hasDom, xMin, xMax) {
+            if (state.running) stopSimulation();
+            eq.text = MathParser.formatEquation(newM, newC, hasDom, xMin, xMax);
+            eq.parsed = MathParser.parseEquation(eq.text);
+            input.value = eq.text;
+            card.classList.toggle('ml-eq-invalid', !eq.parsed.valid);
+          }
+
+          const mSlider = card.querySelector('.ml-m-slider');
+          const cSlider = card.querySelector('.ml-c-slider');
+          mSlider.addEventListener('input', () => {
+            updateFromControls(parseFloat(mSlider.value), eq.parsed.c, eq.parsed.hasDomain, eq.parsed.xMin, eq.parsed.xMax);
+          });
+          cSlider.addEventListener('input', () => {
+            updateFromControls(eq.parsed.m, parseFloat(cSlider.value), eq.parsed.hasDomain, eq.parsed.xMin, eq.parsed.xMax);
+          });
+
+          card.querySelector('.ml-m-dec').addEventListener('click', () => {
+            const nm = Math.round((eq.parsed.m - 0.1) * 10) / 10;
+            updateFromControls(nm, eq.parsed.c, eq.parsed.hasDomain, eq.parsed.xMin, eq.parsed.xMax);
+            mSlider.value = nm;
+          });
+          card.querySelector('.ml-m-inc').addEventListener('click', () => {
+            const nm = Math.round((eq.parsed.m + 0.1) * 10) / 10;
+            updateFromControls(nm, eq.parsed.c, eq.parsed.hasDomain, eq.parsed.xMin, eq.parsed.xMax);
+            mSlider.value = nm;
+          });
+          card.querySelector('.ml-c-dec').addEventListener('click', () => {
+            const nc = Math.round((eq.parsed.c - 0.2) * 10) / 10;
+            updateFromControls(eq.parsed.m, nc, eq.parsed.hasDomain, eq.parsed.xMin, eq.parsed.xMax);
+            cSlider.value = nc;
+          });
+          card.querySelector('.ml-c-inc').addEventListener('click', () => {
+            const nc = Math.round((eq.parsed.c + 0.2) * 10) / 10;
+            updateFromControls(eq.parsed.m, nc, eq.parsed.hasDomain, eq.parsed.xMin, eq.parsed.xMax);
+            cSlider.value = nc;
+          });
+
+          if (state.currentLevel.allowDomain) {
+            const domToggle = card.querySelector('.ml-dom-toggle');
+            const domMin = card.querySelector('.ml-dom-min');
+            const domMax = card.querySelector('.ml-dom-max');
+            const syncDomain = () => {
+              const on = domToggle.checked;
+              domMin.disabled = !on;
+              domMax.disabled = !on;
+              let a = parseFloat(domMin.value);
+              let b = parseFloat(domMax.value);
+              if (!isFinite(a)) a = -8;
+              if (!isFinite(b)) b = 8;
+              if (a >= b) b = a + 1;
+              updateFromControls(eq.parsed.m, eq.parsed.c, on, a, b);
+            };
+            domToggle.addEventListener('change', syncDomain);
+            domMin.addEventListener('change', syncDomain);
+            domMax.addEventListener('change', syncDomain);
+          }
+
+          const delBtn = card.querySelector('.ml-del-eq');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              state.equations.splice(idx, 1);
+              if (state.running) stopSimulation();
+              renderEquationsUI();
+            });
+          }
+
+          list.appendChild(card);
+        });
+      }
+
+      function spawnParticles(x, y, color, count) {
+        if (!state.sim || state.reducedMotion) return;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.5 + Math.random() * 3.5;
+          state.sim.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.45,
+            maxLife: 0.45,
+            color,
+            size: 2.5 + Math.random() * 2.5
+          });
+        }
+      }
+
+      function startSimulation() {
+        const validSegments = [];
+        state.equations.forEach(eq => {
+          if (eq.parsed && eq.parsed.valid) {
+            const x1 = eq.parsed.xMin;
+            const y1 = eq.parsed.m * x1 + eq.parsed.c;
+            const x2 = eq.parsed.xMax;
+            const y2 = eq.parsed.m * x2 + eq.parsed.c;
+            validSegments.push({ x1, y1, x2, y2 });
+          }
+        });
+
+        const lvl = state.currentLevel;
+        if (!lvl.launchers || lvl.launchers.length === 0) {
+          showToast('Place at least one Launcher first!');
+          return;
+        }
+
+        state.sim = {
+          elapsed: 0,
+          won: false,
+          collectedStars: 0,
+          segments: validSegments,
+          launchers: lvl.launchers.map(l => ({ x: l.x, y: l.y, spawned: 0, nextSpawn: 0 })),
+          stars: lvl.stars.map(s => ({ x: s.x, y: s.y, collected: false })),
+          walls: (lvl.walls || []).map(w => ({ ...w })),
+          hazards: (lvl.hazards || []).map(h => ({ ...h })),
+          bumpers: (lvl.bumpers || []).map(b => ({ ...b, pulse: 0 })),
+          portals: (lvl.portals || []).map(p => ({ ...p })),
+          marbles: [],
+          particles: []
+        };
+
+        state.running = true;
+        state.paused = false;
+        $('#ml-btn-launch').style.display = 'none';
+        $('#ml-btn-stop').style.display = 'inline-flex';
+        AudioEngine.launch();
+      }
+
+      function stopSimulation() {
+        state.running = false;
+        state.paused = false;
+        state.sim = null;
+        $('#ml-btn-launch').style.display = 'inline-flex';
+        $('#ml-btn-stop').style.display = 'none';
+      }
+
+      function handleVictory() {
+        AudioEngine.victory();
+        const lvl = state.currentLevel;
+        const usedLines = state.equations.filter(e => e.parsed && e.parsed.valid).length;
+        const underPar = usedLines <= (lvl.parLines || 1);
+        let starsEarned = 1;
+        if (underPar && !state.usedHint) starsEarned = 3;
+        else if (underPar || !state.usedHint) starsEarned = 2;
+
+        const surviving = state.sim ? state.sim.marbles.filter(m => m.alive).length : 1;
+        const score = 1000 + (underPar ? 300 : 0) + (!state.usedHint ? 200 : 0) + surviving * 100;
+
+        if (state.mode === 'campaign' && typeof lvl.id === 'number') {
+          const prev = saveData.completed[lvl.id] || { stars: 0, bestScore: 0 };
+          saveData.completed[lvl.id] = {
+            stars: Math.max(prev.stars, starsEarned),
+            bestScore: Math.max(prev.bestScore, score)
+          };
+          StorageManager.save(saveData);
+        } else if (state.mode === 'endless') {
+          saveData.endlessSolved = (saveData.endlessSolved || 0) + 1;
+          StorageManager.save(saveData);
+        }
+
+        $('#ml-victory-stars').textContent = '★'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
+        $('#ml-victory-stats').innerHTML = `
+          Score: <strong>${score}</strong> • Lines Used: <strong>${usedLines}</strong> (Par ${lvl.parLines || 1})
+          ${state.usedHint ? '<br><em>Try without hints for 3 stars!</em>' : ''}
+        `;
+        $('#ml-vic-next').textContent = state.mode === 'endless' ? 'Next Endless →' : (lvl.id === LEVELS.length ? 'All Levels Done!' : 'Next Level →');
+        setTimeout(() => $('#ml-modal-victory').classList.add('ml-active'), 450);
+      }
+
+      // Main Animation Loop (Fixed Timestep 120Hz Physics)
+      const FIXED_DT = 1 / CONFIG.PHYSICS_HZ;
+      function loop(now) {
+        state.rafId = requestAnimationFrame(loop);
+        if (!state.lastTime) state.lastTime = now;
+        const frameDt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+
+        if (state.screen === 'game') {
+          if (state.running && !state.paused && state.sim) {
+            state.accumulator += frameDt;
+            while (state.accumulator >= FIXED_DT) {
+              PhysicsEngine.step(state.sim, FIXED_DT, {
+                onClink: () => AudioEngine.clink(),
+                onStar: (x, y, idx) => { AudioEngine.star(idx); spawnParticles(x, y, '#facc15', 10); },
+                onBumper: (x, y) => { AudioEngine.bumper(); spawnParticles(x, y, '#c084fc', 8); },
+                onHazard: (x, y) => { AudioEngine.hazard(); spawnParticles(x, y, '#ef4444', 12); },
+                onPortal: (x, y) => { AudioEngine.portal(); spawnParticles(x, y, '#38bdf8', 10); },
+                onVictory: handleVictory
+              });
+              state.accumulator -= FIXED_DT;
+            }
+          }
+          CanvasRenderer.render(canvas, state, now / 1000);
+        }
+      }
+
+      // Canvas Pointer Events (Coordinate Tooltip + Sandbox Placement)
+      function getMathCoordsFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const tf = CanvasRenderer.getTransform(canvas);
+        const mx = Math.round(tf.toMathX(clientX - rect.left) * 2) / 2;
+        const my = Math.round(tf.toMathY(clientY - rect.top) * 2) / 2;
+        return {
+          x: Math.max(CONFIG.X_MIN, Math.min(CONFIG.X_MAX, mx)),
+          y: Math.max(CONFIG.Y_MIN, Math.min(CONFIG.Y_MAX, my))
+        };
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getMathCoordsFromEvent(e);
+        $('#ml-coord-badge').textContent = `(${pt.x}, ${pt.y})`;
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = getMathCoordsFromEvent(e);
+        $('#ml-coord-badge').textContent = `(${pt.x}, ${pt.y})`;
+        if (state.mode !== 'sandbox' || state.running) return;
+
+        const lvl = state.currentLevel;
+        if (state.sandboxTool === 'star') lvl.stars.push({ x: pt.x, y: pt.y });
+        else if (state.sandboxTool === 'launcher') lvl.launchers.push({ x: pt.x, y: pt.y });
+        else if (state.sandboxTool === 'bumper') lvl.bumpers.push({ x: pt.x, y: pt.y });
+        else if (state.sandboxTool === 'hazard') lvl.hazards.push({ x: pt.x, y: pt.y });
+        else if (state.sandboxTool === 'erase') {
+          const near = (arr) => arr.filter(o => Math.hypot(o.x - pt.x, o.y - pt.y) > 0.8);
+          lvl.stars = near(lvl.stars);
+          lvl.launchers = near(lvl.launchers);
+          lvl.bumpers = near(lvl.bumpers);
+          lvl.hazards = near(lvl.hazards);
+        }
+      });
+
+      // Wire up UI Buttons
+      $('#ml-btn-play').addEventListener('click', () => {
+        const target = LEVELS.find(l => l.id === saveData.lastLevelId) || LEVELS[0];
+        loadLevel(target, 'campaign');
+      });
+      $('#ml-btn-tutorial').addEventListener('click', () => loadLevel(LEVELS[0], 'tutorial'));
+      $('#ml-btn-levels').addEventListener('click', () => setScreen('levels'));
+      $('#ml-btn-endless').addEventListener('click', () => loadLevel(ProceduralGenerator.generate('Beginner'), 'endless'));
+      $('#ml-btn-sandbox').addEventListener('click', () => {
+        loadLevel({
+          id: 'sandbox', tier: 'Sandbox', title: 'Sandbox Mode',
+          objective: 'Tap the grid to place launchers, stars, bumpers, and hazards, then test your equations!',
+          parLines: 3, allowDomain: true,
+          launchers: [{ x: -7, y: 6 }],
+          stars: [{ x: 0, y: 1 }, { x: 5, y: -1.5 }],
+          walls: [], hazards: [], bumpers: [], portals: [],
+          starterLines: [{ text: 'y = -0.5x + 0.5' }],
+          hints: []
+        }, 'sandbox');
+      });
+
+      $('#ml-levels-back').addEventListener('click', () => setScreen('start'));
+      $('#ml-game-home').addEventListener('click', () => { stopSimulation(); setScreen('start'); });
+      $('#ml-game-levels').addEventListener('click', () => { stopSimulation(); setScreen('levels'); });
+
+      $('#ml-btn-launch').addEventListener('click', startSimulation);
+      $('#ml-btn-stop').addEventListener('click', stopSimulation);
+      $('#ml-btn-reset-level').addEventListener('click', () => {
+        const orig = typeof state.currentLevel.id === 'number'
+          ? LEVELS.find(l => l.id === state.currentLevel.id)
+          : state.currentLevel;
+        loadLevel(orig, state.mode);
+      });
+
+      $('#ml-btn-add-eq').addEventListener('click', () => {
+        if (state.equations.length >= 5) {
+          showToast('Maximum of 5 equations per level.');
+          return;
+        }
+        const text = 'y = 0.5x - 1';
+        state.equations.push({ text, parsed: MathParser.parseEquation(text) });
+        renderEquationsUI();
+      });
+
+      $('#ml-btn-slope').addEventListener('click', (e) => {
+        state.showSlopeTriangle = !state.showSlopeTriangle;
+        e.currentTarget.classList.toggle('ml-btn-primary', state.showSlopeTriangle);
+      });
+
+      $('#ml-btn-hint').addEventListener('click', () => {
+        const hints = state.currentLevel.hints || [];
+        if (!hints.length) return;
+        state.usedHint = true;
+        const box = $('#ml-hint-box');
+        box.classList.add('ml-active');
+        const idx = Math.min(state.hintStep, hints.length - 1);
+        box.innerHTML = `<strong>Hint ${idx + 1}/${hints.length}:</strong> ${hints[idx]}`;
+        if (state.hintStep < hints.length - 1) state.hintStep++;
+      });
+
+      $('#ml-btn-mute').addEventListener('click', () => {
+        saveData.soundEnabled = !saveData.soundEnabled;
+        AudioEngine.setEnabled(saveData.soundEnabled);
+        StorageManager.save(saveData);
+        $('#ml-btn-mute').textContent = saveData.soundEnabled ? '🔊' : '🔇';
+        $('#ml-set-sound').textContent = saveData.soundEnabled ? 'ON' : 'OFF';
+      });
+
+      // Pause Modal
+      $('#ml-btn-pause').addEventListener('click', () => {
+        state.paused = true;
+        $('#ml-modal-pause').classList.add('ml-active');
+      });
+      $('#ml-pause-resume').addEventListener('click', () => {
+        state.paused = false;
+        $('#ml-modal-pause').classList.remove('ml-active');
+      });
+      $('#ml-pause-restart').addEventListener('click', () => {
+        $('#ml-modal-pause').classList.remove('ml-active');
+        stopSimulation();
+      });
+      $('#ml-pause-home').addEventListener('click', () => {
+        $('#ml-modal-pause').classList.remove('ml-active');
+        stopSimulation();
+        setScreen('start');
+      });
+
+      // Victory Modal
+      $('#ml-vic-replay').addEventListener('click', () => {
+        $('#ml-modal-victory').classList.remove('ml-active');
+        stopSimulation();
+      });
+      $('#ml-vic-next').addEventListener('click', () => {
+        $('#ml-modal-victory').classList.remove('ml-active');
+        if (state.mode === 'endless') {
+          loadLevel(ProceduralGenerator.generate(state.currentLevel.tier), 'endless');
+        } else if (typeof state.currentLevel.id === 'number') {
+          const next = LEVELS.find(l => l.id === state.currentLevel.id + 1);
+          if (next) loadLevel(next, 'campaign');
+          else setScreen('levels');
+        } else {
+          stopSimulation();
+        }
+      });
+
+      // Settings Modal
+      function syncSettingsUI() {
+        $('#ml-set-sound').textContent = saveData.soundEnabled ? 'ON' : 'OFF';
+        $('#ml-btn-mute').textContent = saveData.soundEnabled ? '🔊' : '🔇';
+        $('#ml-set-motion').textContent = saveData.reducedMotion ? 'ON' : 'OFF';
+      }
+      syncSettingsUI();
+
+      $('#ml-btn-settings').addEventListener('click', () => {
+        $('#ml-reset-confirm').style.display = 'none';
+        $('#ml-modal-settings').classList.add('ml-active');
+      });
+      $('#ml-set-close').addEventListener('click', () => $('#ml-modal-settings').classList.remove('ml-active'));
+      $('#ml-set-sound').addEventListener('click', () => {
+        saveData.soundEnabled = !saveData.soundEnabled;
+        AudioEngine.setEnabled(saveData.soundEnabled);
+        StorageManager.save(saveData);
+        syncSettingsUI();
+      });
+      $('#ml-set-motion').addEventListener('click', () => {
+        saveData.reducedMotion = !saveData.reducedMotion;
+        state.reducedMotion = saveData.reducedMotion;
+        StorageManager.save(saveData);
+        syncSettingsUI();
+      });
+      $('#ml-set-reset').addEventListener('click', () => { $('#ml-reset-confirm').style.display = 'block'; });
+      $('#ml-reset-no').addEventListener('click', () => { $('#ml-reset-confirm').style.display = 'none'; });
+      $('#ml-reset-yes').addEventListener('click', () => {
+        saveData = StorageManager.reset();
+        AudioEngine.setEnabled(saveData.soundEnabled);
+        state.reducedMotion = saveData.reducedMotion;
+        syncSettingsUI();
+        updateStartStats();
+        $('#ml-reset-confirm').style.display = 'none';
+        showToast('Progress reset.');
+      });
+
+      // Tutorial controls
+      $('#ml-tut-next').addEventListener('click', () => { state.tutorialStep++; showTutorialStep(); });
+      $('#ml-tut-skip').addEventListener('click', () => { $('#ml-tutorial-card').classList.remove('ml-active'); });
+
+      // Sandbox tools
+      $$('.ml-tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $$('.ml-tool-btn').forEach(b => b.classList.remove('ml-selected'));
+          btn.classList.add('ml-selected');
+          state.sandboxTool = btn.dataset.tool;
+        });
+      });
+      $('#ml-sandbox-clear').addEventListener('click', () => {
+        if (state.running) stopSimulation();
+        state.currentLevel.stars = [];
+        state.currentLevel.launchers = [];
+        state.currentLevel.bumpers = [];
+        state.currentLevel.hazards = [];
+      });
+
+      // Endless difficulty buttons
+      $$('[data-gen]').forEach(btn => {
+        btn.addEventListener('click', () => loadLevel(ProceduralGenerator.generate(btn.dataset.gen), 'endless'));
+      });
+
+      // Start loop
+      updateStartStats();
+      state.rafId = requestAnimationFrame(loop);
+
+      return {
+        restart() { stopSimulation(); loadLevel(state.currentLevel, state.mode); },
+        pause() { state.paused = true; },
+        resume() { state.paused = false; },
+        destroy() {
+          cancelAnimationFrame(state.rafId);
+          container.innerHTML = '';
+        }
+      };
+    }
+
+    // Public Integration API
+    window.MarbleLauncher = {
+      init(container) {
+        if (instance) instance.destroy();
+        const el = typeof container === 'string' ? document.querySelector(container) : container;
+        if (!el) throw new Error('MarbleLauncher: Container element not found.');
+        instance = createGame(el);
+        return instance;
+      },
+      restart() { if (instance) instance.restart(); },
+      pause() { if (instance) instance.pause(); },
+      resume() { if (instance) instance.resume(); },
+      destroy() { if (instance) { instance.destroy(); instance = null; } }
+    };
+
+    window.addEventListener('load', () => {
+      const root = document.getElementById('marble-launcher-root');
+      if (root && !instance) window.MarbleLauncher.init(root);
+    });
+  })();
+  </script>
+</body>
+</html>
