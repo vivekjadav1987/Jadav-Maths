@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fraction Kitchen — Educational Restaurant Math Game</title>
+<style>
+/* ==========================================================================
+   FRACTION KITCHEN — SCOPED STYLES (#fk-root)
+   Safe for iframe embedding and parent websites. Zero external dependencies.
+   ========================================================================== */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #FFF8F0;
+  overflow-x: hidden;
+}
+
+#fk-root {
+  --bg: #FFF8F0;
+  --surface: #FFFFFF;
+  --surface-alt: #FFF1E2;
+  --primary: #E05A47;
+  --primary-dark: #C24130;
+  --teal: #1F8A8C;
+  --teal-dark: #156769;
+  --amber: #F4B942;
+  --amber-dark: #D69A24;
+  --sage: #3FA36C;
+  --sage-dark: #2C7E51;
+  --ink: #262938;
+  --muted: #646A7E;
+  --border: #EADBC8;
+  --danger: #D63B3B;
+  --shadow: 0 6px 18px rgba(38, 41, 56, 0.08);
+  --radius: 14px;
+  --radius-sm: 9px;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#fk-root *, #fk-root *::before, #fk-root *::after {
+  box-sizing: border-box;
+}
+
+#fk-root button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+#fk-root button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+#fk-root button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#fk-root .fk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.92rem;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--primary-dark);
+}
+#fk-root .fk-btn:hover:not(:disabled) { filter: brightness(1.05); }
+#fk-root .fk-btn.teal { background: var(--teal); box-shadow: 0 3px 0 var(--teal-dark); }
+#fk-root .fk-btn.amber { background: var(--amber); color: #262938; box-shadow: 0 3px 0 var(--amber-dark); }
+#fk-root .fk-btn.sage { background: var(--sage); box-shadow: 0 3px 0 var(--sage-dark); }
+#fk-root .fk-btn.ghost { background: var(--surface-alt); color: var(--ink); box-shadow: 0 2px 0 var(--border); }
+#fk-root .fk-btn.danger { background: var(--danger); box-shadow: 0 3px 0 #9E2424; }
+#fk-root .fk-btn.sm { padding: 6px 11px; font-size: 0.82rem; }
+
+/* TOP BAR */
+#fk-root .fk-topbar {
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  z-index: 20;
+}
+#fk-root .fk-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: -0.3px;
+}
+#fk-root .fk-brand-badge {
+  background: var(--primary);
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+#fk-root .fk-hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#fk-root .fk-pill {
+  background: rgba(255,255,255,0.12);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#fk-root .fk-pill.gold { color: #FFD166; }
+#fk-root .fk-pill.green { color: #7EE0A3; }
+#fk-root .fk-pill.red { color: #FF8E8E; }
+#fk-root .fk-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#fk-root .fk-icon-btn {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+}
+#fk-root .fk-icon-btn:hover { background: rgba(255,255,255,0.24); }
+
+/* SCREENS */
+#fk-root .fk-screen {
+  display: none;
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px;
+}
+#fk-root .fk-screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* HOME SCREEN */
+#fk-root .fk-hero {
+  background: linear-gradient(135deg, #E05A47 0%, #F08A4B 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 28px 24px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  align-items: center;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+#fk-root .fk-hero h1 {
+  margin: 0 0 8px 0;
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+#fk-root .fk-hero p {
+  margin: 0 0 18px 0;
+  font-size: 1rem;
+  opacity: 0.95;
+  line-height: 1.45;
+}
+#fk-root .fk-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+#fk-root .fk-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+#fk-root .fk-mode-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+#fk-root .fk-mode-card h3 {
+  margin: 0 0 4px 0;
+  font-size: 1.15rem;
+}
+#fk-root .fk-mode-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* LEVEL SELECT */
+#fk-root .fk-chapter-title {
+  margin: 14px 0 8px 0;
+  font-size: 1rem;
+  color: var(--teal-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#fk-root .fk-level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+#fk-root .fk-level-btn {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+#fk-root .fk-level-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+#fk-root .fk-level-btn.locked {
+  background: #F3ECE4;
+  color: #9A958E;
+}
+#fk-root .fk-level-num {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+#fk-root .fk-level-tag {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+#fk-root .fk-stars {
+  color: #F4B942;
+  font-size: 0.88rem;
+  letter-spacing: 1px;
+}
+
+/* GAMEPLAY LAYOUT */
+#fk-root .fk-dining-bar {
+  background: linear-gradient(180deg, #FFEBD6 0%, #F7D8B8 100%);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  align-items: stretch;
+  min-height: 124px;
+}
+#fk-root .fk-customer-card {
+  flex: 0 0 230px;
+  background: var(--surface);
+  border: 3px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s, transform 0.15s;
+}
+#fk-root .fk-customer-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(224, 90, 71, 0.22);
+  transform: translateY(-2px);
+}
+#fk-root .fk-customer-card.ready {
+  border-color: var(--sage);
+}
+#fk-root .fk-cust-info {
+  flex: 1;
+  min-width: 0;
+}
+#fk-root .fk-cust-dish {
+  font-weight: 800;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#fk-root .fk-cust-req {
+  font-size: 0.78rem;
+  color: var(--primary-dark);
+  font-weight: 700;
+  margin: 2px 0;
+}
+#fk-root .fk-cust-mod {
+  font-size: 0.72rem;
+  background: #FFF0CC;
+  color: #7A5200;
+  padding: 2px 6px;
+  border-radius: 6px;
+  display: inline-block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+#fk-root .fk-patience-track {
+  height: 6px;
+  background: #EAEAEA;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#fk-root .fk-patience-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.3s linear, background 0.3s;
+}
+
+#fk-root .fk-kitchen-grid {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 12px;
+  flex: 1;
+  align-items: start;
+}
+
+/* RECIPE CARD & INSPECTOR */
+#fk-root .fk-recipe-panel {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+}
+#fk-root .fk-recipe-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  border-bottom: 2px dashed var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+#fk-root .fk-recipe-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin: 0;
+}
+#fk-root .fk-scale-badge {
+  background: var(--teal);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+#fk-root .fk-ing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+#fk-root .fk-ing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-size: 0.86rem;
+}
+#fk-root .fk-ing-row.selected {
+  border-color: var(--teal);
+  background: #E9F7F7;
+}
+#fk-root .fk-ing-row.done {
+  background: #E8F7EE;
+  border-color: var(--sage);
+  opacity: 0.85;
+}
+#fk-root .fk-ing-name {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#fk-root .fk-ing-amt {
+  font-weight: 800;
+  color: var(--ink);
+  text-align: right;
+  font-size: 0.84rem;
+}
+
+/* SCRATCHPAD */
+#fk-root .fk-scratchpad {
+  background: #F9FAFC;
+  border: 1.5px solid #D9E2EC;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+}
+#fk-root .fk-scratchpad h4 {
+  margin: 0 0 6px 0;
+  font-size: 0.84rem;
+  color: var(--teal-dark);
+}
+#fk-root .fk-calc-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+#fk-root .fk-input {
+  padding: 6px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  width: 90px;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* WORKBENCH / STATIONS */
+#fk-root .fk-workbench {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#fk-root .fk-station-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+#fk-root .fk-tab {
+  padding: 9px 6px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 2px solid transparent;
+}
+#fk-root .fk-tab.active {
+  background: var(--teal);
+  color: #fff;
+}
+#fk-root .fk-station-stage {
+  background: #FCF9F5;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 310px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: center;
+}
+#fk-root .fk-visual-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+#fk-root .fk-controls-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#fk-root .fk-readout {
+  background: var(--ink);
+  color: #7EE0A3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 9px;
+  text-align: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#fk-root .fk-inc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#fk-root .fk-inc-btn {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+#fk-root .fk-inc-btn.active {
+  background: var(--amber);
+  border-color: var(--amber-dark);
+}
+#fk-root .fk-action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* CHOPPING BOARD SLICES */
+#fk-root .fk-chop-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#fk-root .fk-slice-svg {
+  cursor: pointer;
+}
+#fk-root .fk-slice-part {
+  transition: opacity 0.15s, transform 0.15s;
+}
+#fk-root .fk-slice-part:hover {
+  filter: brightness(1.08);
+}
+
+/* PANTRY BAR */
+#fk-root .fk-pantry-bar {
+  margin-top: 10px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+#fk-root .fk-pantry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+#fk-root .fk-pantry-items {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+#fk-root .fk-stock-chip {
+  flex: 0 0 auto;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#fk-root .fk-stock-chip.low {
+  background: #FFE8E8;
+  border-color: var(--danger);
+  color: #9E2424;
+}
+
+/* FEEDBACK BANNER */
+#fk-root .fk-feedback {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  display: none;
+}
+#fk-root .fk-feedback.show { display: block; }
+#fk-root .fk-feedback.ok { background: #E6F7ED; border: 2px solid var(--sage); color: #1B5E38; }
+#fk-root .fk-feedback.err { background: #FFECEC; border: 2px solid var(--danger); color: #8A1C1C; }
+#fk-root .fk-feedback.info { background: #E8F4FA; border: 2px solid var(--teal); color: #124E50; }
+
+/* MODALS */
+#fk-root .fk-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 26, 36, 0.62);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+#fk-root .fk-modal-backdrop.open {
+  display: flex;
+}
+#fk-root .fk-modal {
+  background: var(--surface);
+  border-radius: 18px;
+  max-width: 520px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+}
+#fk-root .fk-modal h2 {
+  margin: 0 0 10px 0;
+  font-size: 1.35rem;
+}
+#fk-root .fk-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+/* SHOP GRID */
+#fk-root .fk-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+#fk-root .fk-upgrade-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ANIMATIONS */
+@keyframes fk-bubble {
+  0% { transform: translateY(0) scale(0.8); opacity: 0.8; }
+  100% { transform: translateY(-24px) scale(1.25); opacity: 0; }
+}
+#fk-root .fk-anim-bubble {
+  animation: fk-bubble 1.2s infinite ease-out;
+}
+@keyframes fk-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+#fk-root .fk-anim-bob {
+  animation: fk-bob 2.2s infinite ease-in-out;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  #fk-root .fk-hero { grid-template-columns: 1fr; text-align: center; }
+  #fk-root .fk-kitchen-grid { grid-template-columns: 1fr; }
+  #fk-root .fk-station-stage { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  #fk-root .fk-station-tabs { grid-template-columns: repeat(2, 1fr); }
+  #fk-root .fk-hero h1 { font-size: 1.65rem; }
+}
+</style>
+</head>
+<body>
+<div id="fk-root">
+  <!-- TOP NAVIGATION BAR -->
+  <header class="fk-topbar">
+    <div class="fk-brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill="#E05A47"/>
+        <path d="M9 17c0-4 3-7 7-7s7 3 7 7v4H9v-4z" fill="#FFF8F0"/>
+        <rect x="8" y="21" width="16" height="3" rx="1.5" fill="#F4B942"/>
+        <circle cx="16" cy="8" r="2.5" fill="#FFF8F0"/>
+      </svg>
+      <span>Fraction Kitchen</span>
+      <span class="fk-brand-badge" id="fk-mode-badge">MENU</span>
+    </div>
+    <div class="fk-hud-stats" id="fk-hud-stats" style="display:none;">
+      <span class="fk-pill" id="fk-hud-level">Lvl 1</span>
+      <span class="fk-pill gold" id="fk-hud-coins">🪙 0</span>
+      <span class="fk-pill green" id="fk-hud-acc">🎯 100%</span>
+      <span class="fk-pill red" id="fk-hud-waste">🗑️ 0</span>
+    </div>
+    <div class="fk-top-actions">
+      <button class="fk-icon-btn" id="fk-btn-sound" title="Toggle Sound (M)">🔊</button>
+      <button class="fk-icon-btn" id="fk-btn-pause" title="Pause / Menu (P)" style="display:none;">⏸</button>
+      <button class="fk-icon-btn" id="fk-btn-home" title="Home">🏠</button>
+    </div>
+  </header>
+
+  <!-- HOME SCREEN -->
+  <main class="fk-screen active" id="fk-screen-home">
+    <section class="fk-hero">
+      <div>
+        <h1>Cook with Real Math. Master Fractions!</h1>
+        <p>Run your own busy restaurant! Measure liquids in jugs, weigh dry goods on scales, slice ingredients into exact fractions, scale recipes for hungry customers, and manage your pantry with zero waste.</p>
+        <div class="fk-action-row">
+          <button class="fk-btn amber" id="fk-go-career">▶ Play Career Mode</button>
+          <button class="fk-btn teal" id="fk-go-practice">📘 Untimed Practice</button>
+          <button class="fk-btn sage" id="fk-go-challenge">🔥 Endless Challenge</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;">
+        <svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
+          <rect x="10" y="110" width="200" height="28" rx="10" fill="rgba(255,255,255,0.2)"/>
+          <!-- Jug -->
+          <rect x="30" y="45" width="46" height="65" rx="8" fill="#FFF8F0" stroke="#262938" stroke-width="3"/>
+          <rect x="33" y="68" width="40" height="39" rx="5" fill="#7FD1E8"/>
+          <path d="M76 58 h10 a8 8 0 0 1 0 26 h-10" fill="none" stroke="#262938" stroke-width="3"/>
+          <text x="53" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#262938">3/4 L</text>
+          <!-- Pot -->
+          <rect x="102" y="62" width="76" height="48" rx="10" fill="#262938"/>
+          <rect x="94" y="56" width="92" height="10" rx="5" fill="#F4B942"/>
+          <circle cx="128" cy="42" r="6" fill="#FFF8F0" opacity="0.8" class="fk-anim-bubble"/>
+          <circle cx="148" cy="36" r="8" fill="#FFF8F0" opacity="0.7" class="fk-anim-bubble"/>
+          <text x="140" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#FFF8F0">SOUP × 3/2</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="fk-mode-grid">
+      <div class="fk-card fk-mode-card">
+        <div>
+          <h3>🏆 Career Mode (30 Levels)</h3>
+          <p>Progress from basic fractions and doubling/halving (Lv 1–10), to mixed numbers, complex scaling &amp; metric conversions (Lv 11–20), to ratios, percentages &amp; multi-orders (Lv 21–30).</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.84rem;font-weight:700;color:var(--teal-dark);" id="fk-home-progress">Unlocked: 1 / 30</span>
+          <button class="fk-btn sm" id="fk-btn-levels">Select Level</button>
+        </div>
+      </div>
+
+      <div class="fk-card fk-mode-card">
+        <div>
+          <h3>🧪 Untimed Practice Lab</h3>
+          <p>No customer timer! Pick a specific math topic—Equivalent Fractions, Recipe Scaling, Mixed Numbers, Metric Conversions, or Ratios &amp; Percentages—and practice at your own pace.</p>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="fk-btn sm teal" id="fk-btn-practice2">Open Practice</button>
+        </div>
+      </div>
+
+      <div class="fk-card fk-mode-card">
+        <div>
+          <h3>🛒 Kitchen Upgrade Shop</h3>
+          <p>Spend earned coins on Precision Pour Spouts, Digital Converter Scales, Larger Pantry Capacity, Faster Burners, and Recipe Calculators.</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.84rem;font-weight:800;color:var(--amber-dark);" id="fk-home-coins">🪙 0 Coins</span>
+          <button class="fk-btn sm amber" id="fk-btn-shop">Open Shop</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LEVEL SELECT SCREEN -->
+  <section class="fk-screen" id="fk-screen-levels">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <h2 style="margin:0;">Career Mode — 30 Levels</h2>
+      <div class="fk-action-row">
+        <button class="fk-btn sm amber" id="fk-levels-shop">🛒 Shop</button>
+        <button class="fk-btn sm ghost" id="fk-levels-back">← Home</button>
+      </div>
+    </div>
+    <div id="fk-levels-container"></div>
+  </section>
+
+  <!-- PRACTICE SELECT SCREEN -->
+  <section class="fk-screen" id="fk-screen-practice">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;">Untimed Practice Mode</h2>
+      <button class="fk-btn sm ghost" id="fk-practice-back">← Home</button>
+    </div>
+    <p style="margin:0 0 14px 0;color:var(--muted);">Choose a mathematical focus. Patience timers are turned off so you can inspect every calculation calmly.</p>
+    <div class="fk-mode-grid" id="fk-practice-topics"></div>
+  </section>
+
+  <!-- SHOP SCREEN -->
+  <section class="fk-screen" id="fk-screen-shop">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <h2 style="margin:0;">Kitchen Upgrade Shop</h2>
+      <div class="fk-action-row">
+        <span class="fk-pill gold" style="background:var(--ink);" id="fk-shop-coins">🪙 0</span>
+        <button class="fk-btn sm ghost" id="fk-shop-back">← Back</button>
+      </div>
+    </div>
+    <div class="fk-shop-grid" id="fk-shop-grid"></div>
+  </section>
+
+  <!-- GAMEPLAY SCREEN -->
+  <section class="fk-screen" id="fk-screen-game">
+    <!-- DINING COUNTER (CUSTOMERS) -->
+    <div class="fk-dining-bar" id="fk-dining-bar"></div>
+
+    <!-- MAIN KITCHEN WORKSPACE -->
+    <div class="fk-kitchen-grid">
+      <!-- LEFT: RECIPE CARD & MATH INSPECTOR -->
+      <aside class="fk-recipe-panel">
+        <div class="fk-recipe-head">
+          <div>
+            <h3 class="fk-recipe-title" id="fk-recipe-name">Select an Order</h3>
+            <div style="font-size:0.78rem;color:var(--muted);" id="fk-recipe-sub">Click a customer above</div>
+          </div>
+          <span class="fk-scale-badge" id="fk-recipe-scale">× 1</span>
+        </div>
+
+        <div class="fk-ing-list" id="fk-ing-list"></div>
+
+        <div class="fk-action-row" style="margin-bottom:8px;">
+          <button class="fk-btn sm teal" id="fk-btn-hint">💡 Math Hint (H)</button>
+          <button class="fk-btn sm ghost" id="fk-btn-toggle-calc">🧮 Scratchpad</button>
+        </div>
+
+        <div class="fk-feedback" id="fk-feedback"></div>
+
+        <div class="fk-scratchpad" id="fk-scratchpad" style="display:none;">
+          <h4>🧮 Fraction Scratchpad</h4>
+          <div class="fk-calc-row">
+            <input class="fk-input" id="fk-calc-a" placeholder="e.g. 3/4" aria-label="First fraction">
+            <select class="fk-input" id="fk-calc-op" style="width:58px;" aria-label="Operator">
+              <option value="*">×</option>
+              <option value="/">÷</option>
+              <option value="+">+</option>
+              <option value="-">−</option>
+            </select>
+            <input class="fk-input" id="fk-calc-b" placeholder="e.g. 3/2" aria-label="Second fraction">
+            <button class="fk-btn sm amber" id="fk-calc-go">=</button>
+          </div>
+          <div id="fk-calc-out" style="font-weight:800;color:var(--ink);">Enter fractions, mixed numbers (1 1/2), or decimals (0.75).</div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: INTERACTIVE STATIONS -->
+      <section class="fk-workbench">
+        <div class="fk-station-tabs">
+          <button class="fk-tab active" data-station="jug">🫗 1. Jug (Liquids)</button>
+          <button class="fk-tab" data-station="scale">⚖️ 2. Scale (Dry)</button>
+          <button class="fk-tab" data-station="board">🔪 3. Board (Slice)</button>
+          <button class="fk-tab" data-station="pot">🍲 4. Stove (Cook)</button>
+        </div>
+
+        <div class="fk-station-stage" id="fk-station-stage"></div>
+      </section>
+    </div>
+
+    <!-- PANTRY INVENTORY BAR -->
+    <div class="fk-pantry-bar">
+      <div class="fk-pantry-head">
+        <span>📦 Pantry Inventory (Click Restock if low)</span>
+        <span style="font-size:0.78rem;color:var(--muted);" id="fk-pantry-hint">Shortcuts: [1-4] Stations · [Space] Pour/Scoop · [Enter] Add to Pot · [P] Pause</span>
+      </div>
+      <div class="fk-pantry-items" id="fk-pantry-items"></div>
+    </div>
+  </section>
+
+  <!-- UNIVERSAL MODAL -->
+  <div class="fk-modal-backdrop" id="fk-modal-backdrop">
+    <div class="fk-modal">
+      <h2 id="fk-modal-title">Notice</h2>
+      <div id="fk-modal-body"></div>
+      <div class="fk-modal-actions" id="fk-modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================================
+     1. EXACT RATIONAL / FRACTION MATH ENGINE (Zero floating-point equality)
+     ========================================================================= */
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b !== 0) {
+      const t = b;
+      b = a % b;
+      a = t;
+    }
+    return a || 1;
+  }
+
+  class Frac {
+    constructor(n, d = 1) {
+      if (d === 0) throw new Error('Zero denominator');
+      if (d < 0) { n = -n; d = -d; }
+      const g = gcd(n, d);
+      this.n = Math.round(n / g);
+      this.d = Math.round(d / g);
+    }
+    static zero() { return new Frac(0, 1); }
+    static one() { return new Frac(1, 1); }
+    static from(v) {
+      if (v instanceof Frac) return v;
+      if (typeof v === 'number') {
+        if (Number.isInteger(v)) return new Frac(v, 1);
+        const s = v.toFixed(6).replace(/0+$/, '');
+        const parts = s.split('.');
+        const dec = parts[1] ? parts[1].length : 0;
+        const den = Math.pow(10, dec);
+        return new Frac(Math.round(v * den), den);
+      }
+      if (typeof v === 'string') return Frac.parse(v);
+      return Frac.zero();
+    }
+    static parse(str) {
+      if (!str) return null;
+      const s = str.trim();
+      // Percentage
+      if (s.endsWith('%')) {
+        const num = parseFloat(s.slice(0, -1));
+        if (isNaN(num)) return null;
+        return Frac.from(num).div(new Frac(100, 1));
+      }
+      // Mixed number: "1 3/4"
+      const mix = s.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+      if (mix) {
+        const w = parseInt(mix[1], 10);
+        const num = parseInt(mix[2], 10);
+        const den = parseInt(mix[3], 10);
+        if (den === 0) return null;
+        return new Frac(w >= 0 ? w * den + num : w * den - num, den);
+      }
+      // Simple fraction: "3/4"
+      const fr = s.match(/^(-?\d+)\/(\d+)$/);
+      if (fr) {
+        const den = parseInt(fr[2], 10);
+        if (den === 0) return null;
+        return new Frac(parseInt(fr[1], 10), den);
+      }
+      // Decimal or integer
+      if (/^-?\d+(\.\d+)?$/.test(s)) {
+        return Frac.from(parseFloat(s));
+      }
+      return null;
+    }
+    add(o) { o = Frac.from(o); return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+    sub(o) { o = Frac.from(o); return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+    mul(o) { o = Frac.from(o); return new Frac(this.n * o.n, this.d * o.d); }
+    div(o) { o = Frac.from(o); return new Frac(this.n * o.d, this.d * o.n); }
+    eq(o) { o = Frac.from(o); return this.n * o.d === o.n * this.d; }
+    lt(o) { o = Frac.from(o); return this.n * o.d < o.n * this.d; }
+    gt(o) { o = Frac.from(o); return this.n * o.d > o.n * this.d; }
+    lte(o) { o = Frac.from(o); return this.n * o.d <= o.n * this.d; }
+    gte(o) { o = Frac.from(o); return this.n * o.d >= o.n * this.d; }
+    isZero() { return this.n === 0; }
+    toNumber() { return this.n / this.d; }
+    toFracStr() {
+      if (this.d === 1) return String(this.n);
+      return `${this.n}/${this.d}`;
+    }
+    toMixed() {
+      if (this.d === 1) return String(this.n);
+      const absN = Math.abs(this.n);
+      const sign = this.n < 0 ? '-' : '';
+      if (absN > this.d) {
+        const w = Math.floor(absN / this.d);
+        const r = absN % this.d;
+        return `${sign}${w} ${r}/${this.d}`;
+      }
+      return `${this.n}/${this.d}`;
+    }
+    toDecimal(dp = 2) {
+      const val = this.n / this.d;
+      return Number(val.toFixed(dp)).toString();
+    }
+    toPercent() {
+      const p = this.mul(new Frac(100, 1));
+      return `${p.toDecimal(1)}%`;
+    }
+    toMilli() {
+      // Exact conversion of L -> mL or kg -> g
+      return this.mul(new Frac(1000, 1));
+    }
+  }
+
+  function F(n, d = 1) { return new Frac(n, d); }
+
+  /* =========================================================================
+     2. WEB AUDIO API SYNTHESIZER (Zero external audio files)
+     ========================================================================= */
+  const SFX = (function() {
+    let ctx = null;
+    let enabled = true;
+    function getCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = 'sine', vol = 0.12, delay = 0) {
+      const c = getCtx();
+      if (!c) return;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, c.currentTime + delay);
+      g.gain.setValueAtTime(vol, c.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(c.currentTime + delay);
+      o.stop(c.currentTime + delay + dur);
+    }
+    return {
+      setEnabled(v) { enabled = !!v; },
+      isEnabled() { return enabled; },
+      click() { tone(520, 0.05, 'triangle', 0.07); },
+      pour() { tone(320, 0.09, 'sine', 0.09); tone(420, 0.09, 'sine', 0.07, 0.05); },
+      scoop() { tone(190, 0.08, 'triangle', 0.11); },
+      chop() { tone(150, 0.06, 'square', 0.08); },
+      sizzle() {
+        tone(240, 0.12, 'sawtooth', 0.05);
+        tone(360, 0.15, 'triangle', 0.06, 0.08);
+      },
+      ding() { tone(880, 0.25, 'sine', 0.13); tone(1320, 0.35, 'sine', 0.09, 0.06); },
+      cash() { tone(784, 0.12, 'triangle', 0.12); tone(1046, 0.22, 'triangle', 0.13, 0.1); },
+      error() { tone(180, 0.16, 'sawtooth', 0.1); tone(140, 0.2, 'sawtooth', 0.1, 0.12); }
+    };
+  })();
+
+  /* =========================================================================
+     3. INGREDIENTS, RECIPES & 30 PROGRESSIVE LEVELS
+     ========================================================================= */
+  const INGREDIENTS = {
+    milk:     { id: 'milk',     name: 'Milk',      station: 'jug',   unit: 'L',     subUnit: 'mL', color: '#F4F7FA', icon: '🥛', packAmt: F(2),   packCost: 8 },
+    broth:    { id: 'broth',    name: 'Broth',     station: 'jug',   unit: 'L',     subUnit: 'mL', color: '#E8A848', icon: '🍲', packAmt: F(2),   packCost: 9 },
+    cream:    { id: 'cream',    name: 'Cream',     station: 'jug',   unit: 'L',     subUnit: 'mL', color: '#FFF2CC', icon: '🍶', packAmt: F(3,2), packCost: 10 },
+    oil:      { id: 'oil',      name: 'Olive Oil', station: 'jug',   unit: 'L',     subUnit: 'mL', color: '#D4C33D', icon: '🫒', packAmt: F(1),   packCost: 11 },
+    flour:    { id: 'flour',    name: 'Flour',     station: 'scale', unit: 'kg',    subUnit: 'g',  color: '#F5EFE6', icon: '🌾', packAmt: F(2),   packCost: 7 },
+    sugar:    { id: 'sugar',    name: 'Sugar',     station: 'scale', unit: 'kg',    subUnit: 'g',  color: '#FFFFFF', icon: '🍚', packAmt: F(2),   packCost: 8 },
+    pasta:    { id: 'pasta',    name: 'Pasta',     station: 'scale', unit: 'kg',    subUnit: 'g',  color: '#F2C96B', icon: '🍝', packAmt: F(2),   packCost: 9 },
+    rice:     { id: 'rice',     name: 'Rice',      station: 'scale', unit: 'kg',    subUnit: 'g',  color: '#F8F6F0', icon: '🍚', packAmt: F(2),   packCost: 8 },
+    cheese:   { id: 'cheese',   name: 'Cheese',    station: 'board', unit: 'block', subUnit: '',   color: '#F7C948', icon: '🧀', packAmt: F(3),   packCost: 12 },
+    butter:   { id: 'butter',   name: 'Butter',    station: 'board', unit: 'stick', subUnit: '',   color: '#FCE38A', icon: '🧈', packAmt: F(3),   packCost: 10 },
+    tomatoes: { id: 'tomatoes', name: 'Tomatoes',  station: 'board', unit: 'bunch', subUnit: '',   color: '#E5534B', icon: '🍅', packAmt: F(3),   packCost: 9 }
+  };
+
+  const RECIPES = {
+    tomatoSoup: {
+      id: 'tomatoSoup', name: 'Creamy Tomato Soup', baseServings: 4,
+      items: [
+        { ing: 'broth',    amt: F(1, 2) },
+        { ing: 'cream',    amt: F(1, 4) },
+        { ing: 'tomatoes', amt: F(1, 2) }
+      ]
+    },
+    pancakes: {
+      id: 'pancakes', name: 'Golden Pancakes', baseServings: 4,
+      items: [
+        { ing: 'milk',   amt: F(1, 2) },
+        { ing: 'flour',  amt: F(1, 2) },
+        { ing: 'butter', amt: F(1, 4) }
+      ]
+    },
+    macCheese: {
+      id: 'macCheese', name: 'Mac & Cheese', baseServings: 4,
+      items: [
+        { ing: 'milk',   amt: F(3, 4) },
+        { ing: 'pasta',  amt: F(1, 2) },
+        { ing: 'cheese', amt: F(1, 2) }
+      ]
+    },
+    risotto: {
+      id: 'risotto', name: 'Herb Risotto', baseServings: 4,
+      items: [
+        { ing: 'broth',  amt: F(1, 1) },
+        { ing: 'rice',   amt: F(1, 2) },
+        { ing: 'butter', amt: F(1, 3) }
+      ]
+    },
+    sweetCake: {
+      id: 'sweetCake', name: 'Vanilla Sponge Cake', baseServings: 4,
+      items: [
+        { ing: 'milk',   amt: F(1, 4) },
+        { ing: 'flour',  amt: F(3, 4) },
+        { ing: 'sugar',  amt: F(1, 2) }
+      ]
+    },
+    pastaPrimavera: {
+      id: 'pastaPrimavera', name: 'Pasta Primavera', baseServings: 6,
+      items: [
+        { ing: 'oil',      amt: F(1, 4) },
+        { ing: 'pasta',    amt: F(3, 4) },
+        { ing: 'tomatoes', amt: F(3, 4) }
+      ]
+    },
+    cheeseSauce: {
+      id: 'cheeseSauce', name: 'Velvet Cheese Sauce', baseServings: 2,
+      items: [
+        { ing: 'milk',   amt: F(1, 2) },
+        { ing: 'flour',  amt: F(1, 4) },
+        { ing: 'cheese', amt: F(1, 3) }
+      ]
+    },
+    goldenCrepes: {
+      id: 'goldenCrepes', name: 'French Crepes', baseServings: 4,
+      items: [
+        { ing: 'milk',   amt: F(1, 2) },
+        { ing: 'flour',  amt: F(2, 5) },
+        { ing: 'sugar',  amt: F(1, 5) }
+      ]
+    }
+  };
+
+  // Interactive tutorials shown on milestone levels
+  const TUTORIALS = {
+    1: {
+      title: 'Welcome to Fraction Kitchen! (Measuring Basics)',
+      body: `<p>Every dish needs exact fractional measurements across 3 prep stations:</p>
+        <ul>
+          <li><strong>🫗 Jug:</strong> Pour liquids in fractions of a litre (e.g., 1/2 L, 1/4 L).</li>
+          <li><strong>⚖️ Scale:</strong> Scoop dry goods in fractions of a kilogram (e.g., 1/2 kg).</li>
+          <li><strong>🔪 Chopping Board:</strong> Slice blocks/sticks into equal parts (halves, thirds, quarters) and tap the pieces you need.</li>
+        </ul>
+        <p><strong>Tip:</strong> Click an ingredient on the Recipe Card to jump straight to its station!</p>`
+    },
+    4: {
+      title: 'Recipe Scaling: Doubling & Halving',
+      body: `<p>Customers won't always order the exact base servings on the recipe card!</p>
+        <ul>
+          <li>If a recipe serves <strong>4</strong> and a customer orders <strong>8</strong>, multiply every ingredient by <strong>2</strong> (Double).</li>
+          <li>If a recipe serves <strong>4</strong> and a customer orders <strong>2</strong>, multiply every ingredient by <strong>1/2</strong> (Halve).</li>
+        </ul>
+        <p>Example: <code>1/2 L × 1/2 = 1/4 L</code>.</p>`
+    },
+    7: {
+      title: 'Equivalent Fractions & Simplifying',
+      body: `<p>Different fractions can represent the <strong>exact same amount</strong>!</p>
+        <ul>
+          <li><code>2/4 = 1/2</code> (two quarters equal one half)</li>
+          <li><code>2/6 = 1/3</code> and <code>4/8 = 1/2</code></li>
+        </ul>
+        <p>Fraction Kitchen always accepts mathematically equivalent measurements—build <code>3/4</code> using three <code>1/4</code> pours or one <code>1/2</code> + one <code>1/4</code>!</p>`
+    },
+    11: {
+      title: 'Mixed Numbers & Proportional Scaling',
+      body: `<p>What if a recipe serves <strong>4</strong>, but the customer orders <strong>6</strong>?</p>
+        <p>The scale factor is <code>6/4 = 3/2</code> (1 and a half times!).</p>
+        <p>Example: <code>3/4 L × 3/2 = 9/8 L = 1 1/8 L</code>. On the Jug or Scale, just keep pouring/scooping past 1 whole! On the Chopping Board, click <strong>+ Add Whole</strong> for mixed numbers.</p>`
+    },
+    15: {
+      title: 'Metric Unit Conversions (L ↔ mL, kg ↔ g)',
+      body: `<p>Some recipes are written in <strong>millilitres (mL)</strong> or <strong>grams (g)</strong>!</p>
+        <ul>
+          <li><code>1 L = 1000 mL</code> → <code>1/4 L = 250 mL</code>, <code>1/2 L = 500 mL</code>, <code>3/4 L = 750 mL</code></li>
+          <li><code>1 kg = 1000 g</code> → <code>1/10 kg = 100 g</code>, <code>1/20 kg = 50 g</code></li>
+        </ul>
+        <p>Toggle the <strong>L / mL</strong> or <strong>kg / g</strong> display on your Jug and Scale anytime!</p>`
+    },
+    21: {
+      title: 'Decimals, Percentages & Multi-Orders',
+      body: `<p>Welcome to the Pro Kitchen! Watch out for:</p>
+        <ul>
+          <li><strong>Decimals:</strong> <code>0.5 L = 1/2 L</code>, <code>0.75 kg = 3/4 kg</code>, <code>1.25 L = 1 1/4 L</code>.</li>
+          <li><strong>Percentages:</strong> "25% less sugar" means multiply sugar by <code>3/4</code> (75%). "50% more cheese" means multiply by <code>3/2</code> (150%).</li>
+          <li><strong>Multiple Orders &amp; Stock:</strong> Click different customers at the counter to switch orders, and restock your pantry before running out!</li>
+        </ul>`
+    }
+  };
+
+  // Generate 30 carefully verified, mathematically solvable levels
+  const LEVELS = [
+    // CHAPTER 1 (1-10): Basic fractions, simple measurements, equivalents, doubling/halving
+    { id: 1,  chapter: 1, title: 'First Shift',         tag: 'Basic 1/2 & 1/4',      orders: [{ recipe: 'pancakes', portions: 4 }], stockMult: 2, patience: 160 },
+    { id: 2,  chapter: 1, title: 'Soup Starter',        tag: 'Halves & Quarters',    orders: [{ recipe: 'tomatoSoup', portions: 4 }, { recipe: 'pancakes', portions: 4 }], stockMult: 2, patience: 150 },
+    { id: 3,  chapter: 1, title: 'Thirds & Three-Fourths', tag: '1/3 & 3/4',         orders: [{ recipe: 'macCheese', portions: 4 }, { recipe: 'risotto', portions: 4 }], stockMult: 2, patience: 150 },
+    { id: 4,  chapter: 1, title: 'Double Up!',          tag: 'Doubling (×2)',        orders: [{ recipe: 'pancakes', portions: 8 }, { recipe: 'tomatoSoup', portions: 8 }], stockMult: 2.5, patience: 150 },
+    { id: 5,  chapter: 1, title: 'Half Portions',       tag: 'Halving (×1/2)',       orders: [{ recipe: 'macCheese', portions: 2 }, { recipe: 'sweetCake', portions: 2 }], stockMult: 2, patience: 150 },
+    { id: 6,  chapter: 1, title: 'Double & Half Mix',   tag: '×2 and ×1/2',          orders: [{ recipe: 'cheeseSauce', portions: 4 }, { recipe: 'tomatoSoup', portions: 2 }], stockMult: 2, patience: 145 },
+    { id: 7,  chapter: 1, title: 'Equivalent Measures', tag: 'Equivalent Fractions', orders: [{ recipe: 'pancakes', portions: 4, displayEquiv: true }, { recipe: 'sweetCake', portions: 4, displayEquiv: true }], stockMult: 2, patience: 145 },
+    { id: 8,  chapter: 1, title: 'Simplify the Order',  tag: 'Simplifying',          orders: [{ recipe: 'macCheese', portions: 2, displayEquiv: true }, { recipe: 'risotto', portions: 2, displayEquiv: true }], stockMult: 2, patience: 140 },
+    { id: 9,  chapter: 1, title: 'Busy Lunch',          tag: '3 Orders · Ch.1',      orders: [{ recipe: 'tomatoSoup', portions: 8 }, { recipe: 'cheeseSauce', portions: 4 }, { recipe: 'pancakes', portions: 2 }], stockMult: 2.5, patience: 140 },
+    { id: 10, chapter: 1, title: 'Chapter 1 Finale',    tag: 'Master Basic Scaling', orders: [{ recipe: 'macCheese', portions: 8 }, { recipe: 'sweetCake', portions: 2, displayEquiv: true }, { recipe: 'risotto', portions: 4 }], stockMult: 3, patience: 135 },
+
+    // CHAPTER 2 (11-20): Mixed numbers, complex scaling (4->6, 6->4), metric conversions, add/sub
+    { id: 11, chapter: 2, title: 'Six for Four',        tag: 'Scaling ×3/2',         orders: [{ recipe: 'tomatoSoup', portions: 6 }, { recipe: 'pancakes', portions: 6 }], stockMult: 2.5, patience: 150 },
+    { id: 12, chapter: 2, title: 'Mixed Numbers',       tag: 'Mixed Numbers',        orders: [{ recipe: 'macCheese', portions: 6 }, { recipe: 'risotto', portions: 6 }], stockMult: 2.5, patience: 150 },
+    { id: 13, chapter: 2, title: 'Scaling Down (2/3)',  tag: 'Scaling ×2/3',         orders: [{ recipe: 'pastaPrimavera', portions: 4 }, { recipe: 'pastaPrimavera', portions: 2 }], stockMult: 2, patience: 145 },
+    { id: 14, chapter: 2, title: 'Three-Quarter Scale', tag: 'Scaling ×3/4',         orders: [{ recipe: 'sweetCake', portions: 3 }, { recipe: 'pancakes', portions: 3 }], stockMult: 2, patience: 145 },
+    { id: 15, chapter: 2, title: 'Metric Kitchen',      tag: 'L ↔ mL & kg ↔ g',      orders: [{ recipe: 'tomatoSoup', portions: 4, displayMetric: true }, { recipe: 'sweetCake', portions: 4, displayMetric: true }], stockMult: 2, patience: 150 },
+    { id: 16, chapter: 2, title: 'Metric Scaling',      tag: 'Metric + Scaling',     orders: [{ recipe: 'pancakes', portions: 6, displayMetric: true }, { recipe: 'macCheese', portions: 2, displayMetric: true }], stockMult: 2.5, patience: 145 },
+    { id: 17, chapter: 2, title: 'Fifths & Tenths',     tag: '1/5 & 1/10 (g/mL)',    orders: [{ recipe: 'goldenCrepes', portions: 4, displayMetric: true }, { recipe: 'goldenCrepes', portions: 6, displayMetric: true }], stockMult: 2.5, patience: 145 },
+    { id: 18, chapter: 2, title: 'Special Requests',    tag: 'Add/Sub Fractions',    orders: [{ recipe: 'tomatoSoup', portions: 4, mod: { type: 'add', ing: 'broth', amt: F(1,4), label: '+1/4 L extra broth' } }, { recipe: 'sweetCake', portions: 4, mod: { type: 'sub', ing: 'sugar', amt: F(1,4), label: '-1/4 kg less sugar' } }], stockMult: 2.5, patience: 145 },
+    { id: 19, chapter: 2, title: 'Dinner Service',      tag: '3 Mixed Orders',       orders: [{ recipe: 'risotto', portions: 6 }, { recipe: 'pastaPrimavera', portions: 4, displayMetric: true }, { recipe: 'cheeseSauce', portions: 3 }], stockMult: 3, patience: 140 },
+    { id: 20, chapter: 2, title: 'Chapter 2 Finale',    tag: 'Scaling & Metrics',    orders: [{ recipe: 'macCheese', portions: 6, displayMetric: true }, { recipe: 'sweetCake', portions: 6 }, { recipe: 'goldenCrepes', portions: 2, displayMetric: true }], stockMult: 3, patience: 135 },
+
+    // CHAPTER 3 (21-30): Decimals, percentages, ratios, multi-orders, tight stock
+    { id: 21, chapter: 3, title: 'Decimal Diner',       tag: 'Decimals (0.5, 0.75)', orders: [{ recipe: 'pancakes', portions: 4, displayDecimal: true }, { recipe: 'sweetCake', portions: 6, displayDecimal: true }], stockMult: 2, patience: 145, simultaneous: 2 },
+    { id: 22, chapter: 3, title: 'Percent Prep',        tag: '25% / 50% Adjustments',orders: [{ recipe: 'sweetCake', portions: 4, mod: { type: 'pct', ing: 'sugar', factor: F(3,4), label: '25% less sugar' } }, { recipe: 'macCheese', portions: 4, mod: { type: 'pct', ing: 'cheese', factor: F(3,2), label: '50% more cheese' } }], stockMult: 2, patience: 145, simultaneous: 2 },
+    { id: 23, chapter: 3, title: 'Light & Rich',        tag: 'Percentages + Scale',  orders: [{ recipe: 'tomatoSoup', portions: 6, mod: { type: 'pct', ing: 'cream', factor: F(1,2), label: '50% less cream' } }, { recipe: 'pancakes', portions: 6, displayDecimal: true }], stockMult: 2, patience: 140, simultaneous: 2 },
+    { id: 24, chapter: 3, title: 'Ratio Mastery',       tag: 'Ratios & Proportion',  orders: [{ recipe: 'cheeseSauce', portions: 4, mod: { type: 'pct', ing: 'milk', factor: F(3,4), label: '3:4 milk ratio' } }, { recipe: 'risotto', portions: 6 }], stockMult: 2, patience: 140, simultaneous: 2 },
+    { id: 25, chapter: 3, title: 'Low Pantry Alert',    tag: 'Stock Management',     orders: [{ recipe: 'pancakes', portions: 8 }, { recipe: 'sweetCake', portions: 6 }, { recipe: 'macCheese', portions: 4 }], stockMult: 1.1, patience: 145, simultaneous: 2 },
+    { id: 26, chapter: 3, title: 'Metric & Decimals',   tag: 'Mixed Formats',        orders: [{ recipe: 'goldenCrepes', portions: 6, displayDecimal: true }, { recipe: 'pastaPrimavera', portions: 4, displayMetric: true }, { recipe: 'tomatoSoup', portions: 6 }], stockMult: 1.6, patience: 140, simultaneous: 2 },
+    { id: 27, chapter: 3, title: 'Healthy Menu',        tag: 'Percentage Cuts',      orders: [{ recipe: 'sweetCake', portions: 8, mod: { type: 'pct', ing: 'sugar', factor: F(1,2), label: '50% less sugar' } }, { recipe: 'pancakes', portions: 4, mod: { type: 'pct', ing: 'butter', factor: F(1,2), label: '50% less butter' } }, { recipe: 'macCheese', portions: 6 }], stockMult: 1.6, patience: 140, simultaneous: 2 },
+    { id: 28, chapter: 3, title: 'Friday Rush',         tag: '3 Simultaneous',       orders: [{ recipe: 'tomatoSoup', portions: 6, displayDecimal: true }, { recipe: 'risotto', portions: 4 }, { recipe: 'cheeseSauce', portions: 4, displayMetric: true }], stockMult: 1.5, patience: 135, simultaneous: 3 },
+    { id: 29, chapter: 3, title: 'Chef’s Gauntlet',     tag: 'All Math Concepts',    orders: [{ recipe: 'macCheese', portions: 6, mod: { type: 'pct', ing: 'cheese', factor: F(3,2), label: '50% more cheese' } }, { recipe: 'goldenCrepes', portions: 4, displayDecimal: true }, { recipe: 'pastaPrimavera', portions: 4, displayMetric: true }, { recipe: 'sweetCake', portions: 6 }], stockMult: 1.4, patience: 135, simultaneous: 3 },
+    { id: 30, chapter: 3, title: 'Grand Master Chef',   tag: 'Final Championship',   orders: [{ recipe: 'tomatoSoup', portions: 6, displayMetric: true }, { recipe: 'sweetCake', portions: 8, mod: { type: 'pct', ing: 'sugar', factor: F(3,4), label: '25% less sugar' } }, { recipe: 'macCheese', portions: 6, displayDecimal: true }, { recipe: 'risotto', portions: 6 }, { recipe: 'pancakes', portions: 6 }], stockMult: 1.3, patience: 135, simultaneous: 3 }
+  ];
+
+  const UPGRADES = [
+    { id: 'spout',  name: 'Precision Pour Spout', cost: 40, desc: 'Unlocks 1/12 & 1/5 precision increments on Jug and Scale.' },
+    { id: 'scale',  name: 'Digital Converter',    cost: 55, desc: 'Shows simultaneous Fraction + Metric + Decimal readout.' },
+    { id: 'pantry', name: 'Expanded Pantry',      cost: 60, desc: 'Start every shift with +50% more starting ingredient stock.' },
+    { id: 'burner', name: 'Turbo Induction Stove',cost: 50, desc: 'Cooks dishes twice as fast once all ingredients are added.' }
+  ];
+
+  const PRACTICE_TOPICS = [
+    { id: 'equiv',   title: 'Equivalent Fractions', desc: 'Recognize and measure equivalent forms like 2/4 = 1/2 and 4/8 = 1/2.', cfg: { displayEquiv: true, portions: [4] } },
+    { id: 'scaling', title: 'Scaling Recipes',      desc: 'Scale recipes up and down (×2, ×1/2, ×3/2, ×2/3, ×3/4).',             cfg: { portions: [2, 3, 6, 8] } },
+    { id: 'mixed',   title: 'Mixed Numbers',        desc: 'Measure quantities greater than 1 whole (e.g., 1 1/4 L, 1 1/2 kg).',   cfg: { portions: [6, 8] } },
+    { id: 'metric',  title: 'Metric Conversions',   desc: 'Convert seamlessly between L ↔ mL and kg ↔ g.',                        cfg: { displayMetric: true, portions: [2, 4, 6] } },
+    { id: 'pct',     title: 'Decimals & Percentages', desc: 'Work with 0.5, 0.75, 25% less, and 50% more.',                       cfg: { displayDecimal: true, pctMod: true, portions: [4, 6] } }
+  ];
+
+  /* =========================================================================
+     4. PERSISTENT STORAGE (Safe iframe fallback)
+     ========================================================================= */
+  const STORAGE_KEY = 'fraction_kitchen_save_v1';
+  const defaultSave = {
+    unlocked: 1,
+    stars: {},
+    coins: 30,
+    upgrades: {},
+    sound: true,
+    bestChallenge: 0,
+    seenTutorials: {}
+  };
+
+  function loadSave() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) return Object.assign({}, defaultSave, JSON.parse(raw));
+    } catch (e) {}
+    return Object.assign({}, defaultSave);
+  }
+
+  function persistSave() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE.save));
+    } catch (e) {}
+  }
+
+  /* =========================================================================
+     5. GAME STATE
+     ========================================================================= */
+  const STATE = {
+    save: loadSave(),
+    screen: 'home',
+    mode: 'career', // 'career' | 'practice' | 'challenge'
+    levelIdx: 0,
+    practiceTopic: null,
+    paused: false,
+    tickTimer: null,
+
+    // Active shift data
+    ordersQueue: [],
+    activeOrders: [],
+    selectedOrderId: null,
+    selectedIngIdx: 0,
+    station: 'jug', // 'jug' | 'scale' | 'board' | 'pot'
+    pantry: {},
+    wasteCount: 0,
+    correctMeasures: 0,
+    totalAttempts: 0,
+    ordersServed: 0,
+    shiftCoins: 0,
+
+    // Equipment states
+    jug:   { ing: 'milk',  amt: F(0), inc: F(1, 4), unitMode: 'frac' },
+    scale: { ing: 'flour', amt: F(0), inc: F(1, 4), unitMode: 'frac' },
+    board: { ing: 'cheese', wholes: 1, denom: 4, selected: {} }, // selected: { "0-0": true }
+    pot:   { cooking: false, progress: 0 }
+  };
+
+  SFX.setEnabled(STATE.save.sound);
+
+  /* =========================================================================
+     6. DOM REFERENCES & HELPERS
+     ========================================================================= */
+  const $ = id => document.getElementById(id);
+  const screens = {
+    home: $('fk-screen-home'),
+    levels: $('fk-screen-levels'),
+    practice: $('fk-screen-practice'),
+    shop: $('fk-screen-shop'),
+    game: $('fk-screen-game')
+  };
+
+  function showScreen(name) {
+    STATE.screen = name;
+    Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+    const inGame = name === 'game';
+    $('fk-hud-stats').style.display = inGame ? 'flex' : 'none';
+    $('fk-btn-pause').style.display = inGame ? 'inline-flex' : 'none';
+    if (!inGame) {
+      stopLoop();
+      $('fk-mode-badge').textContent = name.toUpperCase();
+      updateHomeSummary();
+    }
+  }
+
+  function openModal(title, html, buttons) {
+    $('fk-modal-title').textContent = title;
+    $('fk-modal-body').innerHTML = html;
+    const act = $('fk-modal-actions');
+    act.innerHTML = '';
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'fk-btn ' + (b.cls || '');
+      btn.textContent = b.label;
+      btn.onclick = () => {
+        SFX.click();
+        closeModal();
+        if (b.onClick) b.onClick();
+      };
+      act.appendChild(btn);
+    });
+    $('fk-modal-backdrop').classList.add('open');
+  }
+
+  function closeModal() {
+    $('fk-modal-backdrop').classList.remove('open');
+  }
+
+  function showFeedback(type, html) {
+    const el = $('fk-feedback');
+    el.className = 'fk-feedback show ' + type;
+    el.innerHTML = html;
+  }
+
+  function clearFeedback() {
+    const el = $('fk-feedback');
+    el.className = 'fk-feedback';
+    el.innerHTML = '';
+  }
+
+  /* =========================================================================
+     7. ORDER GENERATION & MATH FORMATTING
+     ========================================================================= */
+  let orderCounter = 1;
+  const CUST_NAMES = ['Maya', 'Leo', 'Zara', 'Noah', 'Aria', 'Sam', 'Chloe', 'Kai'];
+  const CUST_COLORS = ['#E05A47', '#1F8A8C', '#6B5B95', '#D69A24', '#3FA36C', '#D95D78'];
+
+  function buildOrder(spec, patienceSec) {
+    const rec = RECIPES[spec.recipe];
+    const scale = F(spec.portions, rec.baseServings);
+    const reqs = rec.items.map(item => {
+      let target = item.amt.mul(scale);
+      let modNote = '';
+      if (spec.mod && spec.mod.ing === item.ing) {
+        if (spec.mod.type === 'add') {
+          target = target.add(spec.mod.amt);
+          modNote = spec.mod.label;
+        } else if (spec.mod.type === 'sub') {
+          target = target.sub(spec.mod.amt);
+          modNote = spec.mod.label;
+        } else if (spec.mod.type === 'pct') {
+          target = target.mul(spec.mod.factor);
+          modNote = spec.mod.label;
+        }
+      }
+      return {
+        ing: item.ing,
+        baseAmt: item.amt,
+        target: target,
+        done: false,
+        modNote
+      };
+    });
+
+    const idx = orderCounter++;
+    return {
+      id: idx,
+      customerName: CUST_NAMES[idx % CUST_NAMES.length],
+      shirtColor: CUST_COLORS[idx % CUST_COLORS.length],
+      recipeId: spec.recipe,
+      recipeName: rec.name,
+      baseServings: rec.baseServings,
+      portions: spec.portions,
+      scale,
+      displayEquiv: !!spec.displayEquiv,
+      displayMetric: !!spec.displayMetric,
+      displayDecimal: !!spec.displayDecimal,
+      modLabel: spec.mod ? spec.mod.label : '',
+      reqs,
+      cooked: false,
+      patience: patienceSec,
+      maxPatience: patienceSec
+    };
+  }
+
+  function formatBaseDisplay(req, order) {
+    const meta = INGREDIENTS[req.ing];
+    const amt = req.baseAmt;
+    if (order.displayMetric && meta.subUnit) {
+      return `${amt.toMilli().toMixed()} ${meta.subUnit}`;
+    }
+    if (order.displayDecimal && meta.subUnit) {
+      return `${amt.toDecimal(2)} ${meta.unit}`;
+    }
+    if (order.displayEquiv) {
+      // Show an unsimplified equivalent fraction (e.g. 2/4 instead of 1/2)
+      const mult = (amt.d <= 3) ? 2 : 2;
+      return `${amt.n * mult}/${amt.d * mult} ${meta.unit}`;
+    }
+    return `${amt.toMixed()} ${meta.unit}`;
+  }
+
+  function formatExactAmount(frac, ingId, preferMetric = false) {
+    const meta = INGREDIENTS[ingId];
+    if (preferMetric && meta.subUnit) {
+      return `${frac.toMilli().toMixed()} ${meta.subUnit}`;
+    }
+    return `${frac.toMixed()} ${meta.unit}`;
+  }
+
+  /* =========================================================================
+     8. START SHIFT (CAREER / PRACTICE / CHALLENGE)
+     ========================================================================= */
+  function initPantry(orders, mult) {
+    const bonus = STATE.save.upgrades.pantry ? 1.5 : 1.0;
+    const p = {};
+    Object.keys(INGREDIENTS).forEach(k => { p[k] = F(2); });
+    // Ensure enough stock for all orders in level (scaled by mult)
+    const needed = {};
+    orders.forEach(o => {
+      o.reqs.forEach(r => {
+        needed[r.ing] = (needed[r.ing] || F(0)).add(r.target);
+      });
+    });
+    Object.keys(needed).forEach(k => {
+      const raw = needed[k].mul(Frac.from(mult * bonus));
+      // Round up to nearest 1/2
+      const halves = Math.ceil(raw.toNumber() * 2);
+      p[k] = F(Math.max(2, halves), 2);
+    });
+    STATE.pantry = p;
+  }
+
+  function startCareerLevel(levelIdx) {
+    const lvl = LEVELS[levelIdx];
+    STATE.mode = 'career';
+    STATE.levelIdx = levelIdx;
+    STATE.paused = false;
+    STATE.wasteCount = 0;
+    STATE.correctMeasures = 0;
+    STATE.totalAttempts = 0;
+    STATE.ordersServed = 0;
+    STATE.shiftCoins = 0;
+
+    const built = lvl.orders.map(o => buildOrder(o, lvl.patience));
+    initPantry(built, lvl.stockMult);
+
+    const maxSim = lvl.simultaneous || 1;
+    STATE.activeOrders = built.slice(0, maxSim);
+    STATE.ordersQueue = built.slice(maxSim);
+    STATE.selectedOrderId = STATE.activeOrders[0].id;
+    STATE.selectedIngIdx = 0;
+    resetEquipmentForSelected();
+
+    $('fk-mode-badge').textContent = `CAREER · LVL ${lvl.id}`;
+    showScreen('game');
+    renderAllGame();
+    startLoop();
+
+    if (TUTORIALS[lvl.id] && !STATE.save.seenTutorials[lvl.id]) {
+      STATE.paused = true;
+      STATE.save.seenTutorials[lvl.id] = true;
+      persistSave();
+      const t = TUTORIALS[lvl.id];
+      openModal(t.title, t.body, [{ label: 'Got It! Let’s Cook', cls: 'sage', onClick: () => { STATE.paused = false; } }]);
+    }
+  }
+
+  function makeRandomOrder(topicCfg, patienceSec) {
+    const keys = Object.keys(RECIPES);
+    const rk = keys[Math.floor(Math.random() * keys.length)];
+    const rec = RECIPES[rk];
+    let portions = rec.baseServings;
+    if (topicCfg && topicCfg.portions) {
+      const valid = topicCfg.portions.filter(p => (p * 12) % rec.baseServings === 0);
+      portions = valid.length ? valid[Math.floor(Math.random() * valid.length)] : rec.baseServings;
+    } else {
+      const choices = [rec.baseServings, rec.baseServings / 2, rec.baseServings * 1.5, rec.baseServings * 2].filter(Number.isInteger);
+      portions = choices[Math.floor(Math.random() * choices.length)];
+    }
+    const spec = {
+      recipe: rk,
+      portions,
+      displayEquiv: !!(topicCfg && topicCfg.displayEquiv),
+      displayMetric: !!(topicCfg && topicCfg.displayMetric),
+      displayDecimal: !!(topicCfg && topicCfg.displayDecimal)
+    };
+    if (topicCfg && topicCfg.pctMod) {
+      const first = rec.items[0];
+      spec.mod = { type: 'pct', ing: first.ing, factor: F(1, 2), label: `50% less ${INGREDIENTS[first.ing].name}` };
+    }
+    return buildOrder(spec, patienceSec);
+  }
+
+  function startPractice(topic) {
+    STATE.mode = 'practice';
+    STATE.practiceTopic = topic;
+    STATE.paused = false;
+    STATE.wasteCount = 0;
+    STATE.correctMeasures = 0;
+    STATE.totalAttempts = 0;
+    STATE.ordersServed = 0;
+    STATE.shiftCoins = 0;
+
+    const first = makeRandomOrder(topic.cfg, 9999);
+    initPantry([first], 5);
+    STATE.activeOrders = [first];
+    STATE.ordersQueue = [];
+    STATE.selectedOrderId = first.id;
+    STATE.selectedIngIdx = 0;
+    resetEquipmentForSelected();
+
+    $('fk-mode-badge').textContent = `PRACTICE · ${topic.title.toUpperCase()}`;
+    showScreen('game');
+    renderAllGame();
+  }
+
+  function startChallenge() {
+    STATE.mode = 'challenge';
+    STATE.paused = false;
+    STATE.wasteCount = 0;
+    STATE.correctMeasures = 0;
+    STATE.totalAttempts = 0;
+    STATE.ordersServed = 0;
+    STATE.shiftCoins = 0;
+
+    const o1 = makeRandomOrder(null, 130);
+    const o2 = makeRandomOrder(null, 130);
+    initPantry([o1, o2], 3);
+    STATE.activeOrders = [o1, o2];
+    STATE.ordersQueue = [];
+    STATE.selectedOrderId = o1.id;
+    STATE.selectedIngIdx = 0;
+    resetEquipmentForSelected();
+
+    $('fk-mode-badge').textContent = 'ENDLESS CHALLENGE';
+    showScreen('game');
+    renderAllGame();
+    startLoop();
+  }
+
+  /* =========================================================================
+     9. GAME LOOP (Patience & Cooking Progress)
+     ========================================================================= */
+  function startLoop() {
+    stopLoop();
+    STATE.tickTimer = setInterval(() => {
+      if (STATE.paused || STATE.screen !== 'game') return;
+
+      // Cooking progress
+      if (STATE.pot.cooking) {
+        const step = STATE.save.upgrades.burner ? 25 : 14;
+        STATE.pot.progress = Math.min(100, STATE.pot.progress + step);
+        if (STATE.pot.progress >= 100) {
+          STATE.pot.cooking = false;
+          const ord = getActiveOrder();
+          if (ord) {
+            ord.cooked = true;
+            SFX.ding();
+            showFeedback('ok', `<strong>${ord.recipeName}</strong> is cooked! Click <strong>Serve Customer</strong> to deliver it.`);
+          }
+          renderStation();
+          renderDiningBar();
+        } else {
+          renderStation();
+        }
+      }
+
+      // Patience tick (not in Practice mode)
+      if (STATE.mode !== 'practice') {
+        let changed = false;
+        for (let i = STATE.activeOrders.length - 1; i >= 0; i--) {
+          const o = STATE.activeOrders[i];
+          if (!o.cooked) {
+            o.patience = Math.max(0, o.patience - 0.5);
+            changed = true;
+            if (o.patience <= 0) {
+              SFX.error();
+              STATE.activeOrders.splice(i, 1);
+              showFeedback('err', `${o.customerName} left because the order took too long!`);
+              if (STATE.mode === 'challenge') {
+                endChallengeShift();
+                return;
+              }
+              spawnNextOrderOrFinish();
+            }
+          }
+        }
+        if (changed) renderDiningBar();
+      }
+    }, 500);
+  }
+
+  function stopLoop() {
+    if (STATE.tickTimer) {
+      clearInterval(STATE.tickTimer);
+      STATE.tickTimer = null;
+    }
+  }
+
+  /* =========================================================================
+     10. ACTIVE ORDER & EQUIPMENT HELPERS
+     ========================================================================= */
+  function getActiveOrder() {
+    return STATE.activeOrders.find(o => o.id === STATE.selectedOrderId) || STATE.activeOrders[0] || null;
+  }
+
+  function resetEquipmentForSelected() {
+    const ord = getActiveOrder();
+    if (!ord) return;
+    const req = ord.reqs[STATE.selectedIngIdx] || ord.reqs[0];
+    if (!req) return;
+    const meta = INGREDIENTS[req.ing];
+    STATE.station = meta.station;
+    if (meta.station === 'jug') {
+      STATE.jug.ing = req.ing;
+      STATE.jug.amt = F(0);
+      STATE.jug.unitMode = ord.displayMetric ? 'metric' : 'frac';
+    } else if (meta.station === 'scale') {
+      STATE.scale.ing = req.ing;
+      STATE.scale.amt = F(0);
+      STATE.scale.unitMode = ord.displayMetric ? 'metric' : 'frac';
+    } else if (meta.station === 'board') {
+      STATE.board.ing = req.ing;
+      STATE.board.wholes = 1;
+      STATE.board.denom = 4;
+      STATE.board.selected = {};
+    }
+    clearFeedback();
+  }
+
+  function getBoardAmount() {
+    const count = Object.keys(STATE.board.selected).filter(k => STATE.board.selected[k]).length;
+    return F(count, STATE.board.denom);
+  }
+
+  /* =========================================================================
+     11. MEASURING, VALIDATION & MATH INSPECTOR
+     ========================================================================= */
+  function submitMeasurement(stationType) {
+    const ord = getActiveOrder();
+    if (!ord) return;
+    const req = ord.reqs[STATE.selectedIngIdx];
+    if (!req || req.done) {
+      showFeedback('info', 'This ingredient is already in the pot! Select another ingredient.');
+      return;
+    }
+    const meta = INGREDIENTS[req.ing];
+    if (meta.station !== stationType) {
+      showFeedback('err', `${meta.name} must be prepared on the <strong>${meta.station.toUpperCase()}</strong> station.`);
+      SFX.error();
+      return;
+    }
+
+    let measured = F(0);
+    if (stationType === 'jug') measured = STATE.jug.amt;
+    if (stationType === 'scale') measured = STATE.scale.amt;
+    if (stationType === 'board') measured = getBoardAmount();
+
+    if (measured.isZero()) {
+      showFeedback('err', 'Measure some ingredient first before adding it to the pot!');
+      SFX.error();
+      return;
+    }
+
+    STATE.totalAttempts++;
+
+    // EXACT RATIONAL COMPARISON — accepts all mathematically equivalent forms!
+    if (measured.eq(req.target)) {
+      // Check pantry stock
+      if (STATE.pantry[req.ing].lt(measured)) {
+        showFeedback('err', `Not enough <strong>${meta.name}</strong> in your pantry! Click Restock below.`);
+        SFX.error();
+        return;
+      }
+      STATE.pantry[req.ing] = STATE.pantry[req.ing].sub(measured);
+      req.done = true;
+      STATE.correctMeasures++;
+      SFX.ding();
+
+      const metricNote = meta.subUnit ? ` (= ${measured.toMilli().toMixed()} ${meta.subUnit})` : '';
+      showFeedback('ok', `✅ Spot on! Added <strong>${measured.toMixed()} ${meta.unit}${metricNote}</strong> of ${meta.name}.`);
+
+      // Reset current tool
+      if (stationType === 'jug') STATE.jug.amt = F(0);
+      if (stationType === 'scale') STATE.scale.amt = F(0);
+      if (stationType === 'board') { STATE.board.selected = {}; STATE.board.wholes = 1; }
+
+      // Auto-advance to next undone ingredient or stove
+      const nextIdx = ord.reqs.findIndex(r => !r.done);
+      if (nextIdx >= 0) {
+        STATE.selectedIngIdx = nextIdx;
+        const nextMeta = INGREDIENTS[ord.reqs[nextIdx].ing];
+        STATE.station = nextMeta.station;
+        if (nextMeta.station === 'jug') STATE.jug.ing = nextMeta.id;
+        if (nextMeta.station === 'scale') STATE.scale.ing = nextMeta.id;
+        if (nextMeta.station === 'board') { STATE.board.ing = nextMeta.id; STATE.board.selected = {}; STATE.board.wholes = 1; }
+      } else {
+        STATE.station = 'pot';
+        showFeedback('ok', 'All ingredients are in the pot! Click <strong>Cook Dish</strong> on the Stove.');
+      }
+      renderAllGame();
+    } else {
+      // Detailed Math Inspector feedback
+      SFX.error();
+      const diff = measured.sub(req.target);
+      const dir = diff.gt(F(0)) ? 'too much' : 'too little';
+      const stepStr = `${req.baseAmt.toMixed()} × ${ord.scale.toFracStr()} = <strong>${req.target.toMixed()} ${meta.unit}</strong>` +
+        (meta.subUnit ? ` (${req.target.toMilli().toMixed()} ${meta.subUnit})` : '');
+      const modStr = req.modNote ? `<br>Special request (${req.modNote}) applied.` : '';
+      showFeedback('err',
+        `❌ Not quite! You measured <strong>${measured.toMixed()} ${meta.unit}</strong>, which is <strong>${dir}</strong>.<br>` +
+        `<strong>Math Check:</strong> Base (${req.baseAmt.toMixed()}) × Scale (${ord.portions}/${ord.baseServings} = ${ord.scale.toFracStr()}) → Target: ${stepStr}${modStr}`
+      );
+      renderHUD();
+    }
+  }
+
+  function dumpWaste(stationType) {
+    let amt = F(0);
+    if (stationType === 'jug') { amt = STATE.jug.amt; STATE.jug.amt = F(0); }
+    if (stationType === 'scale') { amt = STATE.scale.amt; STATE.scale.amt = F(0); }
+    if (amt.gt(F(0))) {
+      STATE.wasteCount++;
+      SFX.error();
+      showFeedback('info', '🗑️ Discarded excess ingredient (+1 Food Waste penalty).');
+    }
+    renderAllGame();
+  }
+
+  function cookActiveOrder() {
+    const ord = getActiveOrder();
+    if (!ord) return;
+    if (!ord.reqs.every(r => r.done)) {
+      showFeedback('err', 'Add all required ingredients to the pot before cooking!');
+      SFX.error();
+      return;
+    }
+    if (ord.cooked || STATE.pot.cooking) return;
+    STATE.pot.cooking = true;
+    STATE.pot.progress = 10;
+    SFX.sizzle();
+    renderStation();
+  }
+
+  function serveActiveOrder() {
+    const ord = getActiveOrder();
+    if (!ord || !ord.cooked) return;
+    SFX.cash();
+    STATE.ordersServed++;
+    const baseReward = 15 + (STATE.mode === 'career' ? Math.floor(STATE.levelIdx / 2) : 5);
+    const satBonus = Math.round((ord.patience / ord.maxPatience) * 8);
+    const earned = baseReward + (STATE.mode === 'practice' ? 0 : satBonus);
+    STATE.shiftCoins += earned;
+    STATE.save.coins += earned;
+    persistSave();
+
+    const idx = STATE.activeOrders.findIndex(o => o.id === ord.id);
+    if (idx >= 0) STATE.activeOrders.splice(idx, 1);
+
+    showFeedback('ok', `🎉 Served <strong>${ord.recipeName}</strong> to ${ord.customerName}! (+🪙 ${earned})`);
+    spawnNextOrderOrFinish();
+  }
+
+  function spawnNextOrderOrFinish() {
+    if (STATE.mode === 'practice') {
+      const next = makeRandomOrder(STATE.practiceTopic.cfg, 9999);
+      STATE.activeOrders.push(next);
+      STATE.selectedOrderId = next.id;
+      STATE.selectedIngIdx = 0;
+      resetEquipmentForSelected();
+      renderAllGame();
+      return;
+    }
+
+    if (STATE.mode === 'challenge') {
+      const next = makeRandomOrder(null, Math.max(85, 130 - STATE.ordersServed * 4));
+      STATE.activeOrders.push(next);
+      STATE.selectedOrderId = STATE.activeOrders[0].id;
+      STATE.selectedIngIdx = 0;
+      resetEquipmentForSelected();
+      renderAllGame();
+      return;
+    }
+
+    // Career mode
+    if (STATE.ordersQueue.length > 0) {
+      STATE.activeOrders.push(STATE.ordersQueue.shift());
+    }
+    if (STATE.activeOrders.length > 0) {
+      STATE.selectedOrderId = STATE.activeOrders[0].id;
+      STATE.selectedIngIdx = 0;
+      resetEquipmentForSelected();
+      renderAllGame();
+    } else {
+      finishCareerLevel();
+    }
+  }
+
+  function finishCareerLevel() {
+    stopLoop();
+    const lvl = LEVELS[STATE.levelIdx];
+    const acc = STATE.totalAttempts > 0 ? Math.round((STATE.correctMeasures / STATE.totalAttempts) * 100) : 100;
+    const wastePenalty = STATE.wasteCount * 4;
+    const finalCoins = Math.max(5, STATE.shiftCoins - wastePenalty);
+
+    let stars = 1;
+    if (acc >= 80 && STATE.wasteCount <= 2) stars = 2;
+    if (acc >= 92 && STATE.wasteCount === 0) stars = 3;
+
+    STATE.save.stars[lvl.id] = Math.max(STATE.save.stars[lvl.id] || 0, stars);
+    if (STATE.save.unlocked <= lvl.id && lvl.id < 30) {
+      STATE.save.unlocked = lvl.id + 1;
+    }
+    persistSave();
+
+    const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    const html = `
+      <div style="text-align:center;font-size:2rem;color:#F4B942;margin-bottom:8px;">${starStr}</div>
+      <p><strong>Level ${lvl.id}: ${lvl.title}</strong> Complete!</p>
+      <ul>
+        <li>🎯 Mathematical Accuracy: <strong>${acc}%</strong></li>
+        <li>🗑️ Food Waste Penalties: <strong>${STATE.wasteCount}</strong> (−🪙 ${wastePenalty})</li>
+        <li>🪙 Shift Earnings: <strong>+${finalCoins} Coins</strong></li>
+      </ul>`;
+
+    const btns = [{ label: 'Level Select', cls: 'ghost', onClick: () => { renderLevelSelect(); showScreen('levels'); } }];
+    if (lvl.id < 30) {
+      btns.push({ label: `Next Level (${lvl.id + 1}) ▶`, cls: 'sage', onClick: () => startCareerLevel(STATE.levelIdx + 1) });
+    }
+    openModal('Shift Complete!', html, btns);
+  }
+
+  function endChallengeShift() {
+    stopLoop();
+    if (STATE.ordersServed > STATE.save.bestChallenge) {
+      STATE.save.bestChallenge = STATE.ordersServed;
+      persistSave();
+    }
+    openModal('Challenge Shift Over!',
+      `<p>You served <strong>${STATE.ordersServed}</strong> dishes in Endless Challenge Mode!</p>
+       <p>🏆 Personal Best: <strong>${STATE.save.bestChallenge}</strong> dishes</p>`,
+      [
+        { label: 'Play Again', cls: 'sage', onClick: () => startChallenge() },
+        { label: 'Home', cls: 'ghost', onClick: () => showScreen('home') }
+      ]
+    );
+  }
+
+  /* =========================================================================
+     12. RENDERERS
+     ========================================================================= */
+  function updateHomeSummary() {
+    $('fk-home-progress').textContent = `Unlocked: ${STATE.save.unlocked} / 30`;
+    $('fk-home-coins').textContent = `🪙 ${STATE.save.coins} Coins`;
+  }
+
+  function renderHUD() {
+    const acc = STATE.totalAttempts > 0 ? Math.round((STATE.correctMeasures / STATE.totalAttempts) * 100) : 100;
+    $('fk-hud-level').textContent = STATE.mode === 'career'
+      ? `Lvl ${LEVELS[STATE.levelIdx].id}/30`
+      : (STATE.mode === 'practice' ? 'Practice' : `Served: ${STATE.ordersServed}`);
+    $('fk-hud-coins').textContent = `🪙 ${STATE.save.coins}`;
+    $('fk-hud-acc').textContent = `🎯 ${acc}%`;
+    $('fk-hud-waste').textContent = `🗑️ ${STATE.wasteCount}`;
+  }
+
+  function renderDiningBar() {
+    const bar = $('fk-dining-bar');
+    bar.innerHTML = '';
+    STATE.activeOrders.forEach(o => {
+      const card = document.createElement('div');
+      card.className = 'fk-customer-card' + (o.id === STATE.selectedOrderId ? ' active' : '') + (o.cooked ? ' ready' : '');
+      const pct = Math.max(0, Math.min(100, (o.patience / o.maxPatience) * 100));
+      const barColor = pct > 50 ? 'var(--sage)' : (pct > 25 ? 'var(--amber)' : 'var(--danger)');
+      const mood = o.cooked ? 'M14 23 q4 4 8 0' : (pct > 30 ? 'M14 23 q4 3 8 0' : 'M14 25 q4 -3 8 0');
+
+      card.innerHTML = `
+        <svg width="46" height="54" viewBox="0 0 36 44" class="fk-anim-bob" aria-hidden="true">
+          <circle cx="18" cy="17" r="11" fill="#FAD7B8" stroke="#262938" stroke-width="2"/>
+          <path d="M7 15 c2-9 20-9 22 0" fill="#262938"/>
+          <circle cx="14" cy="17" r="1.5" fill="#262938"/>
+          <circle cx="22" cy="17" r="1.5" fill="#262938"/>
+          <path d="${mood}" fill="none" stroke="#262938" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 42 c0-9 5-13 12-13 s12 4 12 13z" fill="${o.shirtColor}" stroke="#262938" stroke-width="2"/>
+        </svg>
+        <div class="fk-cust-info">
+          <div class="fk-cust-dish">${o.customerName}: ${o.recipeName}</div>
+          <div class="fk-cust-req">Order: ${o.portions} portions (Base: ${o.baseServings})</div>
+          ${o.modLabel ? `<div class="fk-cust-mod">${o.modLabel}</div>` : ''}
+          ${STATE.mode !== 'practice' ? `<div class="fk-patience-track"><div class="fk-patience-fill" style="width:${pct}%;background:${barColor};"></div></div>` : '<div style="font-size:0.72rem;color:var(--teal-dark);font-weight:700;">Untimed</div>'}
+        </div>`;
+      card.onclick = () => {
+        SFX.click();
+        STATE.selectedOrderId = o.id;
+        const firstUndone = o.reqs.findIndex(r => !r.done);
+        STATE.selectedIngIdx = firstUndone >= 0 ? firstUndone : 0;
+        resetEquipmentForSelected();
+        renderAllGame();
+      };
+      bar.appendChild(card);
+    });
+  }
+
+  function renderRecipeCard() {
+    const ord = getActiveOrder();
+    if (!ord) return;
+    $('fk-recipe-name').textContent = ord.recipeName;
+    $('fk-recipe-sub').textContent = `Base Recipe: ${ord.baseServings} portions → Customer wants: ${ord.portions}`;
+    $('fk-recipe-scale').textContent = `Scale: × ${ord.scale.toFracStr()}`;
+
+    const list = $('fk-ing-list');
+    list.innerHTML = '';
+    ord.reqs.forEach((req, idx) => {
+      const meta = INGREDIENTS[req.ing];
+      const row = document.createElement('div');
+      row.className = 'fk-ing-row' + (idx === STATE.selectedIngIdx ? ' selected' : '') + (req.done ? ' done' : '');
+      const baseText = formatBaseDisplay(req, ord);
+      row.innerHTML = `
+        <div class="fk-ing-name">
+          <span>${req.done ? '✅' : meta.icon}</span>
+          <div>
+            <div>${meta.name}</div>
+            ${req.modNote ? `<div style="font-size:0.72rem;color:var(--primary-dark);">${req.modNote}</div>` : ''}
+          </div>
+        </div>
+        <div class="fk-ing-amt">
+          <div>Base: ${baseText}</div>
+          <div style="font-size:0.72rem;color:var(--muted);">${req.done ? 'In Pot!' : meta.station.toUpperCase()}</div>
+        </div>`;
+      row.onclick = () => {
+        SFX.click();
+        STATE.selectedIngIdx = idx;
+        resetEquipmentForSelected();
+        renderAllGame();
+      };
+      list.appendChild(row);
+    });
+  }
+
+  function renderStation() {
+    document.querySelectorAll('#fk-root .fk-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.station === STATE.station);
+    });
+
+    const stage = $('fk-station-stage');
+    const ord = getActiveOrder();
+
+    if (STATE.station === 'jug') {
+      const j = STATE.jug;
+      const meta = INGREDIENTS[j.ing];
+      const incs = [F(1, 2), F(1, 3), F(1, 4), F(1, 6), F(1, 8), F(1, 10), F(1, 20)];
+      if (STATE.save.upgrades.spout) incs.push(F(1, 5), F(1, 12));
+
+      const maxCap = 2.0; // 2 Litres visual height
+      const fillPct = Math.min(1, j.amt.toNumber() / maxCap);
+      const liqH = Math.round(fillPct * 150);
+      const liqY = 180 - liqH;
+
+      const readoutMain = j.unitMode === 'metric'
+        ? `${j.amt.toMilli().toMixed()} mL`
+        : `${j.amt.toMixed()} L`;
+      const readoutSub = STATE.save.upgrades.scale
+        ? `${j.amt.toDecimal(2)} L · ${j.amt.toMilli().toMixed()} mL`
+        : (j.unitMode === 'metric' ? 'Metric Mode' : 'Fraction Mode');
+
+      stage.innerHTML = `
+        <div class="fk-visual-box">
+          <svg width="190" height="210" viewBox="0 0 190 210" aria-label="Measuring Jug">
+            <path d="M135 55 h22 a18 18 0 0 1 0 65 h-22" fill="none" stroke="#262938" stroke-width="6" stroke-linecap="round"/>
+            <rect x="40" y="25" width="96" height="160" rx="12" fill="#FFFFFF" stroke="#262938" stroke-width="4"/>
+            <rect x="44" y="${liqY}" width="88" height="${liqH}" rx="6" fill="${meta.color}" stroke="rgba(0,0,0,0.08)"/>
+            <line x1="44" y1="142" x2="64" y2="142" stroke="#262938" stroke-width="2"/><text x="68" y="146" font-size="10" font-weight="700">1/2 L</text>
+            <line x1="44" y1="105" x2="68" y2="105" stroke="#262938" stroke-width="2.5"/><text x="72" y="109" font-size="11" font-weight="800">1 L</text>
+            <line x1="44" y1="67" x2="64" y2="67" stroke="#262938" stroke-width="2"/><text x="68" y="71" font-size="10" font-weight="700">1 1/2 L</text>
+            <line x1="44" y1="32" x2="68" y2="32" stroke="#262938" stroke-width="2.5"/><text x="72" y="36" font-size="11" font-weight="800">2 L</text>
+          </svg>
+          <div style="font-weight:800;font-size:0.9rem;margin-top:4px;">${meta.icon} ${meta.name} Jug</div>
+        </div>
+        <div class="fk-controls-box">
+          <div class="fk-readout">
+            <span>${readoutMain}</span>
+            <span style="font-size:0.74rem;color:#F4B942;">${readoutSub}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.8rem;font-weight:800;">Pour Increment:</span>
+            <button class="fk-btn sm ghost" id="fk-jug-unit">Switch L / mL</button>
+          </div>
+          <div class="fk-inc-grid" id="fk-jug-incs"></div>
+          <div class="fk-action-row">
+            <button class="fk-btn teal" id="fk-jug-pour">+ Pour (${j.unitMode === 'metric' ? j.inc.toMilli().toMixed() + ' mL' : j.inc.toFracStr() + ' L'})</button>
+            <button class="fk-btn sage" id="fk-jug-add">✓ Add to Pot</button>
+            <button class="fk-btn sm danger" id="fk-jug-dump">🗑️ Dump</button>
+          </div>
+        </div>`;
+
+      const incBox = $('fk-jug-incs');
+      incs.forEach(inc => {
+        const b = document.createElement('button');
+        b.className = 'fk-inc-btn' + (j.inc.eq(inc) ? ' active' : '');
+        b.textContent = j.unitMode === 'metric' ? `${inc.toMilli().toMixed()} mL` : `${inc.toFracStr()} L`;
+        b.onclick = () => { SFX.click(); j.inc = inc; renderStation(); };
+        incBox.appendChild(b);
+      });
+      $('fk-jug-unit').onclick = () => { SFX.click(); j.unitMode = j.unitMode === 'frac' ? 'metric' : 'frac'; renderStation(); };
+      $('fk-jug-pour').onclick = () => {
+        if (j.amt.add(j.inc).lte(F(2))) {
+          j.amt = j.amt.add(j.inc);
+          SFX.pour();
+          renderStation();
+        }
+      };
+      $('fk-jug-add').onclick = () => submitMeasurement('jug');
+      $('fk-jug-dump').onclick = () => dumpWaste('jug');
+      return;
+    }
+
+    if (STATE.station === 'scale') {
+      const s = STATE.scale;
+      const meta = INGREDIENTS[s.ing];
+      const incs = [F(1, 2), F(1, 3), F(1, 4), F(1, 6), F(1, 8), F(1, 10), F(1, 20)];
+      if (STATE.save.upgrades.spout) incs.push(F(1, 5), F(1, 12));
+
+      const angle = Math.min(270, (s.amt.toNumber() / 2) * 270) - 135;
+      const readoutMain = s.unitMode === 'metric'
+        ? `${s.amt.toMilli().toMixed()} g`
+        : `${s.amt.toMixed()} kg`;
+      const readoutSub = STATE.save.upgrades.scale
+        ? `${s.amt.toDecimal(2)} kg · ${s.amt.toMilli().toMixed()} g`
+        : (s.unitMode === 'metric' ? 'Grams Mode' : 'Fraction Mode');
+
+      stage.innerHTML = `
+        <div class="fk-visual-box">
+          <svg width="190" height="200" viewBox="0 0 190 200" aria-label="Weighing Scale">
+            <!-- Pan -->
+            <path d="M35 55 h120 l-14 16 h-92 z" fill="#D9E2EC" stroke="#262938" stroke-width="3"/>
+            ${s.amt.gt(F(0)) ? `<ellipse cx="95" cy="52" rx="${Math.min(48, 16 + s.amt.toNumber() * 20)}" ry="${Math.min(16, 6 + s.amt.toNumber() * 6)}" fill="${meta.color}" stroke="#262938" stroke-width="2"/>` : ''}
+            <rect x="89" y="71" width="12" height="20" fill="#646A7E"/>
+            <!-- Body -->
+            <rect x="45" y="90" width="100" height="92" rx="16" fill="#E05A47" stroke="#262938" stroke-width="3"/>
+            <circle cx="95" cy="136" r="34" fill="#FFFFFF" stroke="#262938" stroke-width="3"/>
+            <line x1="95" y1="136" x2="95" y2="108" stroke="#E05A47" stroke-width="3.5" stroke-linecap="round" transform="rotate(${angle} 95 136)"/>
+            <circle cx="95" cy="136" r="4" fill="#262938"/>
+          </svg>
+          <div style="font-weight:800;font-size:0.9rem;">${meta.icon} ${meta.name} Scale</div>
+        </div>
+        <div class="fk-controls-box">
+          <div class="fk-readout">
+            <span>${readoutMain}</span>
+            <span style="font-size:0.74rem;color:#F4B942;">${readoutSub}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.8rem;font-weight:800;">Scoop Size:</span>
+            <button class="fk-btn sm ghost" id="fk-scale-unit">Switch kg / g</button>
+          </div>
+          <div class="fk-inc-grid" id="fk-scale-incs"></div>
+          <div class="fk-action-row">
+            <button class="fk-btn teal" id="fk-scale-scoop">+ Scoop (${s.unitMode === 'metric' ? s.inc.toMilli().toMixed() + ' g' : s.inc.toFracStr() + ' kg'})</button>
+            <button class="fk-btn sage" id="fk-scale-add">✓ Add to Pot</button>
+            <button class="fk-btn sm danger" id="fk-scale-dump">🗑️ Clear</button>
+          </div>
+        </div>`;
+
+      const incBox = $('fk-scale-incs');
+      incs.forEach(inc => {
+        const b = document.createElement('button');
+        b.className = 'fk-inc-btn' + (s.inc.eq(inc) ? ' active' : '');
+        b.textContent = s.unitMode === 'metric' ? `${inc.toMilli().toMixed()} g` : `${inc.toFracStr()} kg`;
+        b.onclick = () => { SFX.click(); s.inc = inc; renderStation(); };
+        incBox.appendChild(b);
+      });
+      $('fk-scale-unit').onclick = () => { SFX.click(); s.unitMode = s.unitMode === 'frac' ? 'metric' : 'frac'; renderStation(); };
+      $('fk-scale-scoop').onclick = () => {
+        if (s.amt.add(s.inc).lte(F(2))) {
+          s.amt = s.amt.add(s.inc);
+          SFX.scoop();
+          renderStation();
+        }
+      };
+      $('fk-scale-add').onclick = () => submitMeasurement('scale');
+      $('fk-scale-dump').onclick = () => dumpWaste('scale');
+      return;
+    }
+
+    if (STATE.station === 'board') {
+      const b = STATE.board;
+      const meta = INGREDIENTS[b.ing];
+      const amt = getBoardAmount();
+      const denoms = [2, 3, 4, 6, 8];
+
+      // Build SVG blocks split into b.denom equal slices
+      let blocksSvg = '';
+      for (let w = 0; w < b.wholes; w++) {
+        const yOff = 14 + w * 74;
+        const sliceW = 192 / b.denom;
+        for (let i = 0; i < b.denom; i++) {
+          const key = `${w}-${i}`;
+          const sel = !!b.selected[key];
+          const x = 14 + i * sliceW;
+          blocksSvg += `<rect class="fk-slice-part" data-key="${key}" x="${x}" y="${yOff}" width="${sliceW - 2}" height="56" rx="5" fill="${sel ? meta.color : '#EAE2D6'}" stroke="#262938" stroke-width="${sel ? 2.5 : 1.5}" opacity="${sel ? 1 : 0.65}"/>`;
+          blocksSvg += `<text x="${x + sliceW / 2 - 1}" y="${yOff + 33}" text-anchor="middle" font-size="11" font-weight="800" fill="#262938" pointer-events="none">1/${b.denom}</text>`;
+        }
+      }
+
+      stage.innerHTML = `
+        <div class="fk-visual-box">
+          <svg class="fk-slice-svg" width="220" height="${Math.max(110, b.wholes * 76 + 18)}" viewBox="0 0 220 ${Math.max(110, b.wholes * 76 + 18)}" aria-label="Chopping Board">
+            <rect x="4" y="4" width="212" height="${b.wholes * 76 + 10}" rx="12" fill="#D4A373" stroke="#8C5A2B" stroke-width="3"/>
+            ${blocksSvg}
+          </svg>
+          <div style="font-weight:800;font-size:0.86rem;margin-top:4px;">Tap slices to select ${meta.icon} ${meta.name}</div>
+        </div>
+        <div class="fk-controls-box">
+          <div class="fk-readout">
+            <span>${amt.toMixed()} ${meta.unit}</span>
+            <span style="font-size:0.74rem;color:#F4B942;">${amt.toFracStr()}</span>
+          </div>
+          <div style="font-size:0.8rem;font-weight:800;">Slice each whole into:</div>
+          <div class="fk-chop-controls" id="fk-board-denoms"></div>
+          <div class="fk-action-row">
+            <button class="fk-btn sm amber" id="fk-board-add-whole">+ Whole (${b.wholes}/3)</button>
+            <button class="fk-btn sm ghost" id="fk-board-clear">Reset Slices</button>
+          </div>
+          <div class="fk-action-row">
+            <button class="fk-btn sage" id="fk-board-add">✓ Add Selected to Pot</button>
+          </div>
+        </div>`;
+
+      stage.querySelectorAll('.fk-slice-part').forEach(el => {
+        el.onclick = () => {
+          const k = el.dataset.key;
+          b.selected[k] = !b.selected[k];
+          SFX.chop();
+          renderStation();
+        };
+      });
+      const dBox = $('fk-board-denoms');
+      denoms.forEach(d => {
+        const btn = document.createElement('button');
+        btn.className = 'fk-inc-btn' + (b.denom === d ? ' active' : '');
+        btn.textContent = `1/${d}s`;
+        btn.onclick = () => {
+          SFX.chop();
+          b.denom = d;
+          b.selected = {};
+          renderStation();
+        };
+        dBox.appendChild(btn);
+      });
+      $('fk-board-add-whole').onclick = () => {
+        if (b.wholes < 3) { SFX.click(); b.wholes++; renderStation(); }
+      };
+      $('fk-board-clear').onclick = () => { SFX.click(); b.selected = {}; b.wholes = 1; renderStation(); };
+      $('fk-board-add').onclick = () => submitMeasurement('board');
+      return;
+    }
+
+    // STOVE / COOKING POT
+    const allDone = ord && ord.reqs.every(r => r.done);
+    const potStatus = !ord ? 'No active order'
+      : (ord.cooked ? 'Dish is READY to serve!' : (STATE.pot.cooking ? `Cooking... ${STATE.pot.progress}%` : (allDone ? 'Ready to cook!' : 'Add all ingredients first')));
+
+    stage.innerHTML = `
+      <div class="fk-visual-box">
+        <svg width="200" height="190" viewBox="0 0 200 190" aria-label="Cooking Pot">
+          ${STATE.pot.cooking || (ord && ord.cooked) ? `
+            <circle cx="80" cy="48" r="8" fill="#B8D8E8" opacity="0.7" class="fk-anim-bubble"/>
+            <circle cx="105" cy="36" r="10" fill="#B8D8E8" opacity="0.6" class="fk-anim-bubble"/>
+            <circle cx="124" cy="52" r="7" fill="#B8D8E8" opacity="0.7" class="fk-anim-bubble"/>
+          ` : ''}
+          <rect x="26" y="80" width="148" height="16" rx="8" fill="#646A7E"/>
+          <rect x="42" y="72" width="116" height="82" rx="14" fill="#262938"/>
+          <rect x="36" y="64" width="128" height="14" rx="7" fill="#F4B942"/>
+          <rect x="30" y="162" width="140" height="12" rx="6" fill="${STATE.pot.cooking ? '#E05A47' : '#CBD5E1'}"/>
+        </svg>
+        <div style="font-weight:800;font-size:0.9rem;">${potStatus}</div>
+      </div>
+      <div class="fk-controls-box">
+        <h4 style="margin:0;">🍲 Pot Checklist (${ord ? ord.recipeName : ''})</h4>
+        <div style="font-size:0.85rem;line-height:1.6;">
+          ${ord ? ord.reqs.map(r => `<div>${r.done ? '✅' : '⬜'} ${INGREDIENTS[r.ing].name}</div>`).join('') : ''}
+        </div>
+        <div class="fk-action-row">
+          <button class="fk-btn amber" id="fk-pot-cook" ${(!allDone || ord.cooked || STATE.pot.cooking) ? 'disabled' : ''}>🔥 Cook Dish</button>
+          <button class="fk-btn sage" id="fk-pot-serve" ${(!ord || !ord.cooked) ? 'disabled' : ''}>🍽️ Serve Customer</button>
+        </div>
+      </div>`;
+
+    $('fk-pot-cook').onclick = cookActiveOrder;
+    $('fk-pot-serve').onclick = serveActiveOrder;
+  }
+
+  function renderPantry() {
+    const box = $('fk-pantry-items');
+    box.innerHTML = '';
+    const ord = getActiveOrder();
+    const relevant = new Set();
+    STATE.activeOrders.forEach(o => o.reqs.forEach(r => relevant.add(r.ing)));
+    const keys = relevant.size ? Array.from(relevant) : Object.keys(INGREDIENTS);
+
+    keys.forEach(k => {
+      const meta = INGREDIENTS[k];
+      const stock = STATE.pantry[k] || F(0);
+      const low = stock.lt(F(1));
+      const chip = document.createElement('div');
+      chip.className = 'fk-stock-chip' + (low ? ' low' : '');
+      chip.innerHTML = `
+        <span>${meta.icon} <strong>${meta.name}:</strong> ${stock.toMixed()} ${meta.unit}</span>
+        <button class="fk-btn sm ${low ? 'danger' : 'ghost'}" data-buy="${k}" title="Buy +${meta.packAmt.toMixed()} ${meta.unit}">+Restock (🪙${meta.packCost})</button>`;
+      chip.querySelector('button').onclick = () => {
+        if (STATE.save.coins < meta.packCost) {
+          SFX.error();
+          showFeedback('err', `Not enough coins to restock ${meta.name}!`);
+          return;
+        }
+        STATE.save.coins -= meta.packCost;
+        STATE.pantry[k] = STATE.pantry[k].add(meta.packAmt);
+        persistSave();
+        SFX.cash();
+        renderHUD();
+        renderPantry();
+      };
+      box.appendChild(chip);
+    });
+  }
+
+  function renderAllGame() {
+    renderHUD();
+    renderDiningBar();
+    renderRecipeCard();
+    renderStation();
+    renderPantry();
+  }
+
+  /* =========================================================================
+     13. LEVEL SELECT, PRACTICE & SHOP RENDERERS
+     ========================================================================= */
+  function renderLevelSelect() {
+    const cont = $('fk-levels-container');
+    cont.innerHTML = '';
+    const chapters = [
+      { num: 1, title: 'Chapter 1 (Levels 1–10): Basic Fractions, Equivalents & Doubling/Halving' },
+      { num: 2, title: 'Chapter 2 (Levels 11–20): Mixed Numbers, Scaling & Metric Conversions' },
+      { num: 3, title: 'Chapter 3 (Levels 21–30): Decimals, Percentages, Ratios & Stock Rush' }
+    ];
+    chapters.forEach(ch => {
+      const h = document.createElement('h3');
+      h.className = 'fk-chapter-title';
+      h.textContent = ch.title;
+      cont.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.className = 'fk-level-grid';
+      LEVELS.filter(l => l.chapter === ch.num).forEach(lvl => {
+        const locked = lvl.id > STATE.save.unlocked;
+        const stars = STATE.save.stars[lvl.id] || 0;
+        const btn = document.createElement('button');
+        btn.className = 'fk-level-btn' + (locked ? ' locked' : '');
+        btn.disabled = locked;
+        btn.innerHTML = `
+          <div class="fk-level-num">${locked ? '🔒' : lvl.id}</div>
+          <div class="fk-level-tag">${lvl.tag}</div>
+          <div class="fk-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>`;
+        btn.onclick = () => { SFX.click(); startCareerLevel(lvl.id - 1); };
+        grid.appendChild(btn);
+      });
+      cont.appendChild(grid);
+    });
+  }
+
+  function renderPracticeTopics() {
+    const box = $('fk-practice-topics');
+    box.innerHTML = '';
+    PRACTICE_TOPICS.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'fk-card fk-mode-card';
+      card.innerHTML = `
+        <div><h3>${t.title}</h3><p>${t.desc}</p></div>
+        <button class="fk-btn sm teal">Start Practice ▶</button>`;
+      card.querySelector('button').onclick = () => { SFX.click(); startPractice(t); };
+      box.appendChild(card);
+    });
+  }
+
+  function renderShop() {
+    $('fk-shop-coins').textContent = `🪙 ${STATE.save.coins}`;
+    const grid = $('fk-shop-grid');
+    grid.innerHTML = '';
+    UPGRADES.forEach(u => {
+      const owned = !!STATE.save.upgrades[u.id];
+      const card = document.createElement('div');
+      card.className = 'fk-upgrade-card';
+      card.innerHTML = `
+        <div>
+          <h3 style="margin:0 0 6px 0;font-size:1.05rem;">${u.name}</h3>
+          <p style="margin:0;font-size:0.85rem;color:var(--muted);">${u.desc}</p>
+        </div>
+        <button class="fk-btn sm ${owned ? 'sage' : 'amber'}" ${owned || STATE.save.coins < u.cost ? 'disabled' : ''}>
+          ${owned ? '✓ Owned' : `Buy · 🪙 ${u.cost}`}
+        </button>`;
+      if (!owned) {
+        card.querySelector('button').onclick = () => {
+          if (STATE.save.coins >= u.cost) {
+            STATE.save.coins -= u.cost;
+            STATE.save.upgrades[u.id] = true;
+            persistSave();
+            SFX.cash();
+            renderShop();
+          }
+        };
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  /* =========================================================================
+     14. EVENT WIRING & KEYBOARD SHORTCUTS
+     ========================================================================= */
+  $('fk-go-career').onclick = () => { SFX.click(); renderLevelSelect(); showScreen('levels'); };
+  $('fk-btn-levels').onclick = () => { SFX.click(); renderLevelSelect(); showScreen('levels'); };
+  $('fk-go-practice').onclick = () => { SFX.click(); renderPracticeTopics(); showScreen('practice'); };
+  $('fk-btn-practice2').onclick = () => { SFX.click(); renderPracticeTopics(); showScreen('practice'); };
+  $('fk-go-challenge').onclick = () => { SFX.click(); startChallenge(); };
+  $('fk-btn-shop').onclick = () => { SFX.click(); renderShop(); showScreen('shop'); };
+  $('fk-levels-shop').onclick = () => { SFX.click(); renderShop(); showScreen('shop'); };
+  $('fk-levels-back').onclick = () => { SFX.click(); showScreen('home'); };
+  $('fk-practice-back').onclick = () => { SFX.click(); showScreen('home'); };
+  $('fk-shop-back').onclick = () => { SFX.click(); showScreen('home'); };
+  $('fk-btn-home').onclick = () => { SFX.click(); showScreen('home'); };
+
+  $('fk-btn-sound').onclick = () => {
+    STATE.save.sound = !STATE.save.sound;
+    SFX.setEnabled(STATE.save.sound);
+    persistSave();
+    $('fk-btn-sound').textContent = STATE.save.sound ? '🔊' : '🔇';
+    SFX.click();
+  };
+  $('fk-btn-sound').textContent = STATE.save.sound ? '🔊' : '🔇';
+
+  $('fk-btn-pause').onclick = () => {
+    SFX.click();
+    STATE.paused = true;
+    openModal('Game Paused', '<p>Take a breather! You can resume your shift, restart this level, or return to the menu.</p>', [
+      { label: 'Resume', cls: 'sage', onClick: () => { STATE.paused = false; } },
+      { label: 'Restart Shift', cls: 'amber', onClick: () => {
+        if (STATE.mode === 'career') startCareerLevel(STATE.levelIdx);
+        else if (STATE.mode === 'practice') startPractice(STATE.practiceTopic);
+        else startChallenge();
+      }},
+      { label: 'Main Menu', cls: 'ghost', onClick: () => showScreen('home') }
+    ]);
+  };
+
+  document.querySelectorAll('#fk-root .fk-tab').forEach(tab => {
+    tab.onclick = () => {
+      SFX.click();
+      STATE.station = tab.dataset.station;
+      renderStation();
+    };
+  });
+
+  $('fk-btn-hint').onclick = () => {
+    SFX.click();
+    const ord = getActiveOrder();
+    if (!ord) return;
+    const req = ord.reqs[STATE.selectedIngIdx];
+    if (!req) return;
+    const meta = INGREDIENTS[req.ing];
+    const metricNote = meta.subUnit ? ` (= ${req.target.toMilli().toMixed()} ${meta.subUnit})` : '';
+    showFeedback('info',
+      `💡 <strong>Hint for ${meta.name}:</strong><br>` +
+      `Base amount <code>${req.baseAmt.toMixed()}</code> × Scale <code>${ord.portions}/${ord.baseServings} (${ord.scale.toFracStr()})</code>` +
+      (req.modNote ? ` + (${req.modNote})` : '') +
+      ` = <strong>${req.target.toMixed()} ${meta.unit}${metricNote}</strong>.`
+    );
+  };
+
+  $('fk-btn-toggle-calc').onclick = () => {
+    SFX.click();
+    const sp = $('fk-scratchpad');
+    sp.style.display = sp.style.display === 'none' ? 'block' : 'none';
+  };
+
+  $('fk-calc-go').onclick = () => {
+    SFX.click();
+    const a = Frac.parse($('fk-calc-a').value);
+    const b = Frac.parse($('fk-calc-b').value);
+    const op = $('fk-calc-op').value;
+    if (!a || !b) {
+      $('fk-calc-out').textContent = 'Enter valid fractions (e.g. 3/4, 1 1/2, 0.5).';
+      return;
+    }
+    let res;
+    if (op === '*') res = a.mul(b);
+    else if (op === '/') res = b.isZero() ? null : a.div(b);
+    else if (op === '+') res = a.add(b);
+    else res = a.sub(b);
+    if (!res) {
+      $('fk-calc-out').textContent = 'Cannot divide by zero.';
+      return;
+    }
+    $('fk-calc-out').textContent = `= ${res.toMixed()}  (${res.toFracStr()} · ${res.toDecimal(2)} · ${res.toMilli().toMixed()} mL/g)`;
+  };
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (STATE.screen !== 'game' || STATE.paused) return;
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+    if (e.key === '1') { STATE.station = 'jug'; renderStation(); }
+    else if (e.key === '2') { STATE.station = 'scale'; renderStation(); }
+    else if (e.key === '3') { STATE.station = 'board'; renderStation(); }
+    else if (e.key === '4') { STATE.station = 'pot'; renderStation(); }
+    else if (e.key === 'p' || e.key === 'P') { $('fk-btn-pause').click(); }
+    else if (e.key === 'h' || e.key === 'H') { $('fk-btn-hint').click(); }
+    else if (e.key === ' ') {
+      e.preventDefault();
+      if (STATE.station === 'jug') { const b = $('fk-jug-pour'); if (b) b.click(); }
+      else if (STATE.station === 'scale') { const b = $('fk-scale-scoop'); if (b) b.click(); }
+    } else if (e.key === 'Enter') {
+      if (STATE.station === 'jug') submitMeasurement('jug');
+      else if (STATE.station === 'scale') submitMeasurement('scale');
+      else if (STATE.station === 'board') submitMeasurement('board');
+    }
+  });
+
+  // Initialize
+  updateHomeSummary();
+})();
+</script>
+</body>
+</html>
