@@ -559,7 +559,7 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 .fb-example strong{display:block;margin-top:7px;font-weight:600}
 .fb-figure{display:block;width:100%;max-width:330px;margin:0 auto 14px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
 .fb-figure text{font:500 15px Lexend,system-ui,sans-serif;fill:var(--ink);stroke:none;text-anchor:middle}
-.fb-figure .face{fill:var(--g6);fill-opacity:.32}.fb-figure .guide{stroke-dasharray:5 4;stroke:var(--soft)}
+.fb-figure .face{fill:var(--face,#cfe6ff);fill-opacity:1}.fb-figure .guide{stroke-dasharray:5 4;stroke:var(--soft)}
 .fb-figure .hot,.fb-figure .point{stroke:var(--lav);stroke-width:3}.fb-figure .point{fill:var(--lav)}
 
 .fb-list{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);column-gap:16px}
@@ -1419,6 +1419,9 @@ const formulaPage=g=>{
  const b=dialog.getBoundingClientRect()
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()
  }
+ // Really light yellow, red, blue, green and orange, mixed so neighbouring formulas differ.
+ const FACE=['#fff1a8','#ffd3d3','#cfe6ff','#ccf2d6','#ffdcb8']
+ root.querySelectorAll('.fb-row').forEach((row,n)=>row.dataset.face=FACE[(n*3)%FACE.length])
  for(const row of root.querySelectorAll('.fb-row'))row.onclick=()=>{
  const [i,j]=row.dataset.item.split('-')
  const [,,page,items]=FORMULAS[i]
@@ -1426,6 +1429,7 @@ const formulaPage=g=>{
  const source=extra||page==='extra'?'Jadav Maths extension':'MYP Mathematics formula booklet · p. '+page
  dialog.querySelector('h2').textContent=name
  dialog.querySelector('.fb-detail').innerHTML='<div class="fb-eq">'+ratio(f)+'</div>'+bookletDiagram(key,name)+'<p>'+esc(tip)+'</p><div class="fb-example"><b>Worked example</b>'+esc(start)+'<strong>'+esc(end)+'</strong></div><small>'+source+'</small>'
+ dialog.style.setProperty('--face',row.dataset.face)
  dialog.showModal()
  dialog.scrollTop=0
  }
