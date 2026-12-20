@@ -14,7 +14,7 @@
    COLOUR light sky-blue ground, white cards, deep blue titles, one colour per grade: amber, coral, mint
    TYPE Literata 700 display + Lexend text
    LAYOUT home: short intro then three grade cards in a row (stack on phones); grade page: ribbon, title, unit grid */
-:root{color-scheme:light;--bg:#fafcfe;--card:#ffffff;--card2:#eef6fd;--line:#bcd6ee;--ink:#0f2a4a;--soft:#4a6584;--lav:#1a5fb4;--g6:#74bce8;--g7:#d9a72f;--g8:#743d69}
+:root{color-scheme:light;--bg:#fafcfe;--card:#ffffff;--card2:#eef6fd;--line:#bcd6ee;--ink:#0f2a4a;--soft:#4a6584;--lav:#1a5fb4;--brand:#1a5fb4;--g6:#74bce8;--g7:#d9a72f;--g8:#743d69}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
@@ -280,7 +280,7 @@ body.home #v-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 
 /* Homepage and announcements */
 .newsbar{display:flex;align-items:stretch;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:42px}
-.newslabel{flex:none;padding:9px 18px 9px max(5vw,16px);font-size:0.8125rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#fff;background:#1a5fb4}
+.newslabel{flex:none;padding:9px 18px 9px max(5vw,16px);font-size:0.8125rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--brand)}
 .newswind{overflow:hidden;flex:1;display:flex;align-items:center}
 .newstrack{display:block;white-space:nowrap;padding-left:100%;animation:news-scroll 13.9394s linear infinite;font-size:0.875rem;color:var(--ink)}
 .newsbar:hover .newstrack,.newsbar:focus-within .newstrack{animation-play-state:paused}
@@ -307,7 +307,7 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 
 .unit-review-box{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px;background:#fff;border:2px solid var(--line);border-left:8px solid var(--gc);border-radius:16px}
 .unit-review-box h2{margin:0 0 5px}.unit-review-box p{margin:0;color:var(--soft)}
-.unit-review-button{display:inline-block;flex:none;padding:12px 18px;border-radius:10px;background:#1a5fb4;color:#fff;text-decoration:none;font-weight:500}
+.unit-review-button{display:inline-block;flex:none;padding:12px 18px;border-radius:10px;background:var(--brand);color:#fff;text-decoration:none;font-weight:500}
 .unit-review-button:hover{background:#124a91}.unit-resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .unit-resource-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.unit-resource-card h3{font-size:1.1875rem;margin:0 0 8px}.unit-resource-card p{color:var(--soft);margin:0;font-size:0.875rem}
 @media(max-width:700px){.unit-review-box{align-items:flex-start;flex-direction:column}.unit-resource-grid{grid-template-columns:1fr}}
@@ -319,13 +319,13 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .topic-example{background:var(--card2);border-radius:12px;padding:18px;margin-top:16px}
 .topic-example table{border-collapse:collapse;margin:10px 0;max-width:360px;width:100%}.topic-example th,.topic-example td{text-align:left;border:1px solid var(--line);padding:8px 12px}
 
-.level-help{font:inherit;color:var(--lav);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}.level-help:hover{border-color:var(--lav);text-decoration:underline}.level-help:focus-visible,.seg:focus-visible{outline:3px solid #1a5fb4;outline-offset:3px}
+.level-help{font:inherit;color:var(--lav);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}.level-help:hover{border-color:var(--lav);text-decoration:underline}.level-help:focus-visible,.seg:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 /* Keep achievement-level explanations readable above the rubric. */
-#rubPop .popcard{background:#fff;border:2px solid #bcd6ee;border-top:6px solid #1a5fb4;padding:28px 72px 28px 28px;color:#0f2a4a}
-#rubPop .popcard .x{color:#1a5fb4}
+#rubPop .popcard{background:#fff;border:2px solid #bcd6ee;border-top:6px solid var(--brand);padding:28px 72px 28px 28px;color:#0f2a4a}
+#rubPop .popcard .x{color:var(--brand)}
 #rubPop .popcard p{max-width:60ch}
 @media(max-width:600px){#rubPop .popcard{padding:24px 60px 24px 20px}}
-.rub-example{background:#eef6fd;border-left:4px solid #1a5fb4;border-radius:8px;padding:14px 16px;margin:16px 0}.rub-example h4{color:#1a5fb4;margin:0 0 6px;font-size:1rem}.rub-example p{margin:0}.rub-example p+p{margin-top:6px}
+.rub-example{background:#eef6fd;border-left:4px solid var(--brand);border-radius:8px;padding:14px 16px;margin:16px 0}.rub-example h4{color:var(--brand);margin:0 0 6px;font-size:1rem}.rub-example p{margin:0}.rub-example p+p{margin-top:6px}
 
 .grade-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 24px}
 .grade-actions a{display:block;background:#fff;border:1px solid var(--line);border-left:7px solid var(--gc);border-radius:14px;padding:18px 20px;color:var(--ink);text-decoration:none}
@@ -485,7 +485,7 @@ html[data-dark=true] .grades.grade-picker .gcard{border-left-color:var(--gc)!imp
 .admin-filename{border:1px dashed var(--line);padding:12px;border-radius:10px;background:var(--card2);margin-bottom:16px}
 .admin-filename label{display:block;font-size:.85rem;color:var(--soft);margin-bottom:6px}.admin-filename input{font:inherit;background:var(--card);color:var(--ink);padding:9px;border:1px solid var(--line);border-radius:8px;flex:1;min-width:0}
 .admin-filename>div{display:flex;gap:8px}.admin-filename small{display:block;color:var(--soft);margin-top:5px}
-html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.primary{color:#fff!important;background:#1a5fb4!important}
+html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.primary{color:#fff!important;background:var(--brand)!important}
 @media(max-width:780px){.admin-layout{grid-template-columns:1fr}.admin-nav{flex-direction:row;overflow-x:auto}.admin-nav button{white-space:nowrap}.admin-panel{padding:16px}.admin-record{flex-wrap:wrap}.admin-record .admin-actions{justify-content:flex-start}}
 @media(max-width:480px){.admin-fields{grid-template-columns:1fr}.admin-totals{gap:6px}.admin-grade{padding:10px 8px;border-left-width:5px}.admin-grade strong{font-size:1rem}.admin-grade small{font-size:.72rem}.admin-filename>div{flex-wrap:wrap}}
 
@@ -593,14 +593,45 @@ body:has(.fb-popup[open]){overflow:hidden}
 .comp-event{grid-template-columns:minmax(0,1fr) auto}
 .comp-event .comp-when{color:var(--ink);font-weight:500}
 .comp-badge.ok{background:#dcf5e3;color:#1d6b3a}
+
+/* Header: logo centred, search on the far right (Vivek) */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 16px}
+.top .logo{grid-column:2;justify-self:center;margin:0}
+.top #headerSearch{grid-column:3;justify-self:end;width:100%;max-width:340px;order:0;flex:none}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.top .logo,.top #headerSearch{grid-column:1}.top #headerSearch{max-width:none;justify-self:stretch}}
+/* Accessibility tools live in the footer */
+footer #accessTools{width:100%;justify-content:center;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:0.875rem;gap:12px 20px}
+.scheme-btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.scheme-btn i{width:14px;height:14px;border-radius:50%;background:var(--brand);display:inline-block}
+.scheme-pop{border:1px solid var(--line);border-radius:18px;padding:0;width:min(440px,94vw);background:var(--card);color:var(--ink)}
+.scheme-pop::backdrop{background:rgba(7,26,50,.55)}
+.scheme-pop .fb-top h2{font-size:1.3rem}
+.scheme-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 18px 20px}
+.scheme-list button{font:inherit;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.scheme-list button[aria-pressed=true]{border-color:var(--ink)}
+.scheme-list .sw{display:flex;flex:none;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,.15)}
+.scheme-list .sw span{width:14px;height:28px}
+/* Colour schemes (light mode sets the whole palette; dark mode keeps dark surfaces and changes the accent) */
+:root[data-scheme=green]{--brand:#1f7a4d;--lav:#1f7a4d;--bg:#f7fcf9;--card2:#e8f6ee;--line:#b9dcc7;--ink:#10301f;--soft:#4b6b59}
+:root[data-scheme=orange]{--brand:#b9521a;--lav:#b9521a;--bg:#fffaf5;--card2:#fdeee2;--line:#f0cfb6;--ink:#3a1d0c;--soft:#7a5740}
+:root[data-scheme=purple]{--brand:#6b3fb0;--lav:#6b3fb0;--bg:#fbf9fe;--card2:#f1eafb;--line:#d6c7ee;--ink:#25163f;--soft:#65577d}
+:root[data-scheme=pink]{--brand:#b0306a;--lav:#b0306a;--bg:#fff8fb;--card2:#fce8f1;--line:#efc3d6;--ink:#3a0f22;--soft:#7a4a60}
+:root[data-scheme=contrast]{--brand:#002f6c;--lav:#002f6c;--bg:#fff;--card:#fff;--card2:#f2f2f2;--line:#000;--ink:#000;--soft:#1b1b1b}
+html[data-dark=true][data-scheme]{--bg:#111c2b;--card:#202e40;--card2:#293a50;--line:#657b94;--ink:#edf4ff;--soft:#c5d5e8}
+html[data-dark=true][data-scheme=green]{--lav:#8fdcb0}
+html[data-dark=true][data-scheme=orange]{--lav:#ffc196}
+html[data-dark=true][data-scheme=purple]{--lav:#cbb3f5}
+html[data-dark=true][data-scheme=pink]{--lav:#f7a8cb}
+html[data-dark=true][data-scheme=contrast]{--bg:#000;--card:#000;--card2:#111;--line:#fff;--ink:#fff;--soft:#f0f0f0;--lav:#ffe766;--brand:#002f6c}
+html[data-dark=true][data-scheme=blue]{--lav:#a8d1ff}
 </style>
 </head>
 <body>
 <div id="noJs" style="margin:16px;padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14">This viewer is not running the page's code, so links won't work here. Open the page in Safari or Chrome instead.</div>
 <header>
 <div class="top">
-<a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
-<form id="headerSearch" role="search" aria-label="Search Jadav Maths"><label class="header-search-label" for="headerQuery">Search Jadav Maths</label><input id="headerQuery" class="site-field" type="search" placeholder="Search topics, resources…" autocomplete="off" aria-controls="headerSearchResults"><div id="headerSearchResults" class="header-search-results" role="region" aria-label="Search results" hidden><p id="headerSearchStatus" class="header-search-status" aria-live="polite"></p><div id="headerSearchList"></div></div></form><div id="accessTools" role="group" aria-label="Accessibility"><label for="accessSize">Text size <input type="range" id="accessSize" min="100" max="150" step="5" value="100" aria-label="Text size"></label><output id="accessSizeValue" for="accessSize">100%</output><label><input type="checkbox" id="accessDark"> Dark mode</label><label><input type="checkbox" id="accessContrast"> High contrast</label></div>
+<a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" style="fill:var(--brand)"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
+<form id="headerSearch" role="search" aria-label="Search Jadav Maths"><label class="header-search-label" for="headerQuery">Search Jadav Maths</label><input id="headerQuery" class="site-field" type="search" placeholder="Search topics, resources…" autocomplete="off" aria-controls="headerSearchResults"><div id="headerSearchResults" class="header-search-results" role="region" aria-label="Search results" hidden><p id="headerSearchStatus" class="header-search-status" aria-live="polite"></p><div id="headerSearchList"></div></div></form>
 </div>
 <div class="ribbon" id="ribbon"><a href="#home" class="on">Home</a><a href="#hub">Math Hub</a><a href="#diagnostic">Diagnostic Test</a><a href="#rubric">MYP Criteria Rubric</a><a href="#formulas">MYP Formula Booklet</a><a href="#notation">Mathematical Notation</a><a href="#interactive">Interactive Maths</a><a href="#games">Games</a><a href="#profile">Learner Profile</a><a href="#atl">ATLs</a><a href="#asma">ASMA Resources</a><a href="#calendar">Math Competition Calendar</a></div>
 <div class="newsbar" aria-label="School news"><span class="newslabel">News</span><div class="newswind"><span class="newstrack">Class announcements and upcoming assessment dates will appear here.</span></div></div>
@@ -622,9 +653,11 @@ body:has(.fb-popup[open]){overflow:hidden}
 </main>
 
 <footer class="band"><div class="wrap fcols">
-<a class="logo" href="#home" style="margin:0;font-size:1.1875rem">Jadav Maths</a>
+<a class="logo" href="#home" style="margin:0;font-size:0.59375rem">© Jadav Maths</a>
 <nav aria-label="Footer"><a class="sitemap-link" href="#sitemap">Sitemap</a></nav>
+<div id="accessTools" role="group" aria-label="Accessibility"><label for="accessSize">Text size <input type="range" id="accessSize" min="100" max="150" step="5" value="100" aria-label="Text size"></label><output id="accessSizeValue" for="accessSize">100%</output><label><input type="checkbox" id="accessDark"> Dark mode</label><button type="button" class="scheme-btn" id="schemeBtn" aria-haspopup="dialog"><i aria-hidden="true"></i>Colour scheme</button></div>
 </div></footer>
+<dialog class="scheme-pop" id="schemePop" aria-labelledby="schemeTitle"><div class="fb-top"><h2 id="schemeTitle">Colour scheme</h2><button class="fb-close" type="button" id="schemeX" aria-label="Close">×</button></div><div class="scheme-list" id="schemeList"></div></dialog>
 
 <script>
 document.body.classList.add('js');
@@ -1804,13 +1837,21 @@ const interactivePage=()=>{
 
 const accessPrefs=()=>{
  const root=document.documentElement,slider=$('accessSize'),dark=$('accessDark'),out=$('accessSizeValue');
- try{const old=localStorage.getItem('jadav-access-size'),map={standard:'100',large:'115',extra:'130'};slider.value=localStorage.getItem('jadav-access-text-size')||map[old]||'100';dark.checked=localStorage.getItem('jadav-access-dark')==='true';$('accessContrast').checked=localStorage.getItem('jadav-access-contrast')==='true'}catch(e){}
+ try{const old=localStorage.getItem('jadav-access-size'),map={standard:'100',large:'115',extra:'130'};slider.value=localStorage.getItem('jadav-access-text-size')||map[old]||'100';dark.checked=localStorage.getItem('jadav-access-dark')==='true'}catch(e){}
  const size=()=>{const v=Number(slider.value)||100;root.style.setProperty('--text-scale',String(v/100));out.textContent=v+'%';slider.setAttribute('aria-valuetext',v+' percent');try{localStorage.setItem('jadav-access-text-size',String(v))}catch(e){}};
  const theme=()=>{root.dataset.dark=String(dark.checked);try{localStorage.setItem('jadav-access-dark',String(dark.checked))}catch(e){}};
  slider.addEventListener('input',size);dark.addEventListener('change',theme);size();theme();
- const contrast=$('accessContrast')
- contrast.onchange=()=>{root.dataset.contrast=String(contrast.checked);try{localStorage.setItem('jadav-access-contrast',String(contrast.checked))}catch{}}
- contrast.onchange()
+ // Colour scheme popup: changes the colours of the whole site.
+ const SCHEMES=[['blue','Ocean blue',['#1a5fb4','#e4f1fc','#ffffff']],['green','Forest green',['#1f7a4d','#e8f6ee','#ffffff']],['orange','Sunset orange',['#b9521a','#fdeee2','#ffffff']],['purple','Royal purple',['#6b3fb0','#f1eafb','#ffffff']],['pink','Berry pink',['#b0306a','#fce8f1','#ffffff']],['contrast','High contrast',['#000000','#ffffff','#002f6c']]];
+ const pop=$('schemePop'),list=$('schemeList');
+ let scheme='blue';try{scheme=localStorage.getItem('jadav-scheme')||(localStorage.getItem('jadav-access-contrast')==='true'?'contrast':'blue')}catch(e){}
+ const setScheme=k=>{scheme=SCHEMES.some(x=>x[0]===k)?k:'blue';root.dataset.scheme=scheme;delete root.dataset.contrast;try{localStorage.setItem('jadav-scheme',scheme)}catch(e){}
+  list.innerHTML=SCHEMES.map(([k,n,c])=>`<button type="button" data-scheme="${k}" aria-pressed="${k===scheme}"><span class="sw" aria-hidden="true">${c.map(x=>`<span style="background:${x}"></span>`).join('')}</span>${n}</button>`).join('')};
+ list.onclick=e=>{const b=e.target.closest('button[data-scheme]');if(b)setScheme(b.dataset.scheme)};
+ $('schemeBtn').onclick=()=>{if(pop.showModal)pop.showModal();else pop.setAttribute('open','')};
+ $('schemeX').onclick=()=>pop.close?pop.close():pop.removeAttribute('open');
+ pop.onclick=e=>{if(e.target===pop)pop.close()};
+ setScheme(scheme);
  
 };accessPrefs();
 const breadcrumbs=h=>{
