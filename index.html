@@ -435,12 +435,26 @@ html{font-size:calc(1rem * var(--text-scale, 1))}
 .math-frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;margin:0 .12em;font-variant-numeric:lining-nums}.math-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .16em .08em}.math-frac>span:last-child{padding:.08em .16em 0}sup{font-size:.72em;vertical-align:super;line-height:0}
 
 /* Shared horizontal grade choices: home and diagnostic landing page. */
-.grade-picker-heading{width:100%;max-width:940px;margin-inline:auto}
-.grades.grade-picker,#v-home .grades.grade-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:940px;margin-inline:auto;min-height:0}
-.grades.grade-picker .gcard,#v-home .grades.grade-picker .gcard{min-height:130px;aspect-ratio:auto;justify-content:flex-start;text-align:left;padding:22px 32px;border:2px solid var(--line);border-left:10px solid var(--gc);background:var(--card);color:var(--ink)}
-.grades.grade-picker .gcard h3,#v-home .grades.grade-picker .gcard h3{font-size:clamp(1.75rem,calc(var(--text-scale,1)*4vw),2.625rem);margin:0}
+/* Home and diagnostic grade selectors share the full content width. */
+#v-home .wrap,#resBody:has(> .grade-picker),.grade-picker-heading{width:100%;max-width:none}
+.grades.grade-picker,#v-home .grades.grade-picker{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.8vw,32px);
+ width:100%;min-height:0;align-items:start
+}
+.grades.grade-picker .gcard,#v-home .grades.grade-picker .gcard{
+ container-type:inline-size;aspect-ratio:1;width:100%;min-height:0;padding:0;
+ display:grid;place-content:center;place-items:center;text-align:center;background:var(--card);
+ --grade-edge:clamp(5px,.8vw,14px);
+ border:2px solid var(--line);border-left:var(--grade-edge) solid var(--gc);
+ padding-right:calc(var(--grade-edge) - 2px);
+ border-radius:clamp(12px,1.6vw,28px)
+}
+.grades.grade-picker .gcard h3,#v-home .grades.grade-picker .gcard h3{
+ margin:0;font-size:calc(24cqi * min(var(--text-scale,1),1.18));line-height:1.05
+}
+.grade-picker .gcard h3 span{display:block;font-size:2.08em;line-height:1.05;font-variant-numeric:lining-nums}
+.grades.grade-picker .gcard:is(:hover,:focus-visible),#v-home .grades.grade-picker .gcard:is(:hover,:focus-visible){border-color:var(--gc)}
 html[data-dark=true] .grades.grade-picker .gcard{border-left-color:var(--gc)!important}
-@media(max-width:600px){.grades.grade-picker .gcard,#v-home .grades.grade-picker .gcard{min-height:100px;padding:18px 24px}}
 
 /* Admin prototype — isolated from the student page styles. */
 .admin-shell{max-width:1180px;margin:0 auto}
@@ -535,6 +549,36 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 }
 
 .arcade-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:22px 0 36px}.arcade-card{display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;box-shadow:0 2px 5px #0f2a4a0a;transition:transform .15s,box-shadow .15s}.arcade-card:hover,.arcade-card:focus-visible{transform:translateY(-3px);box-shadow:0 6px 16px #0f2a4a22}.arcade-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff}.arcade-copy{padding:12px 14px 15px;flex:1;background:#fff}.arcade-copy h2{font-size:1rem;margin:0 0 5px;line-height:1.3}.arcade-copy p{font-size:.78rem;line-height:1.5;margin:0;color:var(--soft)}.arcade-copy .arcade-grade{margin-top:6px;font-size:.72rem}@media(max-width:900px){.arcade-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.arcade-copy{padding:10px}}
+.fb-eq{font:600 1.21rem/1.5 Literata,Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+.fb-ratio{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.25;text-align:center;font-size:.92em;max-width:100%;margin:2px}
+.fb-ratio span{padding:2px 4px}.fb-ratio span+span{border-top:1.5px solid currentColor}
+.fb-detail{padding:16px 20px 20px;font-size:.97rem;overflow-wrap:anywhere}
+.fb-detail p{margin:0 0 12px}.fb-detail small{color:var(--soft);display:block;margin-top:12px}
+.fb-example{padding:14px;background:var(--card2);border-radius:10px;border-left:4px solid var(--accent)}
+.fb-example b{display:block;color:var(--lav);margin-bottom:4px}
+.fb-example strong{display:block;margin-top:7px;font-weight:600}
+.fb-figure{display:block;width:100%;max-width:330px;margin:0 auto 14px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.fb-figure text{font:500 15px Lexend,system-ui,sans-serif;fill:var(--ink);stroke:none;text-anchor:middle}
+.fb-figure .face{fill:var(--g6);fill-opacity:.32}.fb-figure .guide{stroke-dasharray:5 4;stroke:var(--soft)}
+.fb-figure .hot,.fb-figure .point{stroke:var(--lav);stroke-width:3}.fb-figure .point{fill:var(--lav)}
+
+.fb-list{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);column-gap:16px}
+.fb-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;background:transparent;color:var(--soft);border:0;padding:6px 0;font:inherit;text-align:left;cursor:pointer;border-radius:6px;overflow-wrap:anywhere}
+.fb-row>span:first-child{max-width:9em}
+.fb-row .fb-eq{font-size:1.125rem}
+.fb-row:hover,.fb-row:focus-visible{background:var(--card2);box-shadow:0 0 0 4px var(--card2)}
+.fb-row:focus-visible,.fb-close:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+.fb-wide .fb-list{grid-template-columns:1fr}
+.fb-wide .fb-row{row-gap:3px}
+.fb-popup{width:min(540px,94vw);max-width:none;max-height:90dvh;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 16px 60px #041b3d55;--accent:var(--lav);overscroll-behavior:contain}
+.fb-popup::backdrop{background:rgba(7,26,50,.6)}
+body:has(.fb-popup[open]){overflow:hidden}
+.fb-top{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:8px;padding:14px 16px 12px 20px;border-bottom:1px solid var(--line)}
+.fb-top h2{font-size:1.45rem;margin:0;flex:1}
+.fb-close{background:var(--card2);color:var(--ink);border:0;font:26px/1 system-ui;width:42px;height:42px;border-radius:50%;cursor:pointer}
+.fb-popup .fb-eq{text-align:center;margin:0 0 16px;font-size:1.45rem}
+@media(max-width:600px){.fb-list{grid-template-columns:1fr}.fb-row>span:first-child{max-width:none}}
+
 </style>
 </head>
 <body>
@@ -554,7 +598,7 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 
 <h1>Welcome to Middle School Maths!</h1>
 <p class="home-intro">Select your grade to find resources, dates, quizzes and more.</p>
-<div class="grades grade-picker" id="grades"><a class="gcard" href="#grade-6" style="--gc:var(--g6)"><h3>Grade 6</h3></a><a class="gcard" href="#grade-7" style="--gc:var(--g7)"><h3>Grade 7</h3></a><a class="gcard" href="#grade-8" style="--gc:var(--g8)"><h3>Grade 8</h3></a></div>
+<div class="grades grade-picker" id="grades"><a class="gcard" href="#grade-6" style="--gc:var(--g6)"><h3>Grade <span>6</span></h3></a><a class="gcard" href="#grade-7" style="--gc:var(--g7)"><h3>Grade <span>7</span></h3></a><a class="gcard" href="#grade-8" style="--gc:var(--g8)"><h3>Grade <span>8</span></h3></a></div>
 </div></div>
 </section>
 
@@ -910,12 +954,482 @@ const QUIZ={
 };
 // ===== Formula booklet: edit freely. Each section: [title, [[name, formula], ...]] =====
 const FORMULAS=[
-['Area',[['Rectangle','A = l × w'],['Parallelogram','A = b × h'],['Triangle','A = ½ × b × h'],['Trapezium','A = ½ (a + b) h'],['Circle','A = πr²']]],
-['Perimeter and circles',[['Rectangle perimeter','P = 2l + 2w'],['Circumference','C = 2πr = πd']]],
-['Volume and surface area',[['Rectangular prism','V = l × w × h'],['Any prism','V = area of base × h'],['Cylinder','V = πr²h'],['Cone','V = ⅓ πr²h'],['Sphere','V = ⁴⁄₃ πr³'],['Surface area of a cube','SA = 6s²']]],
-['Number and algebra',[['Percent change','change ÷ original × 100%'],['Simple interest','I = P × r × t'],['Slope','m = (y₂ − y₁) ÷ (x₂ − x₁)'],['Straight-line graph','y = mx + c'],['Laws of exponents','aᵐ × aⁿ = aᵐ⁺ⁿ,  aᵐ ÷ aⁿ = aᵐ⁻ⁿ']]],
-['Geometry and statistics',[['Pythagorean theorem','a² + b² = c²'],['Angles in a triangle','sum = 180°'],['Mean','sum of values ÷ number of values'],['Probability','P = favourable outcomes ÷ total outcomes']]]
+ [
+  "Area and perimeter",
+  "Area",
+  "3",
+  [
+   [
+    "Parallelogram",
+    "A = bh",
+    "para",
+    "Use the perpendicular height h from the base b to the opposite parallel side. The sloping edge gives a different length.",
+    "b = 8 cm, h = 5 cm",
+    "A = 8 × 5 = 40 cm²"
+   ],
+   [
+    "Triangle",
+    "A = [bh/2]",
+    "triangle",
+    "Two matching triangles make a parallelogram. Measure h at a right angle to the chosen base b.",
+    "b = 10 cm, h = 6 cm",
+    "A = 10 × 6 ÷ 2 = 30 cm²"
+   ],
+   [
+    "Trapezium",
+    "A = [(a + b)h/2]",
+    "trap",
+    "Average the two parallel sides a and b. Multiply by the perpendicular distance h between them.",
+    "a = 6 cm, b = 10 cm, h = 4 cm",
+    "A = (6 + 10) ÷ 2 × 4 = 32 cm²"
+   ],
+   [
+    "Circle area",
+    "A = πr²",
+    "circle",
+    "The radius r runs from the centre to the edge. Area measures the shaded region inside the circle.",
+    "r = 5 cm",
+    "A = π × 5² = 25π cm² ≈ 78.54 cm²"
+   ],
+   [
+    "Circumference",
+    "C = 2πr = πd",
+    "rim",
+    "Circumference measures the distance around the circle. The diameter d is twice the radius r.",
+    "r = 5 cm, so d = 10 cm",
+    "C = π × 10 = 10π cm ≈ 31.42 cm"
+   ],
+   [
+    "Rectangle area",
+    "A = ℓw",
+    "rect",
+    "Multiply the length ℓ by the width w. Count the square units inside the rectangle.",
+    "ℓ = 8 cm, w = 5 cm",
+    "A = 8 × 5 = 40 cm²",
+    "extra"
+   ],
+   [
+    "Rectangle perimeter",
+    "P = 2ℓ + 2w",
+    "rect",
+    "Add both lengths and both widths to find the distance around the outside.",
+    "ℓ = 8 cm, w = 5 cm",
+    "P = 2 × 8 + 2 × 5 = 26 cm",
+    "extra"
+   ]
+  ]
+ ],
+ [
+  "Surface area and volume",
+  "Solids",
+  "4",
+  [
+   [
+    "Cylinder · curved surface",
+    "A = 2πrh",
+    "cylinder",
+    "Unroll the curved wall into a rectangle of width 2πr and height h. For a closed cylinder, add 2πr² for the ends.",
+    "r = 3 cm, h = 8 cm",
+    "A = 2π × 3 × 8 = 48π cm²"
+   ],
+   [
+    "Cylinder · volume",
+    "V = πr²h",
+    "cylinder",
+    "Multiply the circular base area by the perpendicular height h.",
+    "r = 3 cm, h = 8 cm",
+    "V = π × 3² × 8 = 72π cm³"
+   ],
+   [
+    "Sphere · surface area",
+    "A = 4πr²",
+    "sphere",
+    "The entire surface has four times the area of a circle with the same radius r.",
+    "r = 3 cm",
+    "A = 4π × 3² = 36π cm²"
+   ],
+   [
+    "Sphere · volume",
+    "V = [4/3]πr³",
+    "sphere",
+    "Measure from the centre to the surface. Cube this radius, then multiply by four thirds of π.",
+    "r = 6 cm",
+    "V = 4 ÷ 3 × π × 6³ = 288π cm³"
+   ],
+   [
+    "Cone · curved surface",
+    "A = πrℓ",
+    "cone",
+    "Use the slant height ℓ along the outside. Add πr² if the circular base is also included.",
+    "r = 3 cm, ℓ = 5 cm",
+    "A = π × 3 × 5 = 15π cm²"
+   ],
+   [
+    "Cone · volume",
+    "V = [πr²h/3]",
+    "cone",
+    "Use the vertical height h. A cone holds one third as much as a cylinder with the same base and height.",
+    "r = 3 cm, h = 4 cm",
+    "V = π × 3² × 4 ÷ 3 = 12π cm³"
+   ],
+   [
+    "Pyramid · volume",
+    "V = [Ah/3]",
+    "pyramid",
+    "A is the area of the base. The height h is perpendicular to the base, measured from the apex.",
+    "A square base has side 6 cm, so A = 36 cm². The height is 5 cm.",
+    "V = 36 × 5 ÷ 3 = 60 cm³"
+   ],
+   [
+    "Cuboid · volume",
+    "V = ℓwh",
+    "box",
+    "Multiply length ℓ, width w and height h. A cuboid is a rectangular prism.",
+    "ℓ = 8 cm, w = 3 cm, h = 5 cm",
+    "V = 8 × 3 × 5 = 120 cm³"
+   ],
+   [
+    "Prism · volume",
+    "V = Ah",
+    "prism",
+    "The shaded cross-section has area A. Multiply by the perpendicular distance h between the matching ends.",
+    "A triangular end has area 6 × 4 ÷ 2 = 12 cm². The prism extends 9 cm.",
+    "V = 12 × 9 = 108 cm³"
+   ],
+   [
+    "Cube · surface area",
+    "SA = 6s²",
+    "cube",
+    "A cube has six identical square faces. Each edge has length s.",
+    "s = 4 cm",
+    "SA = 6 × 4² = 96 cm²",
+    "extra"
+   ]
+  ]
+ ],
+ [
+  "Pythagoras and trigonometry",
+  "Triangles",
+  "7",
+  [
+   [
+    "Pythagoras’ theorem",
+    "c² = a² + b²",
+    "pyth",
+    "Only for a right triangle. The hypotenuse c is opposite the right angle. To find a shorter side, subtract the other squared side from c² first.",
+    "a = 3 cm, b = 4 cm. Then c² = 9 + 16 = 25.",
+    "c = √25 = 5 cm"
+   ],
+   [
+    "Sine",
+    "sin B = [opposite/hypotenuse]",
+    "sin",
+    "Start at angle B. The opposite side faces B. The hypotenuse is the longest side.",
+    "Opposite = 3 cm, hypotenuse = 5 cm",
+    "sin B = 3 ÷ 5 = 0.6"
+   ],
+   [
+    "Cosine",
+    "cos B = [adjacent/hypotenuse]",
+    "cos",
+    "The adjacent side touches B and is the shorter of the two sides meeting there.",
+    "Adjacent = 4 cm, hypotenuse = 5 cm",
+    "cos B = 4 ÷ 5 = 0.8"
+   ],
+   [
+    "Tangent",
+    "tan B = [opposite/adjacent]",
+    "tan",
+    "Divide the length facing angle B by the adjacent leg. Use inverse tangent to find B in degree mode.",
+    "Opposite = 3 cm, adjacent = 4 cm",
+    "tan B = 3 ÷ 4 = 0.75, so B ≈ 36.87°"
+   ],
+   [
+    "Trigonometric identity",
+    "tan θ = [sin θ/cos θ]",
+    "identity",
+    "Dividing sine by cosine cancels the common hypotenuse. This identity holds when cos θ ≠ 0.",
+    "sin θ = 0.6 and cos θ = 0.8",
+    "tan θ = 0.6 ÷ 0.8 = 0.75"
+   ],
+   [
+    "Angles in a triangle",
+    "A + B + C = 180°",
+    "angles",
+    "The three interior angles of any plane triangle add to a straight angle.",
+    "A = 50°, B = 60°",
+    "C = 180° − 50° − 60° = 70°",
+    "extra"
+   ]
+  ]
+ ],
+ [
+  "Linear functions",
+  "Linear",
+  "5",
+  [
+   [
+    "Midpoint",
+    "M = ( [x₁ + x₂/2] , [y₁ + y₂/2] )",
+    "mid",
+    "Average the two x-coordinates and the two y-coordinates separately.",
+    "A(1, 1) and B(5, 4)",
+    "M = ((1 + 5) ÷ 2, (1 + 4) ÷ 2) = (3, 2.5)"
+   ],
+   [
+    "Distance between points",
+    "d = √((x₂ − x₁)² + (y₂ − y₁)²)",
+    "distance",
+    "The horizontal and vertical changes form the legs of a right triangle. Use Pythagoras to find the length of AB.",
+    "A(1, 1) and B(5, 4) give changes of 4 and 3.",
+    "d = √(4² + 3²) = 5 units"
+   ],
+   [
+    "Gradient (slope)",
+    "m = [y₂ − y₁/x₂ − x₁]",
+    "slope",
+    "Divide the rise by the run, keeping the points in the same order. A vertical line has undefined gradient.",
+    "A(1, 1) and B(5, 4)",
+    "m = (4 − 1) ÷ (5 − 1) = 3/4"
+   ],
+   [
+    "Straight line · gradient form",
+    "y = mx + c",
+    "line",
+    "m is the gradient. The line crosses the y-axis at (0, c).",
+    "For y = 2x + 1, start at (0, 1). Move 1 right and 2 up.",
+    "At x = 2, y = 2 × 2 + 1 = 5."
+   ],
+   [
+    "Straight line · general form",
+    "ax + by + d = 0",
+    "line",
+    "Collect all terms on one side. The coefficients a and b cannot both be zero. This form also describes vertical lines.",
+    "Start with y = 2x + 1. Subtract y from both sides.",
+    "2x − y + 1 = 0"
+   ]
+  ]
+ ],
+ [
+  "Quadratic functions",
+  "Quadratics",
+  "6",
+  [
+   [
+    "Axis of symmetry",
+    "x = [−b/2a]",
+    "axis",
+    "For f(x) = ax² + bx + c with a ≠ 0, the vertical line through the vertex splits the parabola into mirror images.",
+    "f(x) = x² − 4x + 3 has a = 1 and b = −4.",
+    "x = −(−4) ÷ (2 × 1) = 2"
+   ],
+   [
+    "Quadratic formula",
+    "x = [−b ± √(b² − 4ac)/2a]",
+    "roots",
+    "Write ax² + bx + c = 0 with a ≠ 0. Calculate once with + and once with − to find the roots.",
+    "x² − 4x + 3 = 0 gives x = (4 ± √(16 − 12)) ÷ 2.",
+    "x = (4 ± 2) ÷ 2, so x = 1 or x = 3."
+   ],
+   [
+    "Discriminant",
+    "Δ = b² − 4ac",
+    "roots",
+    "For a real quadratic, positive Δ means two distinct real roots, zero means one repeated root and negative means no real roots.",
+    "For x² − 4x + 3 = 0, Δ = (−4)² − 4 × 1 × 3.",
+    "Δ = 4, so the graph crosses the x-axis twice."
+   ]
+  ]
+ ],
+ [
+  "Number and algebra",
+  "Number",
+  "extra",
+  [
+   [
+    "Percentage change",
+    "[new − original/original] × 100%",
+    "",
+    "Start with a positive original amount. A negative result means a decrease.",
+    "A price falls from 80 to 60. The change is −20.",
+    "−20 ÷ 80 × 100% = −25%, a 25% decrease."
+   ],
+   [
+    "Simple interest",
+    "I = Prt",
+    "",
+    "P is the principal, r is the annual rate as a decimal and t is the number of years. Interest is calculated on the original amount.",
+    "P = $500, r = 4% = 0.04 and t = 3 years",
+    "I = 500 × 0.04 × 3 = $60"
+   ],
+   [
+    "Multiply powers",
+    "aᵐ × aⁿ = aᵐ⁺ⁿ",
+    "",
+    "Keep the same base and add the exponents. Count the factors of 2.",
+    "2³ × 2⁴ = (2 × 2 × 2) × (2 × 2 × 2 × 2)",
+    "2³ × 2⁴ = 2⁷ = 128"
+   ],
+   [
+    "Divide powers",
+    "aᵐ ÷ aⁿ = aᵐ⁻ⁿ",
+    "",
+    "For the same nonzero base, subtract the denominator’s exponent from the numerator’s exponent.",
+    "3⁵ ÷ 3² = (3 × 3 × 3 × 3 × 3) ÷ (3 × 3)",
+    "3⁵ ÷ 3² = 3³ = 27"
+   ]
+  ]
+ ],
+ [
+  "Statistics",
+  "Statistics",
+  "8",
+  [
+   [
+    "Arithmetic mean",
+    "x̄ = [sum of values/number of values]",
+    "",
+    "Add every value, including repeats, then divide by the count.",
+    "For 3, 5, 5 and 7 the total is 20.",
+    "Mean = (3 + 5 + 5 + 7) ÷ 4 = 5"
+   ],
+   [
+    "Interquartile range",
+    "IQR = Q₃ − Q₁ = UQ − LQ",
+    "iqr",
+    "The width of the box measures the spread of the middle 50%. Subtract the lower quartile from the upper quartile.",
+    "For 1, 3, 5, 7, 9, 11, 13, 15, take the median of each half. Q₁ = 4 and Q₃ = 12.",
+    "IQR = 12 − 4 = 8"
+   ]
+  ]
+ ],
+ [
+  "Probability",
+  "Probability",
+  "8",
+  [
+   [
+    "Probability of an event",
+    "P(A) = [outcomes in A/total outcomes]",
+    "die",
+    "Count outcomes this way only when all outcomes are equally likely.",
+    "Roll a fair six-sided die. Event A is rolling an even number. The favourable outcomes are 2, 4 and 6.",
+    "P(A) = 3/6 = 1/2"
+   ],
+   [
+    "Complementary events",
+    "P(A′) = 1 − P(A)",
+    "complement",
+    "A′ means that A does not happen. Together, A and its complement cover every possible outcome exactly once.",
+    "On a fair die, A is rolling a 6. Its complement is rolling 1 to 5.",
+    "P(A′) = 1 − 1/6 = 5/6"
+   ],
+   [
+    "Mutually exclusive events",
+    "P(A ∩ B) = 0",
+    "exclusive",
+    "The symbol ∩ means “and”. Mutually exclusive events cannot occur together.",
+    "On one roll, let A be an even number and B an odd number.",
+    "No roll is both even and odd, so P(A ∩ B) = 0."
+   ],
+   [
+    "Combined events",
+    "P(A ∪ B) = P(A) + P(B) − P(A ∩ B)",
+    "union",
+    "The symbol ∪ means “or”, including both. Subtract the overlap once because adding counts it twice.",
+    "On a fair die, A = {2, 4, 6} and B = {5, 6}. Only 6 belongs to both.",
+    "P(A ∪ B) = 3/6 + 2/6 − 1/6 = 4/6 = 2/3"
+   ]
+  ]
+ ]
 ];
+function bookletDiagram(key,name){
+ if(!key)return ''
+ const path=(d,kind='')=>'<path class="'+kind+'" d="'+d+'"/>'
+ const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+t+'</text>'
+ const dot=(x,y,r=3)=>'<circle class="point" cx="'+x+'" cy="'+y+'" r="'+r+'"/>'
+ const oval=(x,y,rx,ry,kind='')=>'<ellipse class="'+kind+'" cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"/>'
+ const face=d=>path(d,'face'),guide=d=>path(d,'guide'),hot=d=>path(d,'hot')
+ let s=''
+ if(['para','triangle','trap'].includes(key)){
+ const left=key==='trap'?100:110
+ s=face('M50 155H250L'+({para:310,triangle:110,trap:220})[key]+' 45H'+left+'Z')+guide('M'+left+' 45V155')+path('M'+left+' 144h11v11')+label(left+15,106,'h')+label(150,177,'b')
+ if(key==='trap')s+=label(160,31,'a')
+ }else if(key==='rect')s=face('M65 40H255V155H65Z')+label(160,178,'ℓ')+label(274,103,'w')
+ else if(['rim','circle','sphere'].includes(key)){
+ s=oval(160,98,76,76,key==='rim'?'hot':'face')+dot(160,98)
+ if(key==='sphere')s+=guide('M84 98A76 21 0 0 1 236 98')+path('M84 98A76 21 0 0 0 236 98')
+ if(key==='rim')s+=guide('M84 98H236')+label(160,119,'d')
+ s+=hot('M160 98L206 37')+label(196,76,'r')
+ }else if(key==='cylinder'||key==='cone'){
+ const cone=key==='cone'
+ s=face((cone?'M85 152L160 22L235 152':'M85 152V40A75 22 0 0 1 235 40V152')+'A75 22 0 0 1 85 152Z')
+ if(!cone)s+=path('M85 40A75 22 0 0 0 235 40')
+ s+=guide('M85 152A75 22 0 0 1 235 152M160 '+(cone?22:40)+'V152')+hot('M160 152H235')+path('M160 142h10v10')+label(145,100,'h')+label(197,145,'r')
+ if(cone)s+=label(218,85,'ℓ')
+ }else if(key==='pyramid'){
+ s=face('M42 134L127 110L278 132L184 177Z')+path('M42 134L160 19L278 132M160 19L184 177')+guide('M160 19L127 110M160 19V141')+label(145,79,'h')+label(123,144,'A')
+ }else if(key==='prism'){
+ s=face('M33 161L81 72L129 161Z')+path('M81 72L233 25L281 114L129 161')+guide('M33 161L185 114L233 25M185 114H281')+label(81,137,'A')+label(154,34,'h')
+ }else if(['box','cube'].includes(key)){
+ const cube=key==='cube',x=cube?170:232
+ s=face('M70 65H'+x+'V165H70Z')+path('M70 65l46 -35H'+(x+46)+'V130l-46 35M'+x+' 65l46 -35')+guide('M70 165l46 -35V30M116 130H'+(x+46))+label((70+x)/2,185,cube?'s':'ℓ')+label(55,120,cube?'s':'h')+label(x+38,163,cube?'s':'w')
+ }else if(key==='angles'){
+ s=face('M60 165L178.5 24L260 165Z')+label(98,155,'A')+label(230,155,'B')+label(173,66,'C')
+ }else if(['pyth','sin','cos','tan','identity'].includes(key)){
+ const p=key==='pyth'
+ s=face('M85 24V156H261Z')+path('M85 144h12v12')
+ if(!p)s+=path('M227 156A34 34 0 0 1 233.8 135.6')+label(207,146,key==='identity'?'θ':'B')
+ s+=label(p?69:42,96,p?'a':'opposite')+label(172,178,p?'b':'adjacent')+'<g transform="translate(182 78) rotate(36.87)">'+label(0,0,p?'c':'hypotenuse')+'</g>'
+ }else if(['mid','distance','slope','line','axis','roots'].includes(key)){
+ const quad=['axis','roots'].includes(key)
+ s=path('M46 14V181M30 '+(quad?134:166)+'H295')+label(302,quad?139:170,'x')+label(29,21,'y')
+ if(quad)s+=hot('M46 38Q150 294 254 38')+guide('M150 18V178')+dot(98,134)+dot(202,134)+label(93,157,'1')+label(210,157,'3')+label(151,14,'x = 2')+dot(150,166)
+ else if(key==='line')s+=hot('M30 153.4L186 13')+dot(46,139)+dot(106,85)+dot(166,31)+guide('M46 139H106V85')+label(81,159,'(0, 1)')+label(144,88,'(1, 3)')+label(204,37,'(2, 5)')
+ else{
+ s+=hot('M80 132L216 30')+dot(80,132)+dot(216,30)+label(88,154,'A(1, 1)')+label(253,28,'B(5, 4)')
+ if(key==='mid')s+=dot(148,81,5)+label(200,100,'M(3, 2.5)')
+ else s+=guide('M80 132H216V30')+path('M206 132v-10h10')+label(168,151,'run 4')+label(248,89,'rise 3')+label(126,73,'5')
+ }
+ }else if(key==='iqr'){
+ s=path('M34 99H88M232 99H286M34 82v34M286 82v34')+face('M88 65H232V133H88Z')+hot('M160 65V133')+label(160,43,'IQR = 8')+label(88,157,'Q₁ = 4')+label(232,157,'Q₃ = 12')+label(160,157,'8')+label(34,145,'1')+label(286,145,'15')
+ }else if(['die','complement'].includes(key)){
+ for(let i=1;i<=6;i++){const x=45+(i-1)*46;s+=oval(x,87,20,20,(key==='die'?i%2===0:i!==6)?'face':'')+label(x,92,i)}
+ s+=label(160,142,key==='die'?'Even outcomes':'Outcomes other than 6')
+ }else{
+ const union=key==='union'
+ s=path('M10 12H310V181H10Z')+oval(union?120:86,93,62,62,'face')+oval(union?200:234,93,62,62,'face')+label(union?98:86,66,'A')+label(union?222:234,66,'B')+label(union?98:86,101,union?'2, 4':'2, 4, 6')+label(union?222:234,101,union?'5':'1, 3, 5')
+ if(union)s+=label(160,101,'6')+label(270,169,'1, 3')
+ }
+ return '<svg class="fb-figure" viewBox="0 0 320 196" role="img" aria-label="'+esc(name+' — '+({pyth:'a and b meet at a right angle, c is the hypotenuse',cone:'r is the radius, h is the vertical height, ℓ is the slant height',cylinder:'radius r and height h',sphere:'r is the radius',axis:'parabola symmetric about x = 2',roots:'parabola with roots 1 and 3',union:'A and B overlap at 6',exclusive:'A and B are disjoint'}[key]||'labelled diagram'))+'"><title>'+esc(name)+'</title>'+s+'</svg>'
+}
+const formulaPage=g=>{
+ const root=$('resBody')
+ root.style.setProperty('--gc',G[g]?.c||'var(--lav)')
+ const ratio=f=>esc(f).replace(/\[([^/\]]+)\/([^\]]+)\]/g,'<span class="fb-ratio"><span>$1</span><span>$2</span></span>')
+ const cards=FORMULAS.map(([title,short,page,items],i)=>{
+ const rows=items.map(([name,f],j)=>'<button type="button" class="fb-row" aria-haspopup="dialog" data-item="'+i+'-'+j+'"><span>'+esc(name)+'</span><span class="fb-eq">'+ratio(f)+'</span></button>').join('')
+ return '<section class="fbox'+([3,4,7].includes(i)?' fb-wide':'')+'"><h3>'+esc(title)+'</h3><div class="fb-list">'+rows+'</div></section>'
+ }).join('')
+ root.innerHTML='<div class="ghead"><h1>MYP formula booklet</h1></div><div class="fgrid">'+cards+'</div><dialog class="fb-popup" aria-labelledby="fb-title"><div class="fb-top"><h2 id="fb-title"></h2><button class="fb-close" type="button" aria-label="Close formula" autofocus>×</button></div><div class="fb-detail"></div></dialog>'
+ const dialog=root.querySelector('.fb-popup')
+ dialog.querySelector('.fb-close').onclick=()=>dialog.close()
+ dialog.onclick=e=>{
+ if(e.target!==dialog)return
+ const b=dialog.getBoundingClientRect()
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()
+ }
+ for(const row of root.querySelectorAll('.fb-row'))row.onclick=()=>{
+ const [i,j]=row.dataset.item.split('-')
+ const [,,page,items]=FORMULAS[i]
+ const [name,f,key,tip,start,end,extra]=items[j]
+ const source=extra||page==='extra'?'Jadav Maths extension':'MYP Mathematics formula booklet · p. '+page
+ dialog.querySelector('h2').textContent=name
+ dialog.querySelector('.fb-detail').innerHTML='<div class="fb-eq">'+ratio(f)+'</div>'+bookletDiagram(key,name)+'<p>'+esc(tip)+'</p><div class="fb-example"><b>Worked example</b>'+esc(start)+'<strong>'+esc(end)+'</strong></div><small>'+source+'</small>'
+ dialog.showModal()
+ dialog.scrollTop=0
+ }
+};
 // ===== Card pages (Learner Profile, ATLs): edit freely. Each card: [title, text, [examples in maths]] =====
 const INFO={
 profile:['Learner profile','The ten IB learner profile attributes, and what each one looks like in a maths classroom.',[
@@ -1106,7 +1620,7 @@ const UPCOMING=[
 const nextHTML=()=>{const now=ymd(new Date());return `<div class="tlist">${[6,7,8].map(x=>{const t=sorted(classData(x).assessments,'date').find(e=>e.date&&e.date>=now);return `<a class="tchip" style="--gc:${G[x].c}" href="#grade-${x}"><span class="tg">Grade ${x}</span><b>${t?esc((t.criteria||t.title||'Assessment')+' · '+dateLabel(t.date)):'No assessment date posted yet'}</b></a>`}).join('')}</div>`};
 const todayPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>Today</h1></div>${todayHTML(g)}`};
-const quizPage=(g,u)=>{if(!g){$('resBody').innerHTML=`<div class="ghead grade-picker-heading"><h1>Diagnostic test</h1></div><div class="grades grade-picker">${[6,7,8].map(x=>`<a class="gcard" href="#grade-${x}-diagnostic" style="--gc:${G[x].c}"><h3>Grade ${x}</h3></a>`).join('')}</div>`;return}const d=(G[g]||{c:'var(--lav)'}),qs=u?generateUnitQuiz(g,u):generateNewDiagnostic(g);$('resBody').style.setProperty('--gc',d.c);
+const quizPage=(g,u)=>{if(!g){$('resBody').innerHTML=`<div class="ghead grade-picker-heading"><h1>Diagnostic test</h1></div><div class="grades grade-picker">${[6,7,8].map(x=>`<a class="gcard" href="#grade-${x}-diagnostic" style="--gc:${G[x].c}"><h3>Grade <span>${x}</span></h3></a>`).join('')}</div>`;return}const d=(G[g]||{c:'var(--lav)'}),qs=u?generateUnitQuiz(g,u):generateNewDiagnostic(g);$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>${u?esc(G[g].units[u-1][0])+' · Unit review':'Diagnostic test'}</h1></div><p>${u?'20 questions selected from this unit’s review bank.':'30 questions reviewing prior learning.'}</p>${difficultyKey()}
  <form id="quiz" class="quiz">${qs.map(([q,opts,answer,why,level],i)=>`<fieldset class="qz" id="qz${i}"><legend><span class="num">${i+1}</span><span class="question-text">${mathHTML(q)}</span>${badge(level)}</legend><div class="opts">${opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"><span>${mathHTML(o)}</span></label>`).join('')}</div><p class="why" hidden></p></fieldset>`).join('')}
  <div class="qbar"><button type="submit">Check my answers</button><button type="button" class="ghost" id="qreset">Start again</button><span id="qscore" class="qscore" aria-live="polite"></span></div></form>`;
@@ -1114,12 +1628,7 @@ const quizPage=(g,u)=>{if(!g){$('resBody').innerHTML=`<div class="ghead grade-pi
  f.onsubmit=e=>{e.preventDefault();let s=0,miss=0;qs.forEach(([,,a,why],i)=>{const fs=$('qz'+i),c=f.querySelector(`input[name=q${i}]:checked`),w=fs.querySelector('.why');fs.classList.remove('right','wrong');fs.querySelectorAll('label').forEach((l,j)=>l.classList.toggle('ans',j===a));if(!c){miss++;w.hidden=false;w.innerHTML=mathHTML('Not answered. '+why);fs.classList.add('wrong');return}const ok=+c.value===a;if(ok)s++;fs.classList.add(ok?'right':'wrong');w.hidden=false;w.innerHTML=mathHTML((ok?'Correct. ':'Not quite. ')+why)});
   $('qscore').textContent=`You scored ${s} out of ${qs.length}${miss?` (${miss} not answered)`:''}.`;};
  $('qreset').onclick=()=>{quizPage(g,u);scrollTo(0,0)}};
-const formulaPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setProperty('--gc',d.c);
- $('resBody').innerHTML=`<div class="ghead"><h1>MYP formula booklet</h1></div>
- <div class="fgrid">${FORMULAS.map(([t,rows])=>`<div class="fbox"><h3>${t}</h3><dl>${rows.map(([n,f])=>`<dt>${n}</dt><dd>${mathHTML(f)}</dd>`).join('')}</dl></div>`).join('')}</div>`};
-
-
-$('grades').innerHTML=[6,7,8].map(g=>`<a class="gcard" href="#grade-${g}" style="--gc:${G[g].c}"><h3>Grade ${g}</h3></a>`).join('');
+$('grades').innerHTML=[6,7,8].map(g=>`<a class="gcard" href="#grade-${g}" style="--gc:${G[g].c}"><h3>Grade <span>${g}</span></h3></a>`).join('');
 
 const ribbon=(g,active)=>{const r=$('ribbon');r.hidden=false;r.style.setProperty('--gc','var(--lav)');const tabs=TABS.slice(2).filter(([k])=>!['notation','interactive','games','search','sitemap'].includes(k));const after=tabs.findIndex(([k])=>k==='formulas')+1;tabs.splice(after,0,['notation','Mathematical Notation'],['interactive','Interactive Maths'],['games','Games']);r.innerHTML=[['home','Home'],...tabs].map(([k,n])=>`<a href="#${k}" class="${active===k?'on':''}"${active===k?' aria-current="page"':''}>${n}</a>`).join('')};
 
