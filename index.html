@@ -588,6 +588,11 @@ body:has(.fb-popup[open]){overflow:hidden}
 
 /* Unit assessment pills: light green (Vivek) */
 .ovw .ass span{background:#e3f6e8;border-color:#a9dcb6;color:#1d6b3a}
+
+/* Competition calendar: title, date, rooms, status (Vivek) */
+.comp-event{grid-template-columns:minmax(0,1fr) auto}
+.comp-event .comp-when{color:var(--ink);font-weight:500}
+.comp-badge.ok{background:#dcf5e3;color:#1d6b3a}
 </style>
 </head>
 <body>
@@ -1686,19 +1691,18 @@ const lessonPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1],topic=ls[n-1];$('un
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${n>1?`<a href="#grade-${g}-unit-${u}-lesson-${n-1}">← ${esc(ls[n-2])}</a>`:''}${n<ls.length?`<a href="#grade-${g}-unit-${u}-lesson-${n+1}" style="margin-left:auto">${esc(ls[n])} →</a>`:''}</div>`};
 
 const competitionCalendar=()=>{$('resBody').style.setProperty('--gc','var(--lav)');
+ // [title, date, rooms, 'Tentative' or 'Confirmed']
  const events=[
- {date:'16 Nov 2026',title:'ASMA Contest 1',detail:'Canadian Academy date: Monday, 16 November 2026.',status:'Tentative'},
- {date:'Date to confirm',title:'ASMA Contest 2',detail:'The suggested date was 10 December 2026. The Canadian Academy date was not listed.',status:'Tentative'},
- {date:'14 Jan 2027',title:'ASMA Contest 3',detail:'Thursday, 14 January 2027.',status:'Tentative'},
- {date:'25 Jan 2027',title:'AMC 8',detail:'Monday, 25 January 2027 · 3:40–4:20 p.m. · Rooms W308 and W309.'},
- {date:'18 Feb 2027',title:'ASMA Contest 4',detail:'Proposed Canadian Academy date: Thursday, 18 February 2027. The suggested date was 11 February.',status:'Tentative'},
- {date:'11 Mar 2027',title:'ASMA Contest 5',detail:'Thursday, 11 March 2027.',status:'Tentative'},
- {date:'12 Apr 2027',title:'ASMA Contest 6',detail:'Proposed Canadian Academy date: Monday, 12 April 2027. The suggested date was 8 April.',status:'Tentative'}
+ ['ASMA Contest 1','Monday 16th November 2026','W308 and W309','Tentative'],
+ ['ASMA Contest 2','Date to be confirmed','W308 and W309','Tentative'],
+ ['ASMA Contest 3','Thursday 14th January 2027','W308 and W309','Tentative'],
+ ['AMC 8','Monday 25th January 2027','W308 and W309','Confirmed'],
+ ['ASMA Contest 4','Thursday 18th February 2027','W308 and W309','Tentative'],
+ ['ASMA Contest 5','Thursday 11th March 2027','W308 and W309','Tentative'],
+ ['ASMA Contest 6','Monday 12th April 2027','W308 and W309','Tentative']
  ];
  $('resBody').innerHTML=`<div class="ghead"><h1>Math Competition Calendar</h1></div>
- <p class="comp-intro">Competition dates for the 2026–2027 school year. Tentative dates and missing details will be updated when confirmed.</p>
- <div class="comp-list">${events.map(e=>`<article class="comp-event"><div class="comp-date">${esc(e.date)}</div><div><h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p></div>${e.status?`<span class="comp-badge">${esc(e.status)}</span>`:''}</article>`).join('')}</div>
- <p class="small muted">Dates are based on the current class information provided. Check with your teacher for updates and registration details.</p>`};
+ <div class="comp-list">${events.map(([t,d,r,st])=>`<article class="comp-event"><div><h3>${esc(t)}</h3><p class="comp-when">${esc(d)}</p><p>${esc(r)}</p></div><span class="comp-badge${st==='Confirmed'?' ok':''}">${esc(st)}</span></article>`).join('')}</div>`};
 
 const resPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,desc,items]=RES[k];$('resBody').style.setProperty('--gc',d.c);
  $('resBody').innerHTML=`<div class="ghead"><h1>${t}</h1></div>
