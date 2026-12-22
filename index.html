@@ -3090,10 +3090,12 @@ const initial=Object.fromEntries([6,7,8].map(g=>[g,{lessons:[],homework:[],asses
  const clone=structuredClone;
 
 
+// Lessons feed: jadavmaths.com (Netlify) goes through its own /api/public rule in netlify.toml; the Cloudflare copy calls the Worker directly.
+const LESSON_FEED=/(^|\.)jadavmaths\.com$|\.netlify\.app$/.test(location.hostname)?'/api/public':'https://jadav-lessons-prod.vivekjadav.workers.dev/api/public'
 let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  async function load(){
  try{
- const res=await fetch('https://jadav-lessons-prod.vivekjadav.workers.dev/api/public',{signal:AbortSignal.timeout(12000)})
+ const res=await fetch(LESSON_FEED,{signal:AbortSignal.timeout(12000)})
  if(!res.ok)throw Error()
  const data=await res.json()
  version=data.version

@@ -3,3 +3,5 @@
 node_modules/
 .assetsignore
 README.md
+netlify.toml
+dist/
