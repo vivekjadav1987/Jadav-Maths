@@ -33,8 +33,7 @@ export default {
   "resources": "Class resources",
   "practice": "Criteria practice",
   "review": "Unit review quiz",
-  "vocabulary": "Vocabulary",
-  "commands": "Command terms"
+  "vocabulary": "Vocabulary"
  },
  "calendar": [
   {
