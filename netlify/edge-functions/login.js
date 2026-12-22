@@ -7,6 +7,8 @@ const TRIAL='https://jadav-lessons-dev.vivekjadav.workers.dev'
 const cookie=(value,extra='')=>COOKIE+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax'+extra
 const json=(status,data,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}})
 
+const passOn=res=>new Response(res.body,{status:res.status,headers:Object.fromEntries(['content-type','content-security-policy','x-content-type-options','referrer-policy','cache-control','content-disposition'].filter(h=>res.headers.has(h)).map(h=>[h,res.headers.get(h)]))})
+
 export default async (req,context)=>{
  const url=new URL(req.url),path=url.pathname
  if(path==='/login.html')return
@@ -41,15 +43,22 @@ export default async (req,context)=>{
  if(session?.role!=='teacher')return refuse()
  const headers={Authorization:'Bearer '+token}
  if(changing)headers['Content-Type']=req.headers.get('content-type')||''
- const res=await call(worker+'/site'+path.replace(/\/$/,'')+url.search,{method:req.method,headers,body:changing?await req.text():undefined,redirect:'manual'})
+ const res=await call(worker+'/site'+path.replace(/\/$/,'')+url.search,{method:req.method,headers,body:changing?await req.arrayBuffer():undefined,redirect:'manual'})
  if(res.status===401){
  // The password was changed since this login.
  const clear={'Set-Cookie':cookie('','; Max-Age=0'),'Cache-Control':'no-store'}
  return wantsPage?new Response(null,{status:302,headers:{...clear,Location:'/admin'}}):json(401,'Your login has ended. Log in again in a new tab.',clear)
  }
- return new Response(res.body,{status:res.status,headers:Object.fromEntries(['content-type','content-security-policy','x-content-type-options','referrer-policy','cache-control'].filter(h=>res.headers.has(h)).map(h=>[h,res.headers.get(h)]))})
+ return passOn(res)
  }
+
  if(!session)return refuse()
+ // Files uploaded in the dashboard
+ if(path.startsWith('/files/')){
+ if(req.method!=='GET')return json(405,{error:'missing'})
+ const res=await call(worker+'/site'+path,{headers:{Authorization:'Bearer '+token},redirect:'manual'})
+ return passOn(res)
+ }
  // Logged in: returning nothing lets Netlify serve the page, game or file as usual.
 }
 export const config={path:'/*'}

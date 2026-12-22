@@ -5,8 +5,15 @@ The student page in index.html reads published lesson data from the Cloudflare l
 ## Daily updates
 Use the Cloudflare Access protected dashboard to edit lessons and HTTPS links. Select the grade and unit, edit the lesson, choose visibility and optionally set Last Lesson. Save and wait for confirmation before refreshing the student page.
 
+## Site content
+Unit overviews, the competition calendar, tab names and headings are edited in the dashboard, with no publishing. index.html holds the original content; the Worker stores only the differences (site table, lessons/site.js), sends them to students as `site` in /api/public, and index.html lays them over the original (applySite). If they can't load, students see the original or their last copy. Undo last save goes back one save, Back to original drops all changes on that screen.
+
+- A topic's number in its address links it to its explanation, so renaming, moving or removing a topic does not touch the explanation. Topics added in the dashboard start at 101.
+- After changing G, META, UNIT_SKILL_GROUPS, TABS, STRIP, HEADINGS or EVENTS in index.html, run `node defaults.mjs` in lessons/ and commit defaults.js. Do not reorder built-in topics or units there.
+- Files uploaded to a lesson are kept in Workers KV (binding FILES) and listed in the files table: PDF, PPTX, DOCX, XLSX, PNG, JPG, up to 20 MB each and 900 MB in total. /files/ addresses need a login.
+
 ## Backend
-The lessons directory contains the Worker, protected dashboard source, migrations and disposable SQLite tests. Use Node 24 and install dependencies with the lockfile. Run node test.mjs inside lessons. For maintenance copy wrangler.example.toml to an ignored wrangler.toml and supply the environment-specific database ID, STUDENT origin, ISSUER and Access AUD settings. Store ADMIN_EMAIL as a Worker secret. Protect /admin and descendants with Access. Export the database before migrations and verify restoration separately. Never commit local configuration or database exports.
+The lessons directory contains the Worker, protected dashboard source, migrations and disposable SQLite tests. Use Node 24 and install dependencies with the lockfile. Run node login.test.mjs and node site.test.mjs inside lessons. For maintenance copy wrangler.example.toml to an ignored wrangler.toml and supply the environment-specific database ID, STUDENT origin, ISSUER and Access AUD settings. Store ADMIN_EMAIL as a Worker secret. Protect /admin and descendants with Access. Export the database before migrations and verify restoration separately. Never commit local configuration or database exports.
 
 ## Netlify (jadavmaths.com)
 netlify.toml builds a dist folder with only the student files and holds the lesson feed rule (/api/public). Automatic publishing is locked, so each build waits for Publish deploy in Netlify.
@@ -20,7 +27,7 @@ netlify/edge-functions/login.js runs before every page, game, file and /admin on
 - A login ends when the browser closes, on Log out, or after 12 hours. Changing the password ends teacher logins on the dashboard.
 - The logins table holds a student's school email and the time, nothing else. Rows older than 365 days are deleted.
 
-Settings: SESSION_SECRET (32 or more random characters) must be the same secret in the Worker and in Netlify (Functions scope); without it jadavmaths.com shows "Login is not set up yet". The Worker also needs ADMIN_EMAIL, the TEACHER_LIMIT rule from wrangler.example.toml and migration 0003. GOOGLE_CLIENT_ID is public and lives in lessons/settings.js. No Google client secret is used; never commit one.
+Settings: SESSION_SECRET (32 or more random characters) must be the same secret in the Worker and in Netlify (Functions scope); without it jadavmaths.com shows "Login is not set up yet". The Worker also needs ADMIN_EMAIL, the TEACHER_LIMIT rule from wrangler.example.toml and migrations 0003 and 0004, and a KV namespace whose ID replaces FILES_NAMESPACE_ID (without it, uploads say they are not set up). GOOGLE_CLIENT_ID is public and lives in lessons/settings.js. No Google client secret is used; never commit one.
 
 ## Trial copy
 cloudflare/trial.js serves the draft branch at jadav-maths-trial.vivekjadav.workers.dev with the same login check and the trial lessons Worker. Cloudflare builds both from draft: the site with cloudflare/trial.toml, the Worker from wrangler.example.toml. Their SESSION_SECRET values must match.

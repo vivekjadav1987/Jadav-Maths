@@ -11,6 +11,10 @@ html_handling = "none"
 binding = "DB"
 database_name = "jadav-lessons-prod"
 database_id = "00000000-0000-0000-0000-000000000000"
+# Uploaded files
+[[kv_namespaces]]
+binding = "FILES"
+id = "FILES_NAMESPACE_ID"
 [[ratelimits]]
 name = "LIMIT"
 namespace_id = "17002"

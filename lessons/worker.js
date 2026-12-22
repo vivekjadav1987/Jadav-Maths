@@ -1,5 +1,8 @@
 import {createRemoteJWKSet,jwtVerify} from 'jose'
 import {googleKeys,login,logins,setPassword,siteTeacher} from './login.js'
+import {open} from './session.js'
+import {adminSite,publicSite,saveSite} from './site.js'
+import {FILE_ADDRESS,deleteFile,listFiles,sendFile,uploadFile} from './files.js'
 let keys
 async function authenticate(req,e){
  const issuer=e.ISSUER
@@ -57,7 +60,7 @@ function flatten(rows){
  if(flag(l.last)){check(!last.has(grade)&&!l.archived);last.set(grade,id)}
  l.resources.forEach((r,i)=>{
  check(valid(r.type)&&typeof r.url==='string'&&r.url.length<=4096)
- if(r.url){check(/^https:\/\//i.test(r.url)&&!/[\s\\]/.test(r.url));const u=new URL(r.url);check(u.protocol==='https:'&&!u.username&&!u.password)}
+ if(r.url&&!FILE_ADDRESS.test(r.url)){check(/^https:\/\//i.test(r.url)&&!/[\s\\]/.test(r.url));const u=new URL(r.url);check(u.protocol==='https:'&&!u.username&&!u.password)}
  add(resources,r.id,[r.id,id,r.type,title(r.title),r.url,i,flag(r.archived)])
  })
  }
@@ -105,11 +108,20 @@ export async function handle(req,e,auth,keys=googleKeys()){
  const reply=(status,data)=>Response.json(data,{status,headers})
  if(p==='/api/public'&&method==='GET'){
  if(req.headers.get('origin')===e.STUDENT)headers['Access-Control-Allow-Origin']=e.STUDENT
- return reply(200,await read(e.DB,false))
+ // If the saved edits can't be read, students still get their lessons and the built-in content.
+ const [data,site]=await Promise.all([read(e.DB,false),publicSite(e.DB).catch(()=>({}))])
+ return reply(200,{...data,site})
  }
  const kind=p.match(/^\/site\/login\/(student|teacher)$/)?.[1]
  if(kind&&method==='POST')return login(req,e,kind,reply,keys)
- if(!['/admin','/admin/content','/admin/logins','/admin/password'].includes(p))return reply(404,'Missing')
+ // Files for logged-in students and the teacher. The site's login check passes on the login it has verified.
+ const shared=p.match(/^\/site(\/files\/.+)$/)?.[1]
+ if(shared){
+ if(!await open(e.SESSION_SECRET,(req.headers.get('Authorization')||'').replace(/^Bearer /,'')))return reply(401,'Access denied')
+ return method==='GET'&&FILE_ADDRESS.test(shared)?sendFile(e,shared.slice(7),headers,reply):reply(404,'This file is not available.')
+ }
+ const file=p.startsWith('/admin/files/')&&FILE_ADDRESS.test(p.slice(6))&&p.slice(13)
+ if(!file&&!['/admin','/admin/content','/admin/logins','/admin/password','/admin/site','/admin/files','/admin/files/delete'].includes(p))return reply(404,'Missing')
  const actor=viaSite?await siteTeacher(req,e):await auth(req,e).catch(()=>null)
  if(!actor)return reply(viaSite?401:403,'Access denied')
  if(p==='/admin'&&method==='GET'){
@@ -118,10 +130,20 @@ export async function handle(req,e,auth,keys=googleKeys()){
  }
  if(p==='/admin/logins')return method==='GET'?logins(e.DB,searchParams.get('day'),reply):reply(405,'Unsupported')
  if(p==='/admin')return reply(405,'Unsupported')
- if(method==='GET')return p==='/admin/content'?reply(200,await read(e.DB,true)):reply(405,'Unsupported')
- if(method!=='PUT'||(!viaSite&&req.headers.get('origin')!==origin)||req.headers.get('content-type')!=='application/json')return reply(403,'Denied')
+ if(method==='GET'){
+ if(file)return sendFile(e,file,headers,reply)
+ if(p==='/admin/content')return reply(200,await read(e.DB,true))
+ if(p==='/admin/site')return reply(200,await adminSite(e.DB))
+ if(p==='/admin/files')return listFiles(e,reply)
+ return reply(405,'Unsupported')
+ }
+ const upload=p==='/admin/files'
+ if(file||method!=='PUT'||(!viaSite&&req.headers.get('origin')!==origin)||req.headers.get('content-type')!==(upload?'application/octet-stream':'application/json'))return reply(403,'Denied')
+ if(upload)return uploadFile(req,e,searchParams.get('name'),reply)
  if(Number(req.headers.get('content-length')||Infinity)>1000000)return reply(413,'Too large')
  if(p==='/admin/password')return setPassword(e,await req.json().catch(()=>({})),viaSite,reply)
+ if(p==='/admin/site')return saveSite(e.DB,await req.json().catch(()=>({})),reply)
+ if(p==='/admin/files/delete')return deleteFile(e,(await req.json().catch(()=>({}))).id,reply)
  const current=await read(e.DB,true)
  try{
  const body=await req.json()

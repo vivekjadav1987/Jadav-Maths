@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {handle} from './worker.js'
 const sql=new DatabaseSync(':memory:')
-for(const i of [1,2,3])sql.exec(readFileSync('migrations/000'+i+'.sql','utf8'))
+for(const i of [1,2,3,4])sql.exec(readFileSync('migrations/000'+i+'.sql','utf8'))
 const DB={prepare(s){return {stmt:sql.prepare(s),args:[],bind(...args){this.args=args;return this},async first(){return this.stmt.get(...this.args)??null},async all(){return {results:this.stmt.all(...this.args)}},async run(){return this.stmt.run(...this.args)}}},batch(ops){
  sql.exec('BEGIN')
  try{const out=ops.map(o=>({results:o.stmt.all(...o.args)}));sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}

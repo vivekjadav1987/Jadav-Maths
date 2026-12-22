@@ -511,6 +511,19 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 .resource-edit.is-hidden{opacity:.72}.lesson-row.admin-hidden>summary{opacity:.68}
 .admin-category-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .admin-category-heading label{font-size:.76rem;color:var(--soft);display:flex;gap:4px;align-items:center}
+.admin-upload{position:relative;overflow:hidden}.admin-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.admin-upload:focus-within{outline:3px solid var(--lav);outline-offset:2px}
+.site-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}.site-table b{font-size:.85rem}
+.site-event{display:grid;grid-template-columns:minmax(0,1.4fr) 150px minmax(0,1.2fr) 125px auto;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.site-topic{padding:10px 0;border-top:1px solid var(--line)}.site-topic>div{display:flex;gap:8px;align-items:center}.site-topic>div>input{flex:1;min-width:0}.site-topic>.site-text{display:block;margin-top:8px}.site-topic .num{flex:none;width:1.6em;color:var(--soft)}
+.site-form input,.site-form textarea,.site-form select{font:inherit;width:100%;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.site-form textarea{resize:vertical}
+.site-form label{display:grid;gap:5px;font-size:.85rem;font-weight:600}.site-form label>*{font-weight:400;font-size:.95rem}.site-form :is(input,textarea,select):focus{outline:2px solid var(--lav);outline-offset:1px}
+.site-form h3{font-size:1.05rem;margin:20px 0 6px}.site-form .stack{display:grid;gap:14px}.site-form summary{cursor:pointer;font-weight:600;margin:20px 0 12px}
+.site-bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:12px 0 4px;margin-top:20px}.site-bar span{flex:1 1 100%;color:var(--lav);font-size:.9rem;min-height:1.3em}
+@media(max-width:900px){.site-event{grid-template-columns:1fr 1fr}.site-event>:first-child{grid-column:1/-1}}
+/* The strip and news bar here belong to the preview pages, so they are left out while editing. */
+body.editing :is(.ribbon,.newsbar){display:none}
+.admin-nav button{flex:none}
+@media(max-width:560px){.site-bar{position:static}.site-topic>div{flex-wrap:wrap}.site-topic>div>input{flex:1 1 75%}}
 .admin-note-small{font-size:.8rem;color:var(--soft);margin:6px 0}
 @media(max-width:850px){.lesson-actions.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.lesson-actions.four{grid-template-columns:1fr}.lesson-resource-columns{grid-template-columns:1fr}.lesson-row>summary{padding:12px;gap:8px;flex-wrap:wrap}.lesson-row .lesson-count{display:none}.lesson-row-content{padding:12px}.admin-row-edit{grid-template-columns:1fr 1fr}.admin-row-edit label:nth-child(2){grid-column:1/-1;grid-row:2}.admin-lesson-tools select{width:100%}}
@@ -1053,7 +1066,9 @@ const infoPage=(g,k)=>{const d=(G[g]||{c:'var(--lav)'}),[t,intro,cards]=INFO[k];
 
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeLink=x=>{try{const u=new URL(x);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
+// Uploaded files: students open /files/…, the dashboard opens the same file through /admin.
+const uploaded=x=>/^\/files\/[0-9a-f-]{36}$/.test(x);
+const safeLink=x=>{if(uploaded(x))return '/admin'+x;try{const u=new URL(x);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
 const resourceLinks=items=>{const links=(items||[]).filter(x=>x&&safeLink(x.url));return links.length?'<div class="class-links">'+links.map(x=>`<a href="${esc(safeLink(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.title||'Open resource')} <span aria-hidden="true">↗</span></a>`).join('')+'</div>':''};
 // Shared mathematical display formatter; never changes answer keys or calculations.
 const mathHTML=value=>{
@@ -1314,6 +1329,7 @@ let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  if(!res.ok)throw Error()
  const data=await res.json()
  version=data.version
+ await loadSite().catch(()=>{})
  for(const l of data.lessons)initial[l.grade].lessons.push(l)
  if(location.hash==='#search'&&$('siteSearch'))$('siteSearch').dispatchEvent(new Event('input'))
  const current=location.hash.slice(1)
@@ -1356,9 +1372,9 @@ let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  };
  const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'}).formatToParts(new Date());return ['year','month','day'].map(t=>p.find(x=>x.type===t).value).join('-')};
  const updateNews=()=>{const items=active(state.news).map(x=>x.title);for(const g of [6,7,8])for(const a of dataFor(g).assessments){if(a.date>=today())items.push(`Grade ${g}: ${a.title} — ${dateLabel(a.date)}`)}const el=document.querySelector('.newstrack');if(el)el.textContent=items.join('   •   ')||'Class announcements and upcoming assessment dates will appear here.'};
-let tab='lessons';const tabs={lessons:'Lessons',logins:'Student logins',password:'Teacher password'}
+let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',logins:'Student logins',password:'Teacher password'}
  const units=()=>G[grade].units.map(([title],i)=>[i+1,`Unit ${i+1} · ${title}`])
- addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
+ addEventListener('beforeunload',e=>{if(dirty||drafts.size){e.preventDefault();e.returnValue=true}})
  
 
 
@@ -1372,7 +1388,7 @@ let tab='lessons';const tabs={lessons:'Lessons',logins:'Student logins',password
   const actualRow=(l)=>`<details class="lesson-row ${l.archived?'admin-hidden':''}" data-lesson="${esc(l.id)}" ${openRows.has(l.id)?'open':''}><summary><span class="lesson-number">Lesson ${esc(l.day)}</span><span class="lesson-title">${esc(l.title||'Untitled lesson')}</span>${l.sample?'<span class="lesson-sample">Example</span>':''}${l.last?'<span class="lesson-sample">Last Lesson</span>':''}<span class="lesson-count">${l.archived?'Hidden':(l.resources||[]).filter(r=>!r.archived).length+' resources'}</span></summary><div class="lesson-row-content">
     <div class="admin-row-edit"><label>Lesson number<input type="number" min="1" step="1" data-lfield="day" value="${esc(l.day)}"></label><label>Lesson title<input type="text" data-lfield="title" value="${esc(l.title)}" placeholder="Lesson title"></label><label>Date<input type="date" data-lfield="date" value="${esc(l.date||'')}"></label></div>
     <div class="admin-row-head"><div class="admin-actions"><label><input type="checkbox" data-lflag="visible" ${l.archived?'':'checked'}> Visible to students</label><label><input type="checkbox" data-lflag="last" ${l.last?'checked':''}> Set as Last Lesson</label></div><label>Move to <select data-move>${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select></label><button class="admin-btn" data-copy>Duplicate</button><button type="button" class="admin-btn danger" data-laction="delete">Delete lesson</button></div>
-    <div class="lesson-resource-columns" style="--lesson-cols:2;margin-top:14px">${cats.map(([label,k])=>`<section class="lesson-resource-column"><div class="admin-category-heading"><h3>${label}</h3><label><input type="checkbox" data-category="${k}" ${(l.hiddenCategories||[]).includes(k)?'':'checked'}> Show</label></div>${l.resources.filter(r=>lessonResourceType(r)===k).map(r=>`<div class="resource-edit ${r.archived?'is-hidden':''}" data-resource="${esc(r.id)}"><label class="resource-field">Document name<input type="text" data-rfield="title" value="${esc(r.title||'')}"></label><label class="resource-field">HTTPS link<input type="url" data-rfield="url" value="${esc(r.url||'')}" placeholder="https://drive.google.com/…"></label><div class="admin-actions"><label><input type="checkbox" data-rflag ${r.archived?'':'checked'}> Visible</label><button type="button" class="admin-btn danger" data-raction="delete">Delete</button></div></div>`).join('')}<button class="admin-btn" type="button" data-add-resource="${k}">+ Add resource</button></section>`).join('')}</div>
+    <div class="lesson-resource-columns" style="--lesson-cols:2;margin-top:14px">${cats.map(([label,k])=>`<section class="lesson-resource-column"><div class="admin-category-heading"><h3>${label}</h3><label><input type="checkbox" data-category="${k}" ${(l.hiddenCategories||[]).includes(k)?'':'checked'}> Show</label></div>${l.resources.filter(r=>lessonResourceType(r)===k).map(r=>`<div class="resource-edit ${r.archived?'is-hidden':''}" data-resource="${esc(r.id)}"><label class="resource-field">Document name<input type="text" data-rfield="title" value="${esc(r.title||'')}"></label>${uploaded(r.url)?`<div class="admin-actions"><a class="admin-btn" href="${esc(safeLink(r.url))}" target="_blank" rel="noopener">Open file ↗</a><button type="button" class="admin-btn" data-unlink>Use a link instead</button></div>`:`<label class="resource-field">HTTPS link<input type="url" data-rfield="url" value="${esc(r.url||'')}" placeholder="https://drive.google.com/…"></label>`}<div class="admin-actions"><label class="admin-btn admin-upload">${uploaded(r.url)?'Replace file':'Upload file'}<input type="file" data-upload accept="${fileTypes}"></label><span data-upload-status role="status"></span></div><div class="admin-actions"><label><input type="checkbox" data-rflag ${r.archived?'':'checked'}> Visible</label><button type="button" class="admin-btn danger" data-raction="delete">Delete</button></div></div>`).join('')}<button class="admin-btn" type="button" data-add-resource="${k}">+ Add resource</button></section>`).join('')}</div>
    </div></details>`;
   const chosen=latestLesson(dataFor(grade));
   $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1><p>Manage everyday classroom content</p></div><div class="admin-actions">${siteButtons}<a class="admin-btn" href="#grade-${grade}">Preview grade</a><a class="admin-btn" href="#grade-${grade}-unit-${u}">Preview unit</a><button id="adminReset" class="admin-btn primary">Save changes</button></div></div><div class="admin-notice">Save changes before leaving. Hidden lessons stay private. New lessons start hidden.</div><div class="admin-totals">${[6,7,8].map(g=>`<button class="admin-grade ${grade===g?'on':''}" data-grade="${g}" style="--gc:${G[g].c}" aria-pressed="${grade===g}"><strong>Grade ${g}</strong><small>${active(state.classes[g].lessons).length} visible lessons</small></button>`).join('')}</div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav><div><div class="admin-feedback" role="status">${esc(feedback||'Ready to edit.')}</div><section class="admin-panel"><h2>Class resources · Grade ${grade}</h2><p>Expand a lesson to edit its details and resource boxes, just as students expand lessons to view them.</p><div class="admin-lesson-tools"><label for="adminUnit">Unit</label><select id="adminUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select><button type="button" class="admin-btn primary" id="adminAddLesson">+ Add lesson</button></div><p><strong>Last Lesson:</strong> ${chosen?'<span id="lastTitle">'+esc(chosen.title)+'</span>'+' (Unit '+chosen.unit+')':'None selected'}${chosen?'<button class="admin-btn" id="jump">Edit Last Lesson</button>':''}</p><div class="admin-filename"><label for="adminFilename">Optional: create a row from your existing filename</label><div><input id="adminFilename" placeholder="G8U2 - Day 13 - CritA - Slides - Volume of Pyramids and Cones - v1_1.pptx"><button id="adminParse" type="button" class="admin-btn">Read filename</button></div></div><div class="lesson-archive">${rows.length?rows.map(actualRow).join(''):'<p class="lesson-empty">No lessons for this unit. Add one to begin.</p>'}</div></section></div></div></div>`;
@@ -1402,7 +1418,7 @@ $('adminReset').onclick=async()=>{
  else if(!Number.isInteger(l.day)||l.day<1||l.day>99999)error='Use a whole lesson number from 1 to 99999.'
  else for(const r of l.resources){
  if(!r.title.trim()||r.title.length>250){error='Enter a document name of 1 to 250 characters.';break}
- if(r.url)try{
+ if(r.url&&!uploaded(r.url))try{
  const u=new URL(r.url)
  if(!/^https:\/\//i.test(r.url)||u.username||u.password||r.url.length>4096)throw Error()
  }catch{error='Enter a valid HTTPS link for '+r.title+'.';break}
@@ -1435,15 +1451,27 @@ $('adminReset').onclick=async()=>{
    for(const input of el.querySelectorAll('[data-category]'))input.onchange=()=>{const k=input.dataset.category;l.hiddenCategories=(l.hiddenCategories||[]).filter(x=>x!==k);if(!input.checked)l.hiddenCategories.push(k);commit('Resource category visibility updated.')};
    el.querySelector('[data-laction]').onclick=()=>{if(confirm('Delete this lesson and its resource links from the database?')){c.lessons=c.lessons.filter(x=>x.id!==l.id);openRows.delete(l.id);rerender('Lesson deleted.')}};
    for(const b of el.querySelectorAll('[data-add-resource]'))b.onclick=()=>{l.resources.push({id:uid(),type:b.dataset.addResource,title:'New resource',url:'',archived:false});openRows.add(l.id);rerender('Resource added. Enter its name and link.')};
-   for(const box of el.querySelectorAll('[data-resource]')){const r=l.resources.find(x=>x.id===box.dataset.resource);arrows(box,l.resources.filter(x=>x.type===r.type),r,l.resources);for(const input of box.querySelectorAll('[data-rfield]'))input.onchange=()=>{const k=input.dataset.rfield;r[k]=input.value.trim();commit()};box.querySelector('[data-rflag]').onchange=e=>{r.archived=!e.target.checked;box.classList.toggle('is-hidden',r.archived);commit('Resource visibility updated.')};box.querySelector('[data-raction]').onclick=()=>{if(confirm('Delete this resource link?')){l.resources=l.resources.filter(x=>x.id!==r.id);openRows.add(l.id);rerender('Resource deleted.')}}}
+   for(const box of el.querySelectorAll('[data-resource]')){const r=l.resources.find(x=>x.id===box.dataset.resource);arrows(box,l.resources.filter(x=>x.type===r.type),r,l.resources);for(const input of box.querySelectorAll('[data-rfield]'))input.onchange=()=>{const k=input.dataset.rfield;r[k]=input.value.trim();commit()};box.querySelector('[data-unlink]')?.addEventListener('click',()=>{r.url='';rerender()});box.querySelector('[data-upload]').onchange=async e=>{
+ const file=e.target.files[0],note=box.querySelector('[data-upload-status]');if(!file)return
+ note.textContent='Uploading…'
+ try{
+ if(file.size>20*1024*1024)throw Error('This file is over 20 MB. Make it smaller, or use a link.')
+ const res=await fetch('/admin/files?name='+encodeURIComponent(file.name),{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:file,signal:AbortSignal.timeout(180000)}).catch(()=>{throw Error('Upload failed. Check your connection and try again.')})
+ const result=await res.json().catch(()=>'Upload failed. Try again.')
+ if(!res.ok)throw Error(String(result))
+ r.url=result.url;if(!r.title.trim()||r.title==='New resource')r.title=file.name.replace(/\.[^.]+$/,'')
+ openRows.add(l.id);dirty=true;feedback='File uploaded. Press Save changes.'
+ if(tab==='lessons'&&root.contains(box))render()
+ }catch(err){note.textContent=err.message;e.target.value=''}
+ };box.querySelector('[data-rflag]').onchange=e=>{r.archived=!e.target.checked;box.classList.toggle('is-hidden',r.archived);commit('Resource visibility updated.')};box.querySelector('[data-raction]').onclick=()=>{if(confirm('Delete this resource link?')){l.resources=l.resources.filter(x=>x.id!==r.id);openRows.add(l.id);rerender('Resource deleted.')}}}
   }
  };
 // On jadavmaths.com the dashboard shares the site's login. On the Cloudflare address it is opened by Cloudflare Access.
  const onSite=!location.hostname.startsWith('jadav-lessons-')
  const siteButtons=onSite?'<a class="admin-btn" href="/">Student site</a><button type="button" class="admin-btn" data-logout>Log out</button>':''
- document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]')||(dirty&&!confirm('Leave without saving your changes?')))return
+ document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]')||((dirty||drafts.size)&&!confirm('Leave without saving your changes?')))return
  try{if(!(await fetch('/auth/logout',{method:'POST'})).ok)throw Error()}catch{alert('Log out did not work. Check your connection and try again.');return}
- dirty=false;location.replace('/')})
+ dirty=false;drafts.clear();location.replace('/')})
  const panel=content=>{
  $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1></div><div class="admin-actions">${siteButtons}</div></div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav><div><section class="admin-panel">${content}</section></div></div></div>`
  $('resBody').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;feedback=dirty?'Unsaved changes':'';render()})
@@ -1476,7 +1504,136 @@ $('adminReset').onclick=async()=>{
  }catch{status.textContent='The password was not saved. Check your connection and try again.'}
  }
  }
-const render=()=>{if(version!==undefined)({lessons:lessonManager,logins:loginList,password:passwordForm})[tab]()}
+// ===== Site content: unit overviews, competition calendar, tab names and headings =====
+ // site.defaults is the content built into the student site; site.saved holds what was changed. Only the differences are saved.
+ const fileTypes='.pdf,.pptx,.docx,.xlsx,.png,.jpg,.jpeg'
+ const drafts=new Map();let site,siteNote=''
+ async function loadSite(){
+ const res=await fetch('/admin/site',{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error()
+ site=await res.json();unitNames()
+ }
+ // The lesson screens use the same unit names.
+ const unitNames=()=>{for(const [k,d] of Object.entries(site.defaults.units)){const [g,u]=k.split('-').map(Number);G[g].units[u-1][0]=site.saved['unit-'+k]?.value?.title||d.title}}
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+ const lines=t=>t.split('\n').map(x=>x.trim()).filter(Boolean)
+ const views={
+ names:{
+ full:v=>({tabs:{...v?.tabs},headings:{...v?.headings}}),
+ changes(d,o){const kept=k=>Object.fromEntries(Object.entries(d[k]).map(([n,t])=>[n,t.trim()]).filter(([n,t])=>t&&t!==o[k][n])),out={tabs:kept('tabs'),headings:kept('headings')}
+ // A heading may match the original on purpose when its tab was renamed.
+ for(const [n,t] of Object.entries(d.headings))if(out.tabs[n]&&t.trim())out.headings[n]=t.trim()
+ return Object.keys(out.tabs).length+Object.keys(out.headings).length?out:null}
+ },
+ calendar:{full:(v,o)=>clone(v||o),changes:(d,o)=>{const out=d.map(e=>({...e,title:e.title.trim(),place:e.place.trim()}));return same(out,o)?null:out}},
+ unit:{
+ full(v,o){
+ const built=o.topics.map((title,i)=>({n:i+1,title})),listed=(v?.topics||[]).map(t=>({...built[t.n-1],...t}))
+ return {...clone(o),...clone(v||{}),topics:[...listed,...clone(built).filter(b=>!listed.some(t=>t.n===b.n))]}
+ },
+ changes(d,o){
+ const out={}
+ for(const k of ['title','summary','assess','soi','kc','rc','gc','cats','skills']){const v=typeof d[k]==='string'?d[k].trim():d[k];if(!same(v,o[k]))out[k]=v}
+ const topics=d.topics.map(t=>({n:t.n,...t.n>100?{title:t.title.trim(),...t.text?.trim()&&{text:t.text.trim()}}:t.title.trim()!==o.topics[t.n-1]&&{title:t.title.trim()},...t.hidden&&{hidden:true}}))
+ if(!same(topics,o.topics.map((_,i)=>({n:i+1}))))out.topics=topics
+ return Object.keys(out).length?out:null
+ }
+ }
+ }
+ const viewOf=key=>views[key.startsWith('unit-')?'unit':key]
+ const originalOf=key=>key==='names'?{tabs:site.defaults.tabs,headings:site.defaults.headings}:key==='calendar'?site.defaults.calendar:site.defaults.units[key.slice(5)]
+ // Draws one editing screen. body(d) is its form; bind(d,redraw) connects the parts that add, move or remove rows.
+ const siteEditor=(key,title,tools,address,body,bind)=>{
+ if(!site){
+ panel(`<h2>${title}</h2><p role="status">Loading…</p>`);const asked=tab
+ loadSite().then(()=>{if(tab===asked&&$('resBody').querySelector('.admin-shell'))render()}).catch(()=>{const p=$('resBody').querySelector('.admin-panel [role=status]');if(p)p.textContent='This could not load. Check your connection and refresh.'});return
+ }
+ const saved=site.saved[key]||{rev:0,value:null},original=originalOf(key),d=drafts.get(key)||viewOf(key).full(saved.value,original)
+ panel(`<h2>${title}</h2>${tools}<form class="site-form" id="siteForm">${body(d)}<div class="site-bar"><span id="siteNote" role="status"></span><button class="admin-btn primary">Save changes</button>${onSite?`<a class="admin-btn" href="/#${address}" target="_blank" rel="noopener">View page ↗</a>`:''}<button type="button" class="admin-btn" id="siteUndo" ${saved.rev?'':'disabled'}>Undo last save</button><button type="button" class="admin-btn" id="siteOriginal" ${saved.value||drafts.has(key)?'':'disabled'}>Back to original</button></div></form>`)
+ const form=$('siteForm'),note=$('siteNote');note.textContent=siteNote||(drafts.has(key)?'Unsaved changes':'');siteNote=''
+ const touch=()=>{drafts.set(key,d);note.textContent='Unsaved changes';$('siteOriginal').disabled=false}
+ const redraw=()=>{drafts.set(key,d);render()}
+ form.oninput=e=>{const el=e.target,path=el.dataset.path;if(!path)return
+ const steps=path.split('.'),last=steps.pop();steps.reduce((o,k)=>o[k],d)[last]=el.dataset.lines===undefined?el.value:lines(el.value);touch()}
+ bind?.(d,redraw,form)
+ const send=async change=>{
+ form.inert=true;note.textContent='Saving…';let result
+ try{
+ const res=await fetch('/admin/site',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,rev:saved.rev,...change}),signal:AbortSignal.timeout(15000)})
+ result=await res.json();if(!res.ok){note.textContent=String(result);return}
+ }catch{note.textContent='Not saved. Check your connection and try again.';return}
+ finally{form.inert=false}
+ site.saved[key]=result;drafts.delete(key);unitNames()
+ siteNote=change.undo?'Last save undone.':change.value===null?'Saved. This is the original.':'Saved. Students see it when they open or refresh the site.'
+ render()
+ }
+ form.onsubmit=e=>{e.preventDefault();const value=viewOf(key).changes(d,original)
+ if(same(value,saved.value)){drafts.delete(key);siteNote='Nothing to save.';render();return}
+ send({value})}
+ $('siteUndo').onclick=()=>{if(confirm(drafts.has(key)?'Undo the last save? Your unsaved changes will be lost too.':'Undo the last save?'))send({undo:true})}
+ $('siteOriginal').onclick=()=>{if(!confirm('Go back to the original? Your changes here will be removed.'))return
+ if(saved.value)send({value:null});else{drafts.delete(key);render()}}
+ }
+ const field=(label,path,value,{rows,list,max=300,placeholder='',required}={})=>`<label>${label}${rows?`<textarea rows="${rows}" data-path="${path}" ${list?'data-lines':''}>${esc(list?value.join('\n'):value)}</textarea>`:`<input type="text" data-path="${path}" value="${esc(value)}" maxlength="${max}" placeholder="${esc(placeholder)}" ${required?'required':''}>`}</label>`
+ const unitEditor=()=>{
+ const u=unitByGrade[grade]||1
+ siteEditor('unit-'+grade+'-'+u,'Unit overviews',`<div class="admin-lesson-tools"><label for="siteGrade">Grade</label><select id="siteGrade" style="flex:none">${[6,7,8].map(g=>`<option ${g===grade?'selected':''}>${g}</option>`).join('')}</select><label for="siteUnit">Unit</label><select id="siteUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`,'grade-'+grade+'-unit-'+u,
+ d=>{const shown=d.topics.filter(t=>!t.hidden),removed=d.topics.filter(t=>t.hidden)
+ return `<div class="stack">${field('Unit name','title',d.title,{max:150,required:true})}${field('Assessments (one per line)','assess',d.assess,{rows:3,list:true})}${field('Overview','summary',d.summary,{rows:5})}</div>
+ <h3>Topics</h3>${shown.map((t,i)=>{const at='topics.'+d.topics.indexOf(t);return `<div class="site-topic"><div><span class="num">${i+1}</span><input type="text" data-path="${at}.title" value="${esc(t.title)}" maxlength="150" aria-label="Topic ${i+1}" required><button type="button" class="admin-btn" data-move="${t.n}" data-by="-1" aria-label="Move topic ${i+1} up" ${i?'':'disabled'}>↑</button><button type="button" class="admin-btn" data-move="${t.n}" data-by="1" aria-label="Move topic ${i+1} down" ${i<shown.length-1?'':'disabled'}>↓</button><button type="button" class="admin-btn danger" data-remove="${t.n}" aria-label="Remove topic ${i+1}">Remove</button></div>${t.n>100?`<div class="site-text">${field('Explanation',at+'.text',t.text||'',{rows:5})}</div>`:''}</div>`}).join('')}
+ <button type="button" class="admin-btn" id="addTopic" style="margin-top:8px">+ Add topic</button>
+ ${removed.length?`<h3>Removed topics</h3>${removed.map(t=>`<div class="site-topic"><div><span style="flex:1">${esc(t.title)}</span><button type="button" class="admin-btn" data-back="${t.n}">Put back</button></div></div>`).join('')}`:''}
+ <details id="siteMore" ${moreOpen?'open':''}><summary>Inquiry, concepts and ATLs</summary><div class="stack">${field('Statement of inquiry','soi',d.soi,{rows:2})}${field('Key concept','kc',d.kc,{max:200})}${field('Related concepts','rc',d.rc,{max:200})}${field('Global context','gc',d.gc,{max:200})}${field('ATL categories (one per line)','cats',d.cats,{rows:2,list:true})}${field('ATL skills (one per line)','skills',d.skills,{rows:4,list:true})}</div></details>`},
+ (d,redraw,form)=>{
+ const topic=n=>d.topics.find(t=>t.n===+n)
+ $('siteMore').ontoggle=e=>{moreOpen=e.target.open}
+ $('addTopic').onclick=()=>{const n=Math.max(100,...d.topics.map(t=>t.n))+1;d.topics.push({n,title:'',text:''});redraw();$('siteForm').querySelector(`[data-path="topics.${d.topics.length-1}.title"]`).focus()}
+ for(const b of form.querySelectorAll('[data-move]'))b.onclick=()=>{const shown=d.topics.filter(t=>!t.hidden),t=topic(b.dataset.move),other=shown[shown.indexOf(t)+ +b.dataset.by],i=d.topics.indexOf(t),j=d.topics.indexOf(other);[d.topics[i],d.topics[j]]=[other,t];redraw();$('siteForm').querySelector(`[data-move="${t.n}"][data-by="${b.dataset.by}"]`)?.focus()}
+ for(const b of form.querySelectorAll('[data-remove]'))b.onclick=()=>{const t=topic(b.dataset.remove);if(t.n>100&&!t.title.trim()&&!t.text?.trim())d.topics.splice(d.topics.indexOf(t),1);else t.hidden=true;redraw()}
+ for(const b of form.querySelectorAll('[data-back]'))b.onclick=()=>{delete topic(b.dataset.back).hidden;redraw()}
+ })
+ const g=$('siteGrade'),n=$('siteUnit');if(g)g.onchange=()=>{grade=+g.value;openRows.clear();render()};if(n)n.onchange=()=>{unitByGrade[grade]=+n.value;openRows.clear();render()}
+ }
+ let moreOpen=false
+ const calendarEditor=()=>siteEditor('calendar','Competition calendar','','calendar',
+ d=>d.map((e,i)=>`<div class="site-event">${field('Competition',i+'.title',e.title,{max:150,required:true})}<label>Date<input type="date" data-path="${i}.date" value="${esc(e.date)}"></label>${field('Place',i+'.place',e.place,{max:200})}<label>Status<select data-path="${i}.status">${['Tentative','Confirmed'].map(s=>`<option ${s===e.status?'selected':''}>${s}</option>`).join('')}</select></label><button type="button" class="admin-btn danger" data-drop="${i}">Delete</button></div>`).join('')+'<button type="button" class="admin-btn" id="addEvent" style="margin-top:12px">+ Add competition</button>',
+ (d,redraw,form)=>{
+ $('addEvent').onclick=()=>{d.push({title:'',date:'',place:'',status:'Tentative'});redraw();$('siteForm').querySelector(`[data-path="${d.length-1}.title"]`).focus()}
+ for(const b of form.querySelectorAll('[data-drop]'))b.onclick=()=>{d.splice(+b.dataset.drop,1);redraw()}
+ })
+ const headingLabels={homeIntro:'Home page, line under the heading',lastLesson:'Grade page, last lesson',units:'Grade page, list of units',overview:'Unit page, overview',resources:'Unit page, class resources',review:'Unit page, quiz',vocabulary:'Vocabulary button and page',asmaToday:'ASMA page, daily problems'}
+ const nameEditor=()=>siteEditor('names','Tabs and headings','','home',
+ d=>{const o=site.defaults;return `<div class="site-table"><b>Tab</b><b>Heading on its page</b>${Object.keys(o.tabs).map(k=>`<input type="text" data-path="tabs.${k}" value="${esc(d.tabs[k]??o.tabs[k])}" maxlength="40" aria-label="Tab: ${esc(o.tabs[k])}" placeholder="${esc(o.tabs[k])}"><input type="text" data-path="headings.${k}" value="${esc(d.headings[k]??(k!=='home'&&d.tabs[k]?.trim()&&d.tabs[k]!==o.tabs[k]?'':o.headings[k]))}" maxlength="150" aria-label="Heading: ${esc(o.headings[k])}" placeholder="${esc(k!=='home'&&d.tabs[k]?.trim()&&d.tabs[k]!==o.tabs[k]?d.tabs[k]:o.headings[k])}">`).join('')}</div>
+ <h3>Other headings</h3><div class="stack">${Object.entries(headingLabels).map(([k,label])=>field(label,'headings.'+k,d.headings[k]??o.headings[k],{max:150,placeholder:o.headings[k]})).join('')}</div>`},
+ (d,redraw,form)=>{
+ // A page follows its tab's new name until it is given a heading of its own.
+ for(const k of Object.keys(site.defaults.tabs))if(k!=='home')form.querySelector(`[data-path="tabs.${k}"]`).addEventListener('input',e=>{
+ if(d.headings[k]?.trim())return
+ const name=e.target.value.trim(),h=form.querySelector(`[data-path="headings.${k}"]`),renamed=name&&name!==site.defaults.tabs[k]
+ h.placeholder=renamed?name:site.defaults.headings[k];h.value=renamed?'':site.defaults.headings[k]})
+ })
+ const fileList=()=>{
+ panel('<h2>Files</h2><p>To add a file, open a lesson and press Upload file.</p><p id="fileStatus" role="status">Loading…</p><div id="fileRows"></div>')
+ const size=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'
+ const show=async()=>{
+ const status=$('fileStatus'),out=$('fileRows')
+ try{
+ const res=await fetch('/admin/files',{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error()
+ const {files,total}=await res.json();if(!status.isConnected)return
+ const usedIn=f=>Object.values(state.classes).flatMap(c=>c.lessons).filter(l=>l.resources.some(r=>r.url==='/files/'+f.id)).map(l=>'Grade '+l.grade+' · '+l.title)
+ status.textContent=files.length?`${size(files.reduce((n,f)=>n+f.size,0))} of ${size(total)} used`:'No files yet.'
+ out.innerHTML=files.map(f=>`<div class="admin-record"><div><a href="/admin/files/${esc(f.id)}" target="_blank" rel="noopener"><strong>${esc(f.name)}</strong></a><small>${size(f.size)} · ${esc(usedIn(f).join(', ')||'Not used')}</small></div><button type="button" class="admin-btn danger" data-file="${esc(f.id)}">Delete</button></div>`).join('')
+ for(const b of out.querySelectorAll('[data-file]'))b.onclick=async()=>{
+ const f=files.find(x=>x.id===b.dataset.file),used=usedIn(f)
+ if(!confirm(used.length?'Delete '+f.name+'? Its link in '+used.join(', ')+' will stop working.':'Delete '+f.name+'?'))return
+ b.disabled=true
+ try{const res=await fetch('/admin/files/delete',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:f.id}),signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error();show()}
+ catch{status.textContent='The file was not deleted. Try again.';b.disabled=false}
+ }
+ }catch{if(status.isConnected)status.textContent='Files could not load. Check your connection and refresh.'}
+ }
+ show()
+ }
+const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,calendar:calendarEditor,names:nameEditor,files:fileList,logins:loginList,password:passwordForm})[tab]()}
 
 
 
@@ -1536,7 +1693,7 @@ const route=to=>{let h=typeof to==='string'?to:location.hash.slice(1);let v='hom
  ribbon(g,v==='home'?'home':g&&tab&&tab!==''?null:tab);
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  
- document.body.classList.toggle('home',v==='home');document.title=g?`Grade ${g} · Jadav Maths`:'Jadav Maths';window.scrollTo(0,0)};
+ document.body.classList.toggle('home',v==='home');document.body.classList.toggle('editing',h==='admin');document.title=g?`Grade ${g} · Jadav Maths`:'Jadav Maths';window.scrollTo(0,0)};
 addEventListener('hashchange',()=>route());addEventListener('popstate',()=>route());
 // Handle in-page links ourselves: some app viewers (e.g. the Claude iPhone app) don't follow #links.
 // Runs first (capture), because a viewer may block every link tap before the page sees it.
