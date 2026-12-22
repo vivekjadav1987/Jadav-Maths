@@ -31,8 +31,10 @@ export default {
   "units": "Units & resources",
   "overview": "Unit overview",
   "resources": "Class resources",
+  "practice": "Criteria practice",
   "review": "Unit review quiz",
-  "vocabulary": "Vocabulary"
+  "vocabulary": "Vocabulary",
+  "commands": "Command terms"
  },
  "calendar": [
   {
@@ -192,16 +194,20 @@ export default {
   },
   "6-5": {
    "title": "Geometry",
-   "summary": "",
+   "summary": "Students identify 2D shapes and describe them using their sides and angles. They measure and draw angles with a protractor. They also construct circles and bisect angles and line segments with a compass and ruler.",
    "assess": [
     "Criterion A"
    ],
-   "soi": "",
-   "kc": "",
-   "rc": "",
-   "gc": "",
-   "cats": [],
-   "skills": [],
+   "soi": "Understanding the relationships between the sides and angles of shapes can help us create accurate designs.",
+   "kc": "Relationships",
+   "rc": "Space, Representation",
+   "gc": "Personal and cultural expression",
+   "cats": [
+    "Self-management"
+   ],
+   "skills": [
+    "Bring necessary equipment to class"
+   ],
    "topics": [
     "Identifying 2D shapes",
     "Properties of shapes and angles",
