@@ -740,322 +740,294 @@ const YEN=[10,x=>'¥'+x];
 let moneyTurn=Math.floor(Math.random()*12);
 const nextCurrency=()=>{const turn=moneyTurn++,[scale,write,name]=turn%2?YEN:CURRENCIES[(turn/2)%CURRENCIES.length];
  return [x=>write((x*scale).toLocaleString('en-US')),name?` (${name})`:'']};
-// Question format: [question, correct answer, likely mistakes, limits].
-// Number questions: list likely mistakes on both sides of the answer. More are worked out from the numbers in the question.
-// Limits: {min, max} for the choices, {only:true} to use only the listed mistakes, {money:true} for a price.
-// Each of the 30 question slots in a grade has 100 numbered variations.
-// For easier maintenance, variants are generated from explicit mathematical rules.
-const remainderQuestion=n=>{const left=Math.floor(Math.random()*5);return [`What is the remainder when ${5*(n+1)+left} is divided by 5?`,left,[0,1,2,3,4],{only:true}]};
-const diagnosticDefinitions = {
-  6: [
-  n=>[`Calculate ${n+20} + ${n+5}.`,2*n+25],
-  n=>[`Calculate ${3*n+40} − ${n+10}.`,2*n+30],
-  n=>[`Calculate ${n+5} × 4.`,4*(n+5)],
-  n=>[`Calculate ${6*(n+2)} ÷ 6.`,n+2],
-  n=>[`Calculate ${n+10} + 3 × 4.`,n+22],
-  n=>[`Calculate (${n+2} + 3) × 2.`,2*n+10],
-  n=>[`Calculate ${n+2} + 2³.`,n+10],
-  n=>[`Calculate 3² + ${n+4}.`,n+13],
-  n=>[`What is the value of the digit 3 in ${n+1},3${String(n%10)}0?`,300,[3,30,100,3000,30000,(n+1)*1000+300],{only:true}],
-  n=>[`Round ${100*n+46} to the nearest hundred.`,100*n,[10*n,100*(n-1),100*n-50,100*n-10,100*n+40,100*n+50,100*(n+1),100*n+45],{only:true}],
-  n=>[`Find half of ${2*n+8}.`,n+4],
-  n=>[`Find one quarter of ${4*n+12}.`,n+3],
-  n=>[`Find 10% of ${10*n+20}.`,n+2],
-  n=>[`Find 20% of ${5*n+15}.`,n+3],
-  (n,m=n+2)=>[p=>`A price of ${p(20*m)} is reduced by 25%. Find the sale price.`,15*m,[5*m,10*m,12*m,14*m,16*m,18*m,19*m,25*m],{money:true}],
-  n=>[`Convert ${n+2} metres to centimetres.`,100*(n+2),[n+2,10*(n+2),60*(n+2),1000*(n+2),10000*(n+2),100*(n+3)],{only:true}],
-  n=>[`Convert ${n+2} kilograms to grams.`,1000*(n+2),[10*(n+2),100*(n+2),1000*(n+1),10000*(n+2),100000*(n+2),1000*(n+3)],{only:true}],
-  n=>[`A rectangle is ${n+4} cm long and 3 cm wide. Find its area in cm².`,3*(n+4)],
-  n=>[`A rectangle is ${n+4} cm long and 3 cm wide. Find its perimeter in cm.`,2*(n+7)],
-  n=>[`A triangle has base ${2*n+4} cm and height 5 cm. Find its area in cm².`,5*(n+2)],
-  n=>[`Find the mean of ${n}, ${n+2} and ${n+4}.`,n+2],
-  n=>[`The mean of three numbers is ${n+5}. Their total is what number?`,3*(n+5)],
-  n=>[`The numbers are ${n}, ${n+4}, ${n+9}. What is the range?`,9],
-  n=>[`A bar chart shows ${n+4} votes for A and ${n} for B. How many votes altogether?`,2*n+4],
-  n=>[`A frequency table shows ${n+3} red counters and ${n+8} blue counters. How many more blue than red?`,5],
-  n=>[`What is the next multiple of 5 after ${5*n}?`,5*n+5],
-  n=>remainderQuestion(n),
-  n=>[`A temperature starts at −${n+3}°C and rises by ${n+8}°C. What is the new temperature in °C?`,5],
-  n=>[`Find the missing number: ${n+4} + □ = ${2*n+9}.`,n+5],
-  n=>[`There are ${n+3} bags with 4 counters each. How many counters altogether?`,4*(n+3)]
- ],
- 7: [
-  n=>[`Calculate −${n+5} + ${n+12}.`,7],
-  n=>[`Calculate −${n+3} − 5.`, -n-8],
-  n=>[`Calculate (−${n+2}) × (−3).`,3*(n+2)],
-  n=>[`Calculate ${4*(n+3)} ÷ (−4).`,-n-3],
-  n=>[`Solve x + ${n+3} = ${2*n+10}.`,n+7],
-  n=>[`Solve 3x = ${3*(n+4)}.`,n+4],
-  n=>[`Solve 2x + ${n+2} = ${3*n+12}.`,n+5],
-  n=>[`Solve 3x − ${n+1} = ${2*n+11}.`,n+4],
-  n=>[`Solve 2(x + ${n+1}) = ${4*n+12}.`,n+5],
-  n=>[`Solve 3x + ${n+4} = 2x + ${2*n+9}.`,n+5],
-  n=>[`If x = ${n+2}, calculate 3x + 4.`,3*n+10],
-  n=>[`If x = ${n+1}, calculate 2(x + 5).`,2*n+12],
-  n=>[`If x = ${n+3}, calculate 5x − 3x.`,2*n+6],
-  n=>[`Divide ${3*n+9} in the ratio 1:2. What is the larger share?`,2*n+6],
-  n=>[`A recipe uses 2 cups for ${n+3} people. How many cups for ${3*(n+3)} people at the same rate?`,6],
-  n=>[`A journey of ${5*n+15} km takes 5 hours. Find the average speed in km/h.`,n+3],
-  n=>[`Find 25% of ${4*n+20}.`,n+5],
-  (n,m=n+1)=>[p=>`A price of ${p(100*m)} increases by 10%. Find the increase.`,10*m,[m,2*m,5*m,9*m,20*m,90*m,110*m,11*m],{money:true}],
-  n=>[`The angles in a triangle are ${n+10}°, 40° and x°. Find x.`,130-n],
-  n=>[`One angle on a straight line is ${n+20}°. Find the other angle in degrees.`,160-n],
-  n=>[`A rectangle has length ${n+3} cm and width 4 cm. Find its area in cm².`,4*n+12],
-  n=>[`A circle has radius ${n+2} cm. Find its diameter in cm.`,2*n+4],
-  n=>[`A prism has cross-sectional area ${n+3} cm² and length 5 cm. Find its volume in cm³.`,5*n+15],
-  n=>[`Find the mean of ${n+1}, ${n+4} and ${n+7}.`,n+4],
-  n=>[`Find the median of ${n}, ${n+3} and ${n+10}.`,n+3],
-  n=>[`Find the range of ${n}, ${n+3} and ${n+10}.`,10],
-  n=>[`A bag has ${n+2} red and ${n+5} blue counters. How many counters altogether?`,2*n+7],
-  n=>[`A fair spinner has ${n+4} equally likely sections, of which 4 are red. What is the numerator of the probability of red, before simplifying?`,4,[1,2,3,n,n+4,n+8]],
-  n=>[`A coin is tossed and a spinner has ${n+2} equally likely outcomes. How many possible outcomes are there altogether?`,2*(n+2)],
-  n=>[`A frequency table contains ${n} responses of 1 and ${n+5} responses of 2. How many responses are there?`,2*n+5]
- ],
- 8: [
-  n=>[`Calculate ${n+2}² − ${n+1}².`,2*n+3],
-  n=>[`What is the exponent when 2^${n+2} × 2³ is written as a single power of 2?`,n+5],
-  n=>[`What is the exponent when 5^${n+4} ÷ 5² is written as a single power of 5?`,n+2],
-  n=>[`Evaluate ${n+2}⁰.`,1,[0,-1,-n-2,n+2,10*(n+2),2*(n+2)],{only:true}],
-  n=>[`Solve 3x + ${n+4} = 2x + ${2*n+9}.`,n+5],
-  n=>[`Solve 2(x + ${n+2}) = ${4*n+14}.`,n+5],
-  n=>[`Solve 5x − ${n+3} = 3x + ${n+7}.`,n+5],
-  n=>[`For x + ${n+3} < ${2*n+10}, what is the boundary value of x?`,n+7],
-  n=>[`For 2x > ${2*n+8}, what is the boundary value of x?`,n+4],
-  n=>[`Find the gradient of y = ${n+2}x + 3.`,n+2],
-  n=>[`Find the y-intercept of y = 4x + ${n+2}.`,n+2],
-  n=>[`Find the gradient between (0, ${n+1}) and (2, ${n+7}).`,3],
-  n=>[`For y = 2x + ${n+3}, find y when x = 4.`,n+11],
-  n=>[`For y = ${n+2}x − 4, find y when x = 2.`,2*n],
-  n=>[`If y = 3x and x = ${n+3}, find y.`,3*n+9],
-  n=>[`Two lines meet at (${n+2}, 7). What is the x-coordinate of their intersection?`,n+2],
-  n=>[`Solve the system x + y = ${n+8} and y = 3. Find x.`,n+5],
-  n=>[`Solve the system x + y = ${n+10} and y = x + ${n}. Find x.`,5],
-  n=>[`A right triangle has perpendicular sides ${3*(n+1)} cm and ${4*(n+1)} cm. Find the hypotenuse in cm.`,5*(n+1)],
-  n=>[`A right triangle has hypotenuse ${5*(n+1)} cm and one perpendicular side ${3*(n+1)} cm. Find the other side in cm.`,4*(n+1)],
-  n=>[`A point (${n+2}, 3) is translated 4 units right. Find its new x-coordinate.`,n+6],
-  n=>[`A point (${n+2}, 3) is reflected in the y-axis. Find its new x-coordinate.`, -n-2],
-  n=>[`A shape is enlarged by scale factor 3. A side is ${n+2} cm. Find its new length in cm.`,3*n+6],
-  n=>[`A prism has cross-sectional area ${n+3} cm² and length 7 cm. Find its volume in cm³.`,7*n+21],
-  n=>[`A cylinder has radius 1 cm and height ${n+2} cm. Its volume is kπ cm³. Find k.`,n+2],
-  n=>[`A cone has base area ${3*n+6} cm² and height 3 cm. Find its volume in cm³.`,3*n+6],
-  n=>[`Find the mean of ${n+2}, ${n+5} and ${n+8}.`,n+5],
-  n=>[`A data set has minimum ${n+1} and maximum ${n+14}. Find its range.`,13],
-  n=>[`A line of best fit is y = 2x + ${n+1}. Predict y when x = 5.`,n+11],
-  n=>[`The mean of four values is ${n+3}. Find their total.`,4*n+12]
- ]
-};
+
 const shuffled=xs=>{let a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const between=(low,high)=>low+Math.floor(Math.random()*(high-low+1));
+const oneOf=xs=>xs[between(0,xs.length-1)];
+const either=()=>Math.random()<.5;
+// A whole number that is not zero, positive or negative.
+const signed=(low,high)=>between(low,high)*(either()?1:-1);
+const minus=x=>x<0?`−${-x}`:String(x);
+const inBrackets=x=>x<0?`(−${-x})`:String(x);
+// The end of an expression such as "+ 5" or "− 5".
+const plus=x=>x<0?`− ${-x}`:`+ ${x}`;
+const times=k=>k===1?'x':k===-1?'−x':`${minus(k)}x`;
+const listOf=xs=>`${xs.slice(0,-1).join(', ')} and ${xs[xs.length-1]}`;
+// Numbers that add up to the given mean, in a random order.
+const valuesWithMean=(count,mean,spread)=>{for(;;){const xs=Array.from({length:count-1},()=>mean+signed(1,spread)),last=mean*count-xs.reduce((a,b)=>a+b,0);if(last>0&&last!==mean&&Math.abs(last-mean)<=2*spread&&Math.min(...xs)>0)return shuffled([...xs,last])}};
+const differentNumbers=(count,low,high)=>{const xs=new Set();while(xs.size<count)xs.add(between(low,high));return shuffled([...xs])};
+const powersOfTen=x=>[-3,-2,-1,0,1,2,3].map(k=>exact(x*10**k));
+const exact=x=>Number(x.toPrecision(10));
+// Two digits with the decimal point in a random place, such as 0.47, 4.7, 47 or 470.
+const twoDigits=(low,high)=>{const a=between(11,99);return exact((a%10?a:a+1)*10**between(low,high))};
+const superscript=k=>String(k).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const FRACTIONS=['1/2','1/3','2/3','1/4','3/4','1/5','2/5','3/5','4/5','1/6','5/6'];
+const RATIOS=['1:2','1:3','2:3','1:4','3:4','2:5','3:5','4:5','3:2','4:3','5:2','5:3','3:1','4:1'];
+const TRIPLES=[[3,4,5],[5,12,13],[8,15,17],[20,21,29],[12,35,37],[9,40,41],[28,45,53]];
+// Pairs with no common factor.
+const PAIRS=[2,3,4,5,6,7,8,9].flatMap(a=>[2,3,4,5,6,7,8,9].filter(b=>b>a&&!Array.from({length:a-1},(_,i)=>i+2).some(k=>a%k===0&&b%k===0)).map(b=>[a,b]));
 
-// Review banks use five distinct skill templates with forty numerical variants each.
-const r6=diagnosticDefinitions[6],r7=diagnosticDefinitions[7],r8=diagnosticDefinitions[8];
-const extra={
-  remainder:n=>remainderQuestion(n),
-  factor:n=>[`Is ${2*n+2} divisible by 2? Enter 1 for yes or 0 for no.`,1],
-  integer:n=>[`What number is 3 less than −${n}?`,-n-3],
-  fraction:n=>[`A bag contains ${2*n+4} counters, half are red. How many are red?`,n+2],
-  decimal:n=>[`Convert ${10*n+10}% to a decimal.`,(n+1)/10,[(n+1)/100,(n+1)/1000,(n+1)/20,n+1,10*(n+1),(n+1)/5],{only:true}],
-  geom:n=>[`A rectangle has perimeter ${2*n+16} cm and width 3 cm. Find its length in cm.`,n+5],
-  probability:n=>[`There are ${n+3} red and 2 blue balls. How many outcomes are possible when one ball is chosen, counting individual balls?`,n+5],
-  mean:n=>[`The sum of 5 numbers is ${5*n+15}. Find their mean.`,n+3],
-  sci:n=>[`Write ${n*1000} as ${n} × 10^k. Find k.`,3,[-3,1,2,4,5,6],{only:true}],
-  ratio:n=>[`A total of ${3*n+9} is split in the ratio 1:2. Find the smaller share.`,n+3],
-  slope:n=>[`A line passes through (0, ${n}) and (1, ${n+4}). Find its gradient.`,4]
-};
-const unitDefinitions={
- 6:{
-  1:[r6[20],r6[21],r6[22],r6[23],r6[24]],
-  2:[r6[0],r6[1],r6[2],r6[3],r6[9]],
-  3:[r6[4],r6[5],r6[25],extra.remainder,extra.integer],
-  4:[r6[10],r6[11],r6[12],r6[13],r6[14]],
-  5:[r6[17],r6[18],r6[19],r7[19],extra.geom]
- },
- 7:{
-  1:[r7[13],r7[14],r7[15],extra.ratio,r6[12]],
-  2:[r7[26],r7[27],r7[28],extra.probability,extra.fraction],
-  3:[r7[4],r7[5],r7[6],r7[7],r7[8]],
-  4:[r7[18],r7[19],r7[20],r7[21],r7[22]],
-  5:[r7[23],r7[24],r7[25],r7[29],extra.mean]
- },
- 8:{
-  1:[r8[0],r8[1],r8[2],r8[3],extra.sci],
-  2:[r8[18],r8[19],r8[20],r8[21],r8[22]],
-  3:[r8[9],r8[10],r8[11],r8[16],r8[17]],
-  4:[r8[26],r8[27],r8[28],extra.mean,extra.slope]
- }
-};
-// Difficulty is a teacher-editable label attached to the skill template, not to question position.
-// 0 foundation; 1 routine; 2 multi-step; 3 challenge.
-const diagLevels={
- 6:[0,0,0,0,1,1,1,1,0,0,0,0,1,1,2,0,0,0,1,2,1,2,0,1,1,0,1,2,1,0],
- 7:[0,0,0,0,0,0,1,1,2,2,1,1,1,2,2,1,1,1,1,1,0,0,1,1,0,0,0,1,2,1],
- 8:[2,1,1,0,2,2,2,1,1,0,0,1,1,1,0,0,1,3,2,2,1,1,1,1,2,2,1,0,1,1]
-};
-const elementaryLevel=[0,0,0,0,1,1,0,1,1,0];
-const unitBaseLevels={
- 6:{1:[1,2,0,1,1],2:[0,0,0,0,1],3:[1,1,0,1,1],4:[0,0,1,1,2],5:[0,1,2,1,2]},
- 7:{1:[2,2,1,2,1],2:[0,1,2,1,0],3:[0,0,1,1,2],4:[1,1,0,0,1],5:[1,0,0,1,1]},
- 8:{1:[2,1,1,0,1],2:[2,2,1,1,1],3:[0,0,1,1,2],4:[1,0,1,1,1]}
-};
-// Another five templates per unit: better topic coverage and genuine multi-step challenges.
-const unitExpansion={
- 6:{
- 1:[[0,n=>[`A chart shows ${n+3} students chose cats and ${n+5} dogs. Which bar is taller?`,'Dogs',['Dogs','Cats','Equal','Cannot tell']]],
- [1,n=>[`Find the mode of ${n}, ${n+1}, ${n+1}, ${n+3}.`,n+1]],
- [2,n=>[`Four values have mean ${n+5}. Three are ${n}, ${n+4}, ${n+7}. Find the fourth.`,n+9]],
- [3,n=>[`Five values have mean ${n+6}. A sixth value ${n+12} is added. What is the new mean?`,n+7]],
- [3,n=>[`A class of 10 students has mean ${n+5}; another class of 20 has mean ${n+8}. Find the combined mean.`,n+7]]],
- 2:[[0,n=>[`What is the digit in the tens place of ${100*n+47}?`,4,[0,1,2,3,5,6,7,8],{only:true}]],
- [1,n=>[`Convert ${n+2} L and 250 mL to mL.`,1000*(n+2)+250,[n+252,10*(n+2)+250,100*(n+2)+250,1000*(n+2)+25,1000*(n+2)+2500,10000*(n+2)+250,1000*(n+3)+250],{only:true}]],
- [2,n=>[`A trip begins at 09:15 and lasts ${n+60} minutes. How many minutes after 10:00 does it end?`,n+15]],
- [3,n=>[`A 2 kg bag is split into ${n+2} portions of 50 g. How many grams are left?`,2000-50*(n+2)]],
- [3,n=>[`A shop packs ${12*(n+2)+7} pencils into boxes of 12. It sells ${n} full boxes. How many pencils remain?`,31]]],
- 3:[[0,n=>[`Is ${2*n+4} divisible by 2?`,'Yes',['Yes','No','Only sometimes','Cannot tell']]],
- [1,n=>[`Find the greatest common factor of ${6*(n+1)} and ${9*(n+1)}.`,3*(n+1)]],
- [2,n=>[`Calculate ${n+8} − 3 × (2 − 5).`,n+17]],
- [3,n=>[`Two bells ring every ${4*(n+1)} and ${6*(n+1)} seconds. They ring together now. After how many seconds will they next ring together?`,12*(n+1)]],
- [3,n=>[`Start at −${n+8}, add 5, double the result, then subtract 3. What is the final value?`,-2*n-9]]],
- 4:[[0,n=>[`Write ${n+1}/${2*(n+1)} in simplest form.`,'1/2',['1/3','1/4','2/5','1/5','2/3','3/4','3/5','2/1'],{only:true}]],
- [1,n=>[`Convert ${(n+1)*5}% to a decimal.`,(n+1)*0.05,[(n+1)*.005,(n+1)*.0005,(n+1)*.025,(n+1)*.5,(n+1)*5,(n+1)*.1],{only:true}]],
- [2,(n,m=n+2)=>[p=>`A price of ${p(20*m)} increases by 15%. Find the new price.`,23*m,[3*m,17*m,21*m,22*m,24*m,25*m,30*m,35*m],{money:true}]],
- [3,(n,m=n+1)=>[p=>`After a 20% discount, an item costs ${p(40*m)}. Find the original price.`,50*m,[48*m,44*m,42*m,32*m,52*m,56*m,60*m,200*m],{money:true}]],
- [3,(n,m=n+1)=>[p=>`A price of ${p(100*m)} rises by 20%, then falls by 25%. Find the final price.`,90*m,[75*m,80*m,85*m,55*m,95*m,105*m,120*m,145*m],{money:true}]]],
- 5:[[0,n=>[`How many sides does a polygon with ${n+3} vertices have?`,n+3,[n,n+1,n+2,n+4,n+5,n+6,2*(n+3)],{min:3,only:true}]],
- [1,n=>[`An angle is ${n+30}°. Find the angle needed to make 90°.`,60-n]],
- [2,n=>[`A square has perimeter ${4*(n+3)} cm. Find its area in cm².`,(n+3)**2]],
- [3,n=>[`A rectangle ${n+8} cm by 6 cm has a square of side 2 cm cut out of a corner. Find its remaining area in cm².`,6*(n+8)-4]],
- [3,n=>[`An isosceles triangle has a vertex angle of ${2*(n+10)}°. Find each of the two equal angles.`,80-n]]]
- },
- 7:{
- 1:[[0,n=>[`Simplify the ratio ${3*(n+1)}:${5*(n+1)}.`,'3:5',['1:5','2:5','3:8','1:3','5:3','3:2','2:3','5:8'],{only:true}]],
- [1,n=>[`A car travels ${12*(n+3)} km in 3 h. Find the speed in km/h.`,4*(n+3)]],
- [2,n=>[`A recipe for 4 people needs ${4*(n+5)} g of flour. How many grams for 7 people?`,7*(n+5)]],
- [3,n=>[`Two amounts are in the ratio 3:5. Their difference is ${2*(n+4)}. Find their total.`,8*(n+4)]],
- [3,n=>[`A map scale is 1:20000. Two points are ${n+3} cm apart on the map. What is their real distance in metres?`,200*(n+3)]]],
- 2:[[0,n=>[`A bag has ${n+1} red counters and no blue counters. What is P(${n%2?'blue':'red'})?`,n%2?'0':'1',['1','1/2',`1/${n+2}`,`1/${n+1}`],{only:true}]],
- [1,n=>[`A bag has ${n+3} red and ${n+3} blue balls. What is the probability of red?`,'1/2',['1/3','1/4','2/5','1/5','2/3','3/4','3/5','1'],{only:true}]],
- [2,n=>[`A spinner with ${n+3} equal sectors is spun twice. How many ordered outcomes are possible?`,(n+3)**2]],
- [3,n=>[`Two independent spinners each have ${n+3} equally likely outcomes, one red. What is the denominator of P(both red), as an exact unit fraction?`,(n+3)**2]],
- [3,n=>[`A bag has 2 red and ${n+3} blue counters. Two are taken without replacement. P(both red) = 2/k. What is k?`,(n+5)*(n+4)]]],
- 3:[[0,n=>[`Simplify ${n+2}x + 3x. What is the coefficient of x?`,n+5]],
- [1,n=>[`Expand 3(x + ${n+2}). What is the constant term?`,3*(n+2)]],
- [2,n=>[`Solve 4x − ${n+3} = ${3*n+17}.`,n+5]],
- [3,n=>[`Solve 3(x + ${n+4}) = 2x + ${4*n+20}.`,n+8]],
- [3,n=>[`A number is doubled, then 7 is added. The result equals three times the number minus ${n+5}. Find the number.`,n+12]]],
- 4:[[0,n=>[`What is the sum of the interior angles of a ${n+3}-sided polygon, in degrees?`,(n+1)*180,[(n+1)*90,(n+1)*60,(n+1)*45,n*180,(n+2)*180,(n+3)*180,(n+1)*360],{only:true}]],
- [1,n=>[`A circle has diameter ${2*(n+3)} cm. Its circumference is kπ cm. Find k.`,2*(n+3)]],
- [2,n=>[`A cylinder has radius 2 cm and height ${n+3} cm. Find k if volume = kπ cm³.`,4*(n+3)]],
- [3,n=>[`A rectangle ${n+6} cm by 4 cm and a triangle of base 4 cm and height 3 cm share a side. Find their combined area in cm².`,4*(n+6)+6]],
- [3,n=>[`A rectangular prism has dimensions 3 cm, 4 cm and ${n+2} cm. Find its surface area in cm².`,24+14*(n+2)]]],
- 5:[[0,n=>[`Find the mode of ${n}, ${n+1}, ${n+1}, ${n+5}.`,n+1]],
- [1,n=>[`Find the median of ${n}, ${n+4}, ${n+8}, ${n+12}.`,n+6]],
- [2,n=>[`A data set has 3 values of ${n+2} and 1 value of ${n+10}. Find its mean.`,n+4]],
- [3,n=>[`Six scores have mean ${n+7}. One score of ${n+2} is removed. Find the mean of the remaining five.`,n+8]],
- [3,n=>[`There are 12 students with mean ${n+4} and 8 with mean ${n+9}. Find the overall mean.`,n+6]]]
- },
- 8:{
- 1:[[0,n=>[`Simplify (2³)^${n+1} as 2^k. Find k.`,3*(n+1)]],
- [1,n=>[`Write ${n+1}/10 as a decimal.`,(n+1)/10,[(n+1)/100,(n+1)/1000,(n+1)/20,n+1,10*(n+1),1+(n+1)/10],{only:true}]],
- [2,n=>[`Simplify √${4*(n+2)**2}. Find its exact value.`,2*(n+2)]],
- [3,n=>[`Solve −3x + ${n+6} ≤ −${2*n+9}. What is the smallest integer solution?`,n+5]],
- [3,n=>[`Simplify (2^${n+2} × 2⁵) ÷ 2² as 2^k. Then multiply the result by 2³. Find the final exponent k.`,n+8]]],
- 2:[[0,n=>[`A point (−${n+3}, 4) is reflected in the y-axis. Find the new x-coordinate.`,n+3]],
- [1,n=>[`A right triangle has hypotenuse ${5*(n+1)} and opposite side ${3*(n+1)}. Find sin θ.`,0.6,[0.3,0.4,0.5,0.7,0.75,0.8],{only:true}]],
- [2,n=>[`A cylinder has radius 2 cm and height ${n+2} cm. Its volume is kπ cm³. Find k.`,4*(n+2)]],
- [3,n=>[`A cone and cylinder both have radius 3 cm and height ${n+3} cm. Their volume difference is kπ cm³. Find k.`,6*(n+3)]],
- [3,n=>[`A cone has a base area of ${3*(n+3)} cm² and a volume of ${12*(n+3)} cm³. Find its perpendicular height.`,12]]],
- 3:[[0,n=>[`Find the y-intercept of y = 3x − ${n+2}.`,-n-2]],
- [1,n=>[`Find the gradient of a line perpendicular to y = 2x + ${n+3}.`,-0.5,[-2,-1,-4,0.5,1,2],{only:true}]],
- [2,n=>[`Find the x-intercept of y = 2x − ${2*(n+3)}.`,n+3]],
- [3,n=>[`Find the x-coordinate where y = 3x + ${n+2} and y = x + ${3*n+8} intersect.`,n+3]],
- [3,n=>[`Solve the system 2x + y = ${5*n+10}, x − y = ${n+2}. Find x + y.`,3*n+6]]],
- 4:[[0,n=>[`In a scatter graph of ${n+10} observations, the points tend to fall as x rises. What correlation is suggested?`,'Negative',['Negative','Positive','None','Perfect positive']]],
- [1,n=>[`A line of best fit is y = 3x + ${n+4}. Predict y at x = 2.`,n+10]],
- [2,n=>[`A data set has observed x-values from 1 to ${n+5}. Predicting y at x = ${n+8} is what process?`,'Extrapolation',['Extrapolation','Interpolation','Rounding','Sampling']]],
- [3,n=>[`A model is y = 2x + ${n+5}. At x = 4, the observed y is ${n+16}. Find observed y minus predicted y.`,3]],
- [3,n=>[`A group of 6 students has mean ${n+3} and another 4 has mean ${n+8}. Find their combined mean.`,n+5]]]
- }
-};
-// Keep each diagnostic at 30 questions, with harder items drawn only from the prior curriculum.
-const elementaryChallenge=[
- [1,n=>[`Find the value of the digit 7 in ${n+1},7${String(n%10)}4.`,700,[7,70,100,7000,70000,(n+1)*1000+700],{only:true}]],
- [1,n=>[`Round ${100*n+72} to the nearest hundred.`,100*(n+1),[100*n,100*n+70,100*n+80,100*n+50,100*n+110,100*(n+2),100*(n+3),100*(n+1)+72],{only:true}]],
- [1,n=>[`A shop has ${4*(n+2)} pencils and gives away ${n+2}. How many are left?`,3*(n+2)]],
- [1,n=>[`Find ${n+35} − ${n+7} + 9.`,37]],
- [2,n=>[`A rectangle is 5 cm wide and ${n+6} cm long. Find its perimeter in cm.`,2*(n+11)]],
- [2,n=>[`A rectangle has area ${4*(n+5)} cm² and width 4 cm. Find its length in cm.`,n+5]],
- [2,n=>[`There are ${n+2} boxes of 6 pens. After ${n+2} pens are used, how many remain?`,5*(n+2)]],
- [2,n=>[`A number is rounded to the nearest hundred and becomes ${100*(n+1)}. What is the smallest whole number that rounds to this value?`,100*(n+1)-50,[100*n,100*n+1,100*n+45,100*n+49,100*n+51,100*n+90,100*n+95,100*n+99],{only:true}]],
- [3,n=>[`Two rectangles share a side of length 3 cm. Their other side lengths are ${n+2} cm and 5 cm. Find the area of the combined rectangle in cm².`,3*(n+7)]],
- [3,n=>[`A rectangle is 4 cm wide and has perimeter ${2*(n+12)} cm. Find its area in cm².`,4*(n+8)]]
-];
-const diagnosticChallenge={
- 7:{21:[3,n=>[`Four test scores have a mean of ${n+10}. Three scores are ${n+4}, ${n+8}, ${n+12}. Find the missing score.`,n+16]],
- 24:[2,n=>[`A frequency table lists 3 values of ${n+1} and 2 values of ${n+6}. Find the mean.`,n+3]],
- 29:[3,(n,m=n+4)=>[p=>`After a 25% discount, a bag costs ${p(12*m)}. Find its original price.`,16*m,[15*m,14*m,9*m,13*m,17*m,18*m,20*m,48*m],{money:true}]]},
- 8:{20:[3,n=>[`A rectangular prism has length ${n+4}, width 3 and height 2. Find its surface area in square units.`,10*(n+4)+12]],
- 26:[2,n=>[`The ratio of red to blue counters is 3:5. There are ${8*(n+1)} counters. Find the number of blue counters.`,5*(n+1)]],
- 29:[3,n=>[`Solve 3(x + ${n+2}) = 2x + ${4*n+11}.`,n+5]]}
+// ===== Question bank =====
+// Each template makes a new question from random numbers: [question, correct answer, likely mistakes, limits].
+// Limits: choices = the full list that the options come from, when each item is equally likely to be right;
+// row = options are four neighbours from this row; anyNumber = an option can be a number shown in the question; min, max = the options stay in this range;
+// write = how an option is written; money = a price.
+const skill={
+ add:()=>{const a=between(15,140),b=between(15,99);return [`Calculate ${a} + ${b}.`,a+b,[a+b-10,a+b+10,a+b-20]]},
+ subtract:()=>{const b=between(12,95),a=b+between(12,120);return [`Calculate ${a} − ${b}.`,a-b,[a-b+10,a-b-10,a-b+20,a+b]]},
+ multiply:()=>{const a=between(6,60),b=between(3,9);return [`Calculate ${a} × ${b}.`,a*b,[a*(b-1),a*(b+1),a*(b-2),a*(b+2)]]},
+ divide:()=>{const b=between(3,9),a=between(6,60);return [`Calculate ${a*b} ÷ ${b}.`,a,[a-10,a+10,2*a]]},
+ timesFirst:()=>{const a=between(5,90),b=between(2,9),c=between(3,9);return [`Calculate ${a} + ${b} × ${c}.`,a+b*c,[(a+b)*c,a+b+c,a+b*(c+1),a+b*(c-1)]]},
+ brackets:()=>{const a=between(3,40),b=between(2,12),c=between(2,6);return [`Calculate (${a} + ${b}) × ${c}.`,(a+b)*c,[a+b*c,a*c+b,(a+b)*(c+1),(a+b)*(c-1)]]},
+ addPower:()=>{const a=between(5,90),b=between(2,5),k=b<4?3:2;return [`Calculate ${a} + ${b}${superscript(k)}.`,a+b**k,[a+b*k,a+b+k,a+b**(k-1),a+b**(k+1)]]},
+ powerAdd:()=>{const a=between(3,12),b=between(5,90);return [`Calculate ${a}² + ${b}.`,a*a+b,[2*a+b,a+b+2,(a+1)**2+b,(a-1)**2+b]]},
+ digitValue:()=>{const digits=differentNumbers(5,1,9),place=between(0,3),d=digits[4-place],number=Number(digits.join(''));return [`What is the value of the digit ${d} in ${number.toLocaleString('en-US')}?`,d*10**place,[],{choices:[d,10*d,100*d,1000*d]}]},
+ round:()=>{const [place,name]=oneOf([[10,'ten'],[100,'hundred'],[1000,'thousand']]),c=between(4,95)*place,shift=oneOf([-1,1])*between(1,place/2-1);return [`Round ${c+shift} to the nearest ${name}.`,c,[],{row:[-3,-2,-1,0,1,2,3].map(k=>c+k*place)}]},
+ half:()=>{const c=between(12,99);return [`Find half of ${2*c}.`,c,[c-10,c+10,c-5,c+5]]},
+ unitFraction:()=>{const [k,name]=oneOf([[3,'third'],[4,'quarter'],[5,'fifth'],[8,'eighth']]),c=between(6,60);return [`Find one ${name} of ${k*c}.`,c,[2*c,c-10,c+10,(k-1)*c]]},
+ simplePercent:()=>{const p=oneOf([10,50,25]),c=between(4,60);return [`Find ${p}% of ${100/p*c}.`,c,[2*c,c/2,3*c,c/5]]},
+ percent:()=>{const p=oneOf([5,20,25,30,40,60,75]),m=between(2,20);return [`Find ${p}% of ${20*m}.`,p*m/5,[(100-p)*m/5,2*m,4*m,p*m/10,2*p*m/5]]},
+ salePrice:()=>{const p=oneOf([10,20,25,30,35,40,45]),m=between(3,60),k=(100-p)/5;return [x=>`A price of ${x(20*m)} is reduced by ${p}%. Find the sale price.`,k*m,[p/5*m,(k-2)*m,(k+2)*m,(k-4)*m,(k+4)*m],{money:true,min:m,max:19*m}]},
+ length:()=>{const [big,small,k]=oneOf([['m','cm',100],['m','mm',1000],['km','m',1000]]),a=between(1,12),b=between(1,9)*oneOf(k===100?[1,10]:[1,10,100]);return [`Convert ${a} ${big} and ${b} ${small} to ${small}.`,k*a+b,[k*a+10*b,k*a+b/10,k*(a+1)+b,k*(a-1)+b,k*a+b+10,10*k*a+b]]},
+ mass:()=>{const [big,small]=oneOf([['kg','g'],['L','mL'],['tonnes','kg']]),a=between(2,12),b=between(1,9)*oneOf([1,10,100]);return [`Convert ${a} ${big} and ${b} ${small} to ${small}.`,1000*a+b,[1000*a+10*b,1000*a+b/10,1000*a+100*b,1000*(a+1)+b,1000*(a-1)+b]]},
+ area:()=>{const a=between(5,40),b=between(3,12);return [`A rectangle is ${a} cm long and ${b} cm wide. Find its area in cm².`,a*b,[2*(a+b),a+b,a*(b+1),a*(b-1)]]},
+ perimeter:()=>{const a=between(6,60),b=between(3,20);return [`A rectangle is ${a} cm long and ${b} cm wide. Find its perimeter in cm.`,2*(a+b),[a+b,2*a+b,a+2*b,a*b]]},
+ triangleArea:()=>{const a=between(4,40),b=2*between(2,10);return [`A triangle has base ${a} cm and height ${b} cm. Find its area in cm².`,a*b/2,[a*b,a+b,a*b/4,(a+b)*2]]},
+ mean:()=>{const m=between(8,60),xs=valuesWithMean(oneOf([3,4]),m,7);return [`Find the mean of ${listOf(xs)}.`,m,[]]},
+ totalFromMean:()=>{const k=between(3,8),m=between(6,40);return [`The mean of ${k} numbers is ${m}. What is their total?`,k*m,[(k-1)*m,(k+1)*m,k+m]]},
+ range:()=>{const low=between(0,60),xs=differentNumbers(5,low+2,low+between(15,95));return [`Find the range of ${listOf(xs)}.`,Math.max(...xs)-Math.min(...xs),[Math.abs(xs[0]-xs[4]),Math.max(...xs)-xs[0],Math.max(...xs)+Math.min(...xs)]]},
+ votes:()=>{const xs=[1,2,3].map(()=>between(4,45));return [`A bar chart shows ${xs[0]} votes for A, ${xs[1]} for B and ${xs[2]} for C. How many votes altogether?`,xs[0]+xs[1]+xs[2],[xs[0]+xs[1],xs[1]+xs[2],xs[0]+xs[2]]]},
+ howManyMore:()=>{const a=between(5,40),c=between(3,35);return [`A frequency table shows ${a} red counters and ${a+c} blue counters. How many more blue than red?`,c,[2*a+c,c+10,c-10]]},
+ multiple:()=>{const k=between(3,12),i=between(4,12);return [`Find the ${i}th multiple of ${k}.`,k*i,[k*(i-1),k*(i+1),k+i,k*(i+2),k*(i-2)]]},
+ remainder:()=>{const k=between(5,9),r=between(0,k-1);return [`What is the remainder when ${k*between(3,40)+r} is divided by ${k}?`,r,[],{choices:Array.from({length:k},(_,i)=>i)}]},
+ temperature:()=>{const a=signed(2,25),b=signed(4,40);return [`A temperature starts at ${minus(a)}°C and ${b>0?'rises':'falls'} by ${Math.abs(b)}°C. What is the new temperature in °C?`,a+b,[a-b,b-a,-a-b]]},
+ missing:()=>{const a=between(8,90),c=between(8,90);return [`Find the missing number: ${a} + □ = ${a+c}.`,c,[2*a+c,c+10,c-10]]},
+ lessThanNegative:()=>{const a=between(2,30),b=between(3,20);return either()?[`What number is ${b} less than −${a}?`,-a-b,[b-a,a+b,a-b]]:[`What number is ${b} more than −${a}?`,b-a,[-a-b,a+b,a-b]]},
+
+ addNegative:()=>{const a=between(4,60),b=between(4,60);return [`Calculate −${a} + ${b}.`,b-a,[a-b,a+b,-a-b]]},
+ subtractNegative:()=>{const a=signed(4,60),b=signed(3,40);if(a>0&&b>0)return null;return [`Calculate ${minus(a)} − ${b<0?`(−${-b})`:b}.`,a-b,[a+b,b-a,-a-b]]},
+ multiplyNegative:()=>{const a=signed(3,30),b=signed(2,9);if(a>0&&b>0)return null;return [`Calculate ${inBrackets(a)} × ${inBrackets(b)}.`,a*b,[-a*b,a*(b+1),a*(b-1)]]},
+ divideNegative:()=>{const c=signed(4,40),b=signed(2,9);if(c>0&&b>0)return null;return [`Calculate ${inBrackets(b*c)} ÷ ${inBrackets(b)}.`,c,[-c,2*c,-2*c]]},
+ solveAdd:()=>{const x=signed(3,40),a=signed(3,40);return [`Solve x ${plus(a)} = ${minus(x+a)}.`,x,[x+2*a,-x,-x-2*a]]},
+ solveTimes:()=>{const x=signed(3,30),a=between(3,9);return [`Solve ${a}x = ${minus(a*x)}.`,x,[-x,a*x-a,a*x+a]]},
+ solveTwoStep:()=>{const x=signed(2,25),a=between(2,8),b=between(3,40);return [`Solve ${a}x + ${b} = ${minus(a*x+b)}.`,x,[-x,a*x,x+b]]},
+ solveTwoStepMinus:()=>{const x=signed(2,25),a=between(2,8),b=between(3,40);return [`Solve ${a}x − ${b} = ${minus(a*x-b)}.`,x,[-x,a*x,x-b]]},
+ solveBrackets:()=>{const x=signed(2,25),a=between(2,6),b=signed(2,20);return [`Solve ${a}(x ${plus(b)}) = ${minus(a*(x+b))}.`,x,[x+b,-x,x+2*b,a*x]]},
+ solveBothSides:()=>{const x=signed(2,25),c=between(2,6),a=c+between(1,4),b=signed(3,30);return [`Solve ${a}x ${plus(b)} = ${c}x ${plus((a-c)*x+b)}.`,x,[-x,(a-c)*x,x+b]]},
+ substitute:()=>{const x=between(3,25),a=between(3,9),b=signed(2,20);return [`If x = ${x}, calculate ${a}x ${plus(b)}.`,a*x+b,[a+x+b,a*(x+b),a*x-b]]},
+ substituteBrackets:()=>{const x=between(3,25),a=between(2,8),b=between(2,12);return [`If x = ${x}, calculate ${a}(x + ${b}).`,a*(x+b),[a*x+b,a+x+b,x+a*b]]},
+ likeTermsValue:()=>{const x=between(3,25),b=between(2,5),a=b+between(2,6);return [`If x = ${x}, calculate ${a}x − ${b}x.`,(a-b)*x,[(a+b)*x,a*x,b*x]]},
+ share:()=>{const [a,b]=oneOf([[1,2],[1,3],[2,3],[3,4],[2,5],[3,5]]),m=between(3,25),big=either();return [`Divide ${(a+b)*m} in the ratio ${a}:${b}. What is the ${big?'larger':'smaller'} share?`,(big?b:a)*m,[(big?a:b)*m,m,(a+b)*m/2]]},
+ recipe:()=>{const cups=between(2,9),people=between(2,6),k=between(2,7);return [`A recipe uses ${cups} cups of rice for ${people} people. How many cups are needed for ${people*k} people?`,cups*k,[cups+people*k-people,cups*(k+1),cups*(k-1),people*k*cups]]},
+ speed:()=>{const v=between(8,95),t=between(2,8);return [`A journey of ${v*t} km takes ${t} hours. Find the average speed in km/h.`,v,[v+10,v-10,2*v,v/2]]},
+ priceRise:()=>{const p=oneOf([5,10,15,20,25,30,40]),m=between(4,60),k=p/5;return [x=>`A price of ${x(20*m)} increases by ${p}%. Find the increase.`,k*m,[2*k*m,k*m/2,(k+1)*m,(k-1)*m],{money:true,min:m,max:19*m}]},
+ triangleAngle:()=>{const a=between(20,95),b=between(20,Math.min(95,160-a));return [`The angles in a triangle are ${a}°, ${b}° and x°. Find x.`,180-a-b,[a+b,190-a-b,170-a-b,180-a,180-b],{max:179}]},
+ lineAngle:()=>{const a=between(12,168);return [`One angle on a straight line is ${a}°. Find the other angle in degrees.`,180-a,[190-a,170-a,200-a,160-a],{max:179}]},
+ circle:()=>{const r=between(3,45);return either()?[`A circle has radius ${r} cm. Find its diameter in cm.`,2*r,[r/2,4*r,3*r]]:[`A circle has diameter ${2*r} cm. Find its radius in cm.`,r,[4*r,r/2,3*r]]},
+ prism:()=>{const a=between(6,40),h=between(3,12);return [`A prism has cross-sectional area ${a} cm² and length ${h} cm. Find its volume in cm³.`,a*h,[a+h,a*h/2,a*(h+1),a*(h-1)]]},
+ median:()=>{const low=between(0,60),choices=differentNumbers(4,low+4,low+50),c=choices[0],below=choices.filter(x=>x<c).length;
+  // Three more numbers put c in the middle of all seven.
+  const pool=differentNumbers(45,low+1,low+55).filter(x=>!choices.includes(x)),more=[...pool.filter(x=>x<c).slice(0,3-below),...pool.filter(x=>x>c).slice(0,below)];
+  return more.length<3?null:[`Find the median of ${listOf(shuffled([...choices,...more]))}.`,c,[],{choices}]},
+ countersTotal:()=>{const xs=[1,2,3].map(()=>between(3,30));return [`A bag has ${xs[0]} red, ${xs[1]} blue and ${xs[2]} green counters. How many counters altogether?`,xs[0]+xs[1]+xs[2],[xs[0]+xs[1],xs[1]+xs[2],xs[0]+xs[2]]]},
+ spinner:()=>{const t=between(7,30),r=between(2,t-2),red=either(),other=between(1,t-1);if(2*r===t||2*other===t||other===r||other===t-r)return null;return [`A fair spinner has ${t} equal sections and ${r} of them are red. What is the probability of ${red?'red':'not red'}?`,red?r:t-r,[],{choices:[r,t-r,other,t-other],write:x=>`${x}/${t}`}]},
+ outcomes:()=>{const a=between(3,12),b=between(2,12);return [`One spinner has ${a} equally likely outcomes and another has ${b}. How many outcomes are possible when both are spun?`,a*b,[a+b,a*(b-1),a*(b+1),2*(a+b)]]},
+ responses:()=>{const xs=[1,2,3].map(()=>between(5,40));return [`A frequency table shows ${xs[0]} responses of 1, ${xs[1]} of 2 and ${xs[2]} of 3. How many responses are there?`,xs[0]+xs[1]+xs[2],[xs[0]+xs[1],xs[1]+xs[2],xs[0]+2*xs[1]+3*xs[2]]]},
+ fractionOf:()=>{const [a,b]=oneOf([[1,2],[1,3],[2,3],[3,4],[2,5],[3,5]]),m=between(3,20);return [`A bag contains ${b*m} counters and ${a}/${b} of them are red. How many are red?`,a*m,[(b-a)*m,m,2*a*m]]},
+ rectangleLength:()=>{const w=between(3,15),l=w+between(2,30);return [`A rectangle has perimeter ${2*(l+w)} cm and width ${w} cm. Find its length in cm.`,l,[l+w,2*l,2*l+w]]},
+ remainingOutcomes:()=>{const r=between(3,20),b=between(2,15),g=between(3,30);return [`A bag has ${r+b+g} balls: ${r} red, ${b} blue and the rest green. One ball is chosen. How many of the outcomes are green?`,g,[g+b,g+r,r+b]]},
+ meanFromSum:()=>{const k=between(4,9),m=between(6,60);return [`The sum of ${k} numbers is ${k*m}. Find their mean.`,m,[k*m-k,m+10,m-10,2*m]]},
+ powerOfTen:()=>{const a=between(11,99),k=between(1,8);if(a%10===0)return null;return [`Write ${(a*10**k).toLocaleString('en-US')} as ${a} × 10^k. Find k.`,k,[],{choices:[1,2,3,4,5,6,7,8]}]},
+ gradientPoints:()=>{const m=signed(1,12),x=between(0,6),y=signed(1,20),w=between(1,5);return [`Find the gradient between (${x}, ${minus(y)}) and (${x+w}, ${minus(y+m*w)}).`,m,[-m,m*w,-m*w,2*m]]},
+
+ squares:()=>{const b=between(2,11),a=b+between(1,6);return [`Calculate ${a}² − ${b}².`,a*a-b*b,[(a-b)**2,2*a-2*b,a*a-2*b,(a+b)**2]]},
+ multiplyPowers:()=>{const base=oneOf([2,3,5,7]),a=between(3,20),b=between(2,12);return [`What is the exponent when ${base}^${a} × ${base}^${b} is written as a single power of ${base}?`,a+b,[a*b,a-b,2*(a+b)]]},
+ dividePowers:()=>{const base=oneOf([2,3,5,7]),b=between(2,12),c=between(3,20);return [`What is the exponent when ${base}^${b+c} ÷ ${base}^${b} is written as a single power of ${base}?`,c,[2*b+c,(b+c)/b,b*c]]},
+ zeroPower:()=>{const a=between(2,15),p=between(3,15),q=between(3,25);return [`Evaluate ${p} × ${a}⁰ + ${q}.`,p+q,[p*a+q,p+q-1,p+q+1,p*q]]},
+ hypotenuse:()=>{const [a,b,c]=oneOf(TRIPLES),k=between(1,Math.floor(110/c));return [`A right triangle has perpendicular sides ${a*k} cm and ${b*k} cm. Find the hypotenuse in cm.`,c*k,[(a+b)*k,(c+1)*k,(c-1)*k,2*(a+b)*k],{min:b*k+1}]},
+ shorterSide:()=>{const [p,q,c]=oneOf(TRIPLES),k=between(1,Math.floor(110/c)),[a,b]=either()?[p,q]:[q,p];return [`A right triangle has hypotenuse ${c*k} cm and one perpendicular side ${a*k} cm. Find the other side in cm.`,b*k,[(c-a)*k,(b+1)*k,(b-1)*k,p*k],{max:c*k-1}]},
+ translate:()=>{const x=signed(1,20),y=signed(1,20),k=signed(2,15),up=either();return [`A point (${minus(x)}, ${minus(y)}) is translated ${Math.abs(k)} units ${up?(k>0?'up':'down'):(k>0?'right':'left')}. Find its new ${up?'y':'x'}-coordinate.`,(up?y:x)+k,[(up?y:x)-k,(up?x:y)+k,(up?x:y)-k]]},
+ reflect:()=>{const x=signed(1,20),y=signed(1,20),axis=oneOf(['x','y']),ask=oneOf(['x','y']),v=ask==='x'?x:y;return [`A point (${minus(x)}, ${minus(y)}) is reflected in the ${axis}-axis. Find its new ${ask}-coordinate.`,axis===ask?v:-v,[],{choices:[x,-x,y,-y]}]},
+ enlarge:()=>{const k=between(2,9),a=between(3,30);return [`A shape is enlarged by scale factor ${k}. A side is ${a} cm. Find its new length in cm.`,k*a,[k+a,(k+1)*a,(k-1)*a]]},
+ gradient:()=>{const m=signed(2,20),c=signed(2,20);return [`Find the gradient of y = ${times(m)} ${plus(c)}.`,m,[],{choices:[m,-m,c,-c]}]},
+ yIntercept:()=>{const m=signed(2,20),c=signed(2,20);return [`Find the y-intercept of y = ${times(m)} ${plus(c)}.`,c,[],{choices:[m,-m,c,-c]}]},
+ systemKnownY:()=>{const x=signed(2,30),y=signed(2,20);return [`Solve the system x + y = ${minus(x+y)} and y = ${minus(y)}. Find x.`,x,[x+2*y,-x,-x-2*y]]},
+ system:()=>{const x=signed(2,20),b=signed(2,20);return [`Solve the system x + y = ${minus(2*x+b)} and y = x ${plus(b)}. Find x.`,x,[x+b,2*x,-x,2*x+2*b]]},
+ rangeFromEnds:()=>{const a=signed(1,30),c=between(5,50);return [`A data set has minimum ${minus(a)} and maximum ${minus(a+c)}. Find its range.`,c,[Math.abs(2*a+c),c+10,c-10]]},
+ predict:()=>{const m=between(2,9),b=between(3,40),x=between(3,15);return [`A line of best fit is y = ${m}x + ${b}. Predict y when x = ${x}.`,m*x+b,[m+x+b,m*(x+b),m*x-b,(m+1)*x+b,(m-1)*x+b]]}
 };
 
-const elementaryNumbers=[
- n=>[`Calculate ${n+12} + ${n+5}.`,2*n+17],
- n=>[`Calculate ${3*n+35} − ${n+10}.`,2*n+25],
- n=>[`Calculate ${n+2} × 3.`,3*n+6],
- n=>[`Calculate ${5*(n+2)} ÷ 5.`,n+2],
- n=>[`A rectangle has length ${n+3} cm and width 4 cm. What is its area in cm²?`,4*n+12],
- n=>[`A rectangle has length ${n+3} cm and width 4 cm. What is its perimeter in cm?`,2*n+14],
- n=>[`What is the value of the digit 3 in ${n+1},3${String(n%10)}0?`,300,[3,30,100,3000,30000,(n+1)*1000+300],{only:true}],
- n=>[`Round ${100*n+46} to the nearest hundred.`,100*n,[10*n,100*(n-1),100*n-50,100*n-10,100*n+40,100*n+50,100*(n+1),100*n+45],{only:true}],
- n=>[`There are ${n+2} bags with 2 pencils in each. How many pencils altogether?`,2*n+4],
- n=>[`Calculate ${4*n+20} ÷ 4.`,n+5]
+// Each of the 30 question slots in the Grade 7 and Grade 8 diagnostic: [difficulty, template].
+// The content comes from the grade before. 0 foundation; 1 routine; 2 multi-step; 3 challenge.
+const testScore=()=>{const m=between(20,80),xs=valuesWithMean(4,m,9);return [`Four test scores have a mean of ${m}. Three scores are ${listOf(xs.slice(1))}. Find the missing score.`,xs[0],[2*m-xs[0],m*4-xs[1]-xs[2]]]};
+const frequencyMean=()=>{const a=between(2,8),b=between(2,8),x=between(3,40),y=between(3,40),c=(a*x+b*y)/(a+b);if(x===y||!Number.isInteger(c))return null;return [`A frequency table lists ${a} values of ${x} and ${b} values of ${y}. Find the mean.`,c,[(x+y)/2,x+y-c]]};
+const originalPrice=()=>{const p=oneOf([10,20,25,30,40,50]),m=between(3,60),k=(100-p)/5;return [x=>`After a ${p}% discount, an item costs ${x(k*m)}. Find the original price.`,20*m,[k*(100+p)/100*m,(k+2)*m,22*m,24*m,30*m].filter(v=>v%m===0),{money:true,min:(k+1)*m,max:60*m}]};
+const surfaceArea=()=>{const [a,b,c]=differentNumbers(3,2,14);return [`A rectangular prism has length ${a} cm, width ${b} cm and height ${c} cm. Find its surface area in cm².`,2*(a*b+b*c+a*c),[a*b+b*c+a*c,a*b*c,2*(a*b+b*c)+a*c,4*(a+b+c)]]};
+const ratioTotal=()=>{const [a,b]=oneOf([[1,2],[2,3],[3,4],[3,5],[2,5]]),m=between(4,40),blue=either();return [`The ratio of red to blue counters is ${a}:${b}. There are ${(a+b)*m} counters. Find the number of ${blue?'blue':'red'} counters.`,(blue?b:a)*m,[(blue?a:b)*m,m,(a+b)*m/2]]};
+const bracketsBothSides=()=>{const x=signed(2,25),c=between(2,5),a=c+between(1,3),b=signed(2,15);return [`Solve ${a}(x ${plus(b)}) = ${c}x ${plus((a-c)*x+a*b)}.`,x,[-x,x+a*b-b,(a-c)*x]]};
+const diagnosticDefinitions={
+ 7:[[0,skill.add],[0,skill.subtract],[0,skill.multiply],[0,skill.divide],[1,skill.timesFirst],[1,skill.brackets],[1,skill.addPower],[1,skill.powerAdd],[0,skill.digitValue],[0,skill.round],
+  [0,skill.half],[0,skill.unitFraction],[1,skill.simplePercent],[1,skill.percent],[2,skill.salePrice],[0,skill.length],[0,skill.mass],[0,skill.area],[1,skill.perimeter],[2,skill.triangleArea],
+  [1,skill.mean],[3,testScore],[0,skill.range],[1,skill.votes],[2,frequencyMean],[0,skill.multiple],[1,skill.remainder],[2,skill.temperature],[1,skill.missing],[3,originalPrice]],
+ 8:[[0,skill.addNegative],[0,skill.subtractNegative],[0,skill.multiplyNegative],[0,skill.divideNegative],[0,skill.solveAdd],[0,skill.solveTimes],[1,skill.solveTwoStep],[1,skill.solveTwoStepMinus],[2,skill.solveBrackets],[2,skill.solveBothSides],
+  [1,skill.substitute],[1,skill.substituteBrackets],[1,skill.likeTermsValue],[2,skill.share],[2,skill.recipe],[1,skill.speed],[1,skill.percent],[1,skill.priceRise],[1,skill.triangleAngle],[1,skill.lineAngle],
+  [3,surfaceArea],[0,skill.circle],[1,skill.prism],[1,skill.mean],[0,skill.median],[0,skill.range],[2,ratioTotal],[1,skill.spinner],[2,skill.outcomes],[3,bracketsBothSides]]
+};
+// Ten templates for each unit: [difficulty, template].
+const unitTemplates={
+ 6:{
+ 1:[[1,skill.mean],[2,skill.totalFromMean],[0,skill.range],[1,skill.votes],[1,skill.howManyMore],
+ [0,()=>{const pets=['Cats','Dogs','Birds','Fish'],xs=differentNumbers(4,3,30),most=either(),c=pets[xs.indexOf(most?Math.max(...xs):Math.min(...xs))];return [`A bar chart shows ${xs[0]} cats, ${xs[1]} dogs, ${xs[2]} birds and ${xs[3]} fish. Which bar is the ${most?'tallest':'shortest'}?`,c,[],{choices:pets}]}],
+ [1,()=>{const xs=differentNumbers(6,2,50);return [`Find the mode of ${listOf(shuffled([...xs,xs[0]]))}.`,xs[0],[],{choices:xs}]}],
+ [2,()=>{const m=between(10,40),xs=valuesWithMean(4,m,8);return [`Four values have mean ${m}. Three are ${listOf(xs.slice(1))}. Find the fourth.`,xs[0],[2*m-xs[0],4*m-xs[1]-xs[2]]]}],
+ [3,()=>{const k=between(3,7),m=between(10,40),c=m+signed(1,5),v=(k+1)*c-k*m;if(v<1)return null;return [`${k} values have mean ${m}. Another value, ${v}, is added. What is the new mean?`,c,[2*m-c,(m+v)/2]]}],
+ [3,()=>{const a=10*between(1,3),b=10*between(1,3),x=between(8,50),y=x+signed(3,15),c=(a*x+b*y)/(a+b);if(a===b||y<1||!Number.isInteger(c))return null;return [`A class of ${a} students has mean ${x}; another class of ${b} has mean ${y}. Find the combined mean.`,c,[(x+y)/2,x+y-c]]}]],
+ 2:[[0,skill.add],[0,skill.subtract],[0,skill.multiply],[0,skill.divide],[1,skill.round],
+ [0,()=>{const digits=differentNumbers(4,0,9),i=between(0,3);if(!digits[0])return null;return [`What is the digit in the ${['thousands','hundreds','tens','ones'][i]} place of ${digits.join('')}?`,digits[i],[],{choices:digits}]}],
+ [1,()=>{const a=between(2,20),b=25*between(1,39);return [`Convert ${a} L and ${b} mL to mL.`,1000*a+b,[1000*(a-1)+b,1000*(a+1)+b,1000*a+b+100,1000*a+b-100]]}],
+ [2,()=>{const h=between(8,14),m=5*between(1,11),c=between(4,55),d=60-m+c;return [`A trip begins at ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} and lasts ${d} minutes. How many minutes after ${String(h+1).padStart(2,'0')}:00 does it end?`,c,[c+10,c-10,d-m],{max:59}]}],
+ [3,()=>{const kg=between(2,5),g=oneOf([20,30,40,50,60,80]),k=between(6,20);return [`A ${kg} kg bag is used to fill ${k} portions of ${g} g. How many grams are left?`,1000*kg-k*g,[1000*kg-(k+5)*g,1000*kg-(k-5)*g,1000*kg-g*k-1000,1000*kg-g*k+1000]]}],
+ [3,()=>{const b=between(6,15),s=between(2,9),c=between(8,50);return [`A shop has ${b*s+c} pencils and packs them into boxes of ${b}. It sells ${s} full boxes. How many pencils remain?`,c,[b*s,c+b,c-b]]}]],
+ 3:[[1,skill.timesFirst],[1,skill.brackets],[0,skill.multiple],[1,skill.remainder],[1,skill.lessThanNegative],
+ [0,()=>{const k=oneOf([3,4,6,7,8,9]),c=k*between(5,30),even=k%2===0,shift=between(0,40);return [`Which of these numbers is divisible by ${k}?`,c,[],{choices:Array.from({length:41},(_,i)=>c+i-shift).filter(x=>x>0&&x%k&&(!even||x%2===0))}]}],
+ [1,()=>{const g=between(4,20),[a,b]=oneOf(PAIRS);return [`Find the greatest common factor of ${g*a} and ${g*b}.`,g,[g/2,2*g,g*(b-a)*2,g/3,3*g]]}],
+ [2,()=>{const a=between(5,40),b=between(2,6),c=between(1,9),d=between(1,12);if(c===d)return null;return [`Calculate ${a} − ${b} × (${c} − ${d}).`,a-b*(c-d),[(a-b)*(c-d),a+b*(c-d),a-b*c-d]]}],
+ [3,()=>{const g=between(3,14),[a,b]=oneOf(PAIRS.filter(([a,b])=>a*b<=30));return [`Two bells ring every ${g*a} and ${g*b} seconds. They ring together now. After how many seconds will they next ring together?`,g*a*b,[g*(a+b),2*g*a*b,g*a*b/2,g*a*(b+1)]]}],
+ [3,()=>{const s=-between(4,30),a=between(3,25),k=between(2,4),b=between(2,12);return [`Start at ${minus(s)}, add ${a}, multiply the result by ${k}, then subtract ${b}. What is the final value?`,k*(s+a)-b,[k*(s-a)-b,s+a*k-b,k*(s+a)+b,-k*(s+a)-b]]}]],
+ 4:[[0,skill.half],[0,skill.unitFraction],[1,skill.simplePercent],[1,skill.percent],[2,skill.salePrice],
+ [0,()=>{const c=oneOf(FRACTIONS),[a,b]=c.split('/'),k=between(3,15);return [`Write ${a*k}/${b*k} in simplest form.`,c,[],{choices:FRACTIONS}]}],
+ [1,()=>{const p=twoDigits(-2,1),c=exact(p/100);return [`Convert ${p}% to a decimal.`,c,[],{row:powersOfTen(c),anyNumber:true}]}],
+ [2,()=>{const p=oneOf([5,10,15,20,25,30,40]),m=between(4,50),k=20+p/5;return [x=>`A price of ${x(20*m)} increases by ${p}%. Find the new price.`,k*m,[(k+1)*m,(k-1)*m,(k+2)*m,(k-2)*m,(20+2*p/5)*m],{money:true,min:21*m,max:40*m}]}],
+ [3,originalPrice],
+ [3,()=>{const a=between(1,5),b=between(1,5),m=between(2,20),up=either(),c=(10+a)*(10-b);return [x=>up?`A price of ${x(100*m)} rises by ${10*a}%, then falls by ${10*b}%. Find the final price.`:`A price of ${x(100*m)} falls by ${10*b}%, then rises by ${10*a}%. Find the final price.`,c*m,[(100+10*a-10*b)*m,(100+10*a)*m,(100-10*b)*m,(10-a)*(10+b)*m,(10-a)*(10-b)*m,(10+a)*(10+b)*m],{money:true,min:20*m}]}]],
+ 5:[[0,skill.area],[1,skill.perimeter],[2,skill.triangleArea],[1,skill.lineAngle],[2,skill.rectangleLength],
+ [0,()=>{const c=between(3,10);return [`How many sides does ${['a triangle','a quadrilateral','a pentagon','a hexagon','a heptagon','an octagon','a nonagon','a decagon'][c-3]} have?`,c,[],{choices:[3,4,5,6,7,8,9,10]}]}],
+ [1,()=>{const a=between(6,84);return [`An angle is ${a}°. Find the angle needed to make 90°.`,90-a,[100-a,80-a,180-a],{max:89}]}],
+ [2,()=>{const a=between(4,20);return [`A square has perimeter ${4*a} cm. Find its area in cm².`,a*a,[(a+1)**2,(a-1)**2,(a+2)**2,(a-2)**2,2*a*a,8*a]]}],
+ [3,()=>{const a=between(8,30),b=between(6,15),s=between(2,5);return [`A rectangle ${a} cm by ${b} cm has a square of side ${s} cm cut out of a corner. Find its remaining area in cm².`,a*b-s*s,[a*b-4*s,a*b-2*s,a*b+s*s,(a-s)*(b-s)]]}],
+ [3,()=>{const c=between(20,85);return [`An isosceles triangle has a vertex angle of ${180-2*c}°. Find each of the two equal angles.`,c,[90-c,c+10,c-10,2*c],{max:89}]}]]
+ },
+ 7:{
+ 1:[[2,skill.share],[2,skill.recipe],[1,skill.speed],[2,ratioTotal],[1,skill.simplePercent],
+ [0,()=>{const c=oneOf(RATIOS),[a,b]=c.split(':'),k=between(2,15);return [`Simplify the ratio ${a*k}:${b*k}.`,c,[],{choices:RATIOS}]}],
+ [1,()=>{const v=between(25,110),t=between(2,6);return [`A car travels at ${v} km/h for ${t} hours. How far does it go in km?`,v*t,[v*(t+1),v*(t-1),v*t+100,v*t-100]]}],
+ [2,()=>{const p=between(3,8),q=between(3,12),k=between(6,30);if(p===q)return null;return [`A recipe for ${p} people needs ${p*k} g of flour. How many grams for ${q} people?`,q*k,[p*k+q-p,(q+1)*k,(q-1)*k,2*q*k]]}],
+ [3,()=>{const [a,b]=oneOf([[1,3],[2,5],[3,5],[3,7],[4,7],[5,8]]),m=between(3,20);return [`Two amounts are in the ratio ${a}:${b}. Their difference is ${(b-a)*m}. Find their total.`,(a+b)*m,[b*m,a*m,(a+b)*(b-a)*m,(a+b+1)*m,(a+b-1)*m]]}],
+ [3,()=>{const s=oneOf([10000,20000,25000,50000]),d=between(3,24);return [`A map scale is 1:${s}. Two points are ${d} cm apart on the map. What is their real distance in metres?`,d*s/100,[d*s/200,d*s/50,(d+1)*s/100,(d-1)*s/100,(d+2)*s/100,(d-2)*s/100]]}]],
+ 2:[[0,skill.countersTotal],[1,skill.spinner],[2,skill.outcomes],[1,skill.remainingOutcomes],[0,skill.fractionOf],
+ [0,()=>{const words=['Impossible','Unlikely','Even chance','Likely','Certain'],c=between(0,4),a=between(6,20),[red,blue]=[[a,0],[a,between(1,2)],[a,a],[between(1,2),a],[0,a]][c];return [`A bag has ${red} red and ${blue} blue counters. How likely is it to pick blue?`,words[c],[],{choices:words}]}],
+ [1,()=>{const c=oneOf(FRACTIONS),[a,b]=c.split('/').map(Number),k=between(2,9);return [`A bag has ${a*k} red and ${(b-a)*k} blue balls. What is the probability of red, in simplest form?`,c,[],{choices:FRACTIONS}]}],
+ [2,()=>{const a=between(4,20);return [`A spinner with ${a} equal sectors is spun twice. How many ordered outcomes are possible?`,a*a,[2*a,a*(a-1),a*(a+1),a*a/2,2*a*a]]}],
+ [3,()=>{const a=between(4,20),b=between(4,20);return [`Two independent spinners have ${a} and ${b} equally likely outcomes, with one red on each. The probability of two reds is 1/k. What is k?`,a*b,[a+b,a*b/2,2*a*b,a*(b-1),b*(a+1)]]}],
+ [3,()=>{const r=between(2,6),b=between(3,18),t=r+b;return [`A bag has ${r} red and ${b} blue counters. Two are taken without replacement. P(both red) = ${r*(r-1)}/k. What is k?`,t*(t-1),[t*t,t*(t+1),(t-1)*(t-2),2*t,t*(t-1)/2]]}]],
+ 3:[[0,skill.solveAdd],[0,skill.solveTimes],[1,skill.solveTwoStep],[1,skill.solveTwoStepMinus],[2,skill.solveBrackets],
+ [0,()=>{const a=between(3,25),b=signed(2,20);return [`Simplify ${a}x ${plus(b)}x. What is the coefficient of x?`,a+b,[a-b,a*b,-a-b]]}],
+ [1,()=>{const a=between(2,9),b=signed(3,20);return [`Expand ${a}(x ${plus(b)}). What is the constant term?`,a*b,[a+b,-a*b,(a+1)*b,(a-1)*b]]}],
+ [2,skill.solveBothSides],[3,bracketsBothSides],
+ [3,()=>{const x=between(3,40),a=between(2,4),b=between(3,30),c=x-b;return [`A number is multiplied by ${a}, then ${b} is added. The result is ${a+1} times the number ${plus(-c)}. Find the number.`.replace(/ ([+−]) (\d+)\. Find/,(_,s,v)=>`, ${s==='+'?'plus':'minus'} ${v}. Find`),b+c,[b-c,b+2*c,x+10,x-10]]}]],
+ 4:[[1,skill.triangleAngle],[1,skill.lineAngle],[0,skill.area],[0,skill.circle],[1,skill.prism],
+ [0,()=>{const k=between(1,10);return [`What is the sum of the interior angles of a polygon with ${k+2} sides, in degrees?`,180*k,[],{choices:[1,2,3,4,5,6,7,8,9,10].map(i=>180*i)}]}],
+ [1,()=>{const r=between(3,30);return [`A circle has radius ${r} cm. Its circumference is kπ cm. Find k.`,2*r,[r*r,4*r,r/2,3*r]]}],
+ [2,()=>{const r=between(2,7),h=between(3,20);return [`A cylinder has radius ${r} cm and height ${h} cm. Find k if volume = kπ cm³.`,r*r*h,[2*r*h,r*h,r*h*h,r*r*(h+1),r*r*(h-1)]]}],
+ [3,()=>{const a=between(6,25),b=between(3,12),h=2*between(1,6);return [`A rectangle ${a} cm by ${b} cm and a triangle of base ${b} cm and height ${h} cm share a side. Find their combined area in cm².`,a*b+b*h/2,[a*b+b*h,a*b,a*b-b*h/2,(a+b)*h]]}],
+ [3,surfaceArea]],
+ 5:[[1,skill.mean],[0,skill.median],[0,skill.range],[1,skill.responses],[1,skill.meanFromSum],
+ [0,()=>{const xs=differentNumbers(6,10,80);return [`Find the mode of ${listOf(shuffled([...xs,xs[0]]))}.`,xs[0],[],{choices:xs}]}],
+ [1,()=>{const low=between(0,250),xs=differentNumbers(4,low+3,low+60),s=[...xs].sort((a,b)=>a-b),c=(s[1]+s[2])/2;if(!Number.isInteger(c))return null;return [`Find the median of ${listOf(xs)}.`,c,[(xs[1]+xs[2])/2,(s[0]+s[3])/2]]}],
+ [2,frequencyMean],
+ [3,()=>{const k=between(4,8),m=between(12,50),c=m+signed(1,5),v=k*m-(k-1)*c;if(v<1)return null;return [`${k} scores have mean ${m}. One score of ${v} is removed. Find the mean of the remaining ${k-1}.`,c,[2*m-c,m-v,(k*m-v)/k]]}],
+ [3,()=>{const a=between(4,20),b=between(4,20),x=between(5,60),y=x+signed(3,20),c=(a*x+b*y)/(a+b);if(a===b||y<1||!Number.isInteger(c))return null;return [`There are ${a} students with mean ${x} and ${b} with mean ${y}. Find the overall mean.`,c,[(x+y)/2,x+y-c]]}]]
+ },
+ 8:{
+ 1:[[2,skill.squares],[1,skill.multiplyPowers],[1,skill.dividePowers],[0,skill.zeroPower],[1,skill.powerOfTen],
+ [0,()=>{const a=between(2,12),b=between(2,12),base=oneOf([2,3,5]);return [`Simplify (${base}^${a})^${b} as ${base}^k. Find k.`,a*b,[a+b,a*(b+1),a*(b-1),a*b/2,2*a*b]]}],
+ [1,()=>{const a=twoDigits(0,2),d=oneOf([10,100,1000,10000]),c=exact(a/d);return [`Calculate ${a} ÷ ${d}.`,c,[],{row:powersOfTen(c)}]}],
+ [2,()=>{const a=between(4,30);return [`Simplify √${a*a}. Find its exact value.`,a,[2*a,a/2,a+10,a-10]]}],
+ [3,()=>{const x=signed(2,25),a=between(2,6),b=between(2,30);return [`Solve −${a}x + ${b} ≤ ${minus(b-a*x)}. What is the smallest integer solution?`,x,[-x,x+1,x-1,a*x,x+b]]}],
+ [3,()=>{const a=between(4,20),b=between(2,9),c=between(2,12),d=between(2,9);return [`Simplify (2^${a} × 2^${b}) ÷ 2^${c} as 2^k. Then multiply the result by 2^${d}. Find the final exponent k.`,a+b-c+d,[a+b+c+d,a+b-c-d,a+b-c,a+b+c-d]]}]],
+ 2:[[2,skill.hypotenuse],[2,skill.shorterSide],[1,skill.translate],[1,skill.reflect],[1,skill.enlarge],
+ [1,()=>{const x=signed(1,20),y=signed(1,20),turn=either(),ask=oneOf(['x','y']);return [turn?`A point (${minus(x)}, ${minus(y)}) is rotated 180° about the origin. Find the new ${ask}-coordinate.`:`A point (${minus(x)}, ${minus(y)}) is reflected in the line y = x. Find the new ${ask}-coordinate.`,turn?(ask==='x'?-x:-y):(ask==='x'?y:x),[],{choices:[x,-x,y,-y]}]}],
+ [1,()=>{const [c,ratio,o,a,h]=oneOf([[0.6,'sin',3,4,5],[0.8,'sin',4,3,5],[0.75,'tan',3,4,5],[0.28,'sin',7,24,25],[0.96,'sin',24,7,25],[0.6,'cos',4,3,5],[0.8,'cos',3,4,5],[0.75,'tan',3,4,5],[0.28,'cos',24,7,25],[0.96,'cos',7,24,25]]),k=between(1,8);return [`A right triangle has opposite side ${o*k}, adjacent side ${a*k} and hypotenuse ${h*k}. Find ${ratio} θ.`,c,[],{choices:[0.28,0.6,0.75,0.8,0.96]}]}],
+ [2,()=>{const r=between(2,7),h=between(3,20);return [`A cylinder has radius ${r} cm and height ${h} cm. Its volume is kπ cm³. Find k.`,r*r*h,[2*r*h,r*h,r*h*h,r*r*(h+1),r*r*(h-1)]]}],
+ [3,()=>{const r=between(2,7),h=between(3,20),v=r*r*h;if(v%3)return null;return [`A cone and cylinder both have radius ${r} cm and height ${h} cm. Their volume difference is kπ cm³. Find k.`,2*v/3,[v/3,v,v/2,4*v/3]]}],
+ [3,()=>{const h=between(4,30),a=3*between(3,20);return [`A cone has a base area of ${a} cm² and a volume of ${a*h/3} cm³. Find its perpendicular height in cm.`,h,[h/3,2*h,h/2,3*h]]}]],
+ 3:[[0,skill.gradient],[0,skill.yIntercept],[1,skill.gradientPoints],[1,skill.systemKnownY],[2,skill.system],
+ [1,()=>{const b=between(2,9),c=signed(2,20),a=between(2,9);return [`Find the y-intercept of ${a}x + ${b}y = ${minus(b*c)}.`,c,[-c,b*c-b,c+a,b*c+b]]}],
+ [1,()=>{const k=oneOf([2,4,5,10]),m=oneOf([k,-k,1/k,-1/k]),c=signed(1,20);return [`Find the gradient of a line perpendicular to y = ${times(m)} ${plus(c)}.`,-1/m,[1/m]]}],
+ [2,()=>{const x=signed(2,25),a=between(2,9);return [`Find the x-intercept of y = ${a}x ${plus(-a*x)}.`,x,[-x,-a*x-a,a*x+a]]}],
+ [3,()=>{const x=signed(2,20),c=between(1,5),a=c+between(1,4),b=signed(2,20);return [`Find the x-coordinate where y = ${times(a)} ${plus(b)} and y = ${times(c)} ${plus((a-c)*x+b)} intersect.`,x,[-x,(a-c)*x,x+b]]}],
+ [3,()=>{const x=signed(2,20),y=signed(2,20),a=between(2,4);return [`Solve the system ${a}x + y = ${minus(a*x+y)}, x − y = ${minus(x-y)}. Find x + y.`,x+y,[x*2+y,y-x,-x-y]]}]],
+ 4:[[1,skill.mean],[0,skill.rangeFromEnds],[1,skill.predict],[1,skill.meanFromSum],[1,skill.gradientPoints],
+ [0,()=>{const words=['Strong positive','Weak positive','Strong negative','Weak negative'],c=between(0,3);return [`In a scatter graph of ${between(10,60)} points, the points ${c%2?'are spread out but tend to':'lie close to a line and'} ${c<2?'rise':'fall'} as x increases. What correlation is this?`,words[c],[],{choices:words}]}],
+ [1,()=>{const m=-between(2,8),x=between(2,12),y=between(5,60),b=y-m*x;return [`A line of best fit is y = ${times(m)} + ${b}. Predict y at x = ${x}.`,y,[b+x+m,b-m*x,y+10,y-10]]}],
+ [2,()=>{const low=between(1,20),high=low+between(10,40),words=['Extrapolation','Interpolation','Outlier','Line of best fit'],c=between(0,3);return [`A data set has x-values from ${low} to ${high}. What is the name for ${[`predicting y at x = ${high+between(3,15)}`,`predicting y at x = ${between(low+2,high-2)}, which is not in the data`,'a point that lies far away from all the others','the straight line that follows the trend of the points'][c]}?`,words[c],[],{choices:words}]}],
+ [3,()=>{const m=between(2,6),b=between(3,30),x=between(2,12),c=signed(1,15);return [`A model is y = ${m}x + ${b}. At x = ${x}, the observed y is ${minus(m*x+b+c)}. Find observed y minus predicted y.`,c,[-c,c+b,m*x-c]]}],
+ [3,()=>{const a=between(3,12),b=between(3,12),x=between(5,60),y=x+signed(3,20),c=(a*x+b*y)/(a+b);if(a===b||y<1||!Number.isInteger(c))return null;return [`A group of ${a} students has mean ${x} and another ${b} has mean ${y}. Find their combined mean.`,c,[(x+y)/2,x+y-c]]}]]
+ }
+};
+
+// The Grade 6 diagnostic: 10 number questions, 10 harder ones and 10 on vocabulary.
+const nameOfAnswer=()=>{const words=['sum','difference','product','quotient'],i=between(0,3),a=between(2,12),b=between(2,12);return [`What is the name for the answer to ${[`${a+b} + ${b}`,`${a+b} − ${b}`,`${a} × ${b}`,`${a*b} ÷ ${b}`][i]}?`,words[i],[],{choices:words}]};
+const operationWord=()=>{const words=['addition','subtraction','multiplication','division'],i=between(0,3),a=between(12,60),b=between(2,9);return [oneOf([[`Which operation finds the total of ${a} apples and ${b} apples?`,`Which operation do you use to put ${a} and ${b} together?`],[`Which operation finds how many more ${a} is than ${b}?`,`Which operation finds what is left when ${b} is taken from ${a}?`],[`Which operation finds the total in ${b} bags of ${a} apples?`,`Which operation finds ${b} equal groups of ${a}?`],[`Which operation shares ${a*b} apples equally between ${b} people?`,`Which operation finds how many groups of ${b} are in ${a*b}?`]][i]),words[i],[],{choices:words}]};
+const shapeWord=()=>{const words=['perimeter','area','volume','diameter'],i=between(0,3),a=between(3,30);return [[`A rectangle is ${a} cm long. What word describes the distance around it?`,`A rectangle is ${a} cm long. What word describes the space inside it?`,`A box is ${a} cm tall. What word describes the space inside it?`,`A circle is ${a} cm wide. What word describes the distance across it through the centre?`][i],words[i],[],{choices:words}]};
+const elementaryTemplates=[
+ [0,skill.add],[0,skill.subtract],[0,skill.multiply],[0,skill.divide],[1,skill.area],[1,skill.perimeter],[0,skill.digitValue],[1,skill.round],
+ [1,()=>{const a=between(5,60),b=between(2,9);return [`There are ${a} bags with ${b} pencils in each. How many pencils altogether?`,a*b,[a+b,a*(b-1),a*(b+1)]]}],
+ [0,skill.missing],[1,skill.digitValue],[1,skill.round],
+ [1,()=>{const b=between(8,60),c=between(10,90);return [`A shop has ${b+c} pencils and gives away ${b}. How many are left?`,c,[2*b+c,c+10,c-10]]}],
+ [1,()=>{const c=between(6,30),b=between(6,60),a=b+between(5,60);return [`Find ${a} − ${b} + ${c}.`,a-b+c,[a-b-c,a+b-c,a-b+c-10,a-b+c+10]]}],
+ [2,skill.perimeter],
+ [2,()=>{const w=between(3,9),l=w+between(2,40);return [`A rectangle has area ${w*l} cm² and width ${w} cm. Find its length in cm.`,l,[2*l,l/2,l+10,l-10]]}],
+ [2,()=>{const a=between(6,40),b=between(4,12),u=between(5,40);if(a*b-u<5)return null;return [`There are ${a} boxes of ${b} pens. After ${u} pens are used, how many remain?`,a*b-u,[a*b,a*b+u,(a-1)*b-u,(a+1)*b-u]]}],
+ [2,()=>{const [place,name]=oneOf([[10,'ten'],[100,'hundred'],[1000,'thousand']]),c=between(3,60)*place,h=place/2,small=either();return [`A whole number is rounded to the nearest ${name} and becomes ${c}. What is the ${small?'smallest':'largest'} it could be?`,small?c-h:c+h-1,[c-h,c+h-1,c-h-place,c+h-1-place,c-h+place,c+h-1+place]]}],
+ [3,()=>{const s=between(3,12),a=between(4,25),b=between(3,15);return [`Two rectangles share a side of length ${s} cm. Their other side lengths are ${a} cm and ${b} cm. Find the area of the combined rectangle in cm².`,s*(a+b),[s*a+b,s*a*b,s+a+b,s*(a+b+1),s*(a+b-1)]]}],
+ [3,()=>{const w=between(3,12),l=w+between(2,25);return [`A rectangle is ${w} cm wide and has perimeter ${2*(w+l)} cm. Find its area in cm².`,w*l,[w*(2*l+w),w*(w+l),w*(l+1),w*(l-1)]]}],
+ ...[1,2,3,4].map(()=>[0,nameOfAnswer]),...[1,2,3,4].map(()=>[0,operationWord]),...[1,2].map(()=>[0,shapeWord])
 ];
-const elementaryVocabulary=[
- n=>[`What is the name for the answer to ${n}+2?`,'sum',['sum','difference','product','quotient']],
- n=>[`What is the name for the answer to ${n+3}−2?`,'difference',['difference','sum','product','quotient']],
- n=>[`What is the name for the answer to ${n}×2?`,'product',['product','sum','difference','quotient']],
- n=>[`What is the name for the answer to ${2*n}÷2?`,'quotient',['quotient','sum','difference','product']],
- n=>[`In ${n}+2, which word describes the operation?`,'addition',['addition','subtraction','multiplication','division']],
- n=>[`In ${n+3}−2, which word describes the operation?`,'subtraction',['subtraction','addition','multiplication','division']],
- n=>[`In ${n}×2, which word describes the operation?`,'multiplication',['multiplication','addition','subtraction','division']],
- n=>[`In ${2*n}÷2, which word describes the operation?`,'division',['division','addition','subtraction','multiplication']],
- n=>[`A rectangle is ${n+2} cm long. What word describes the distance around it?`,'perimeter',['perimeter','area','volume','mass']],
- n=>[`A rectangle is ${n+2} cm long. What word describes the space inside it?`,'area',['area','perimeter','length','mass']]
-];
-// Numbers, fractions such as 1/2 and ratios such as 3:5 can be put in order. Words give NaN.
-const answerSize=x=>{if(typeof x==='number')return x;const [a,b=1]=String(x).split(/[/:]/).map(Number);return a/b};
-// Likely mistakes made from the numbers in the question: wrong operation, stopping early, doubling, halving or a small slip.
-const numberMistakes=(question,correct,{min,max=Infinity})=>{
- const nums=(question.replace(/,(?=\d{3})/g,'').match(/\d+(\.\d+)?/g)||[]).map(Number).slice(0,4),pairs=nums.flatMap((a,i)=>nums.slice(i+1).flatMap(b=>[a+b,a-b,b-a,a*b,a/b,b/a])),size=Math.abs(correct);
- const negatives=correct<0||/−\d|\(−|[Ss]olve|coordinate|gradient|intercept|intersect|boundary|10\^k|predicted/.test(question),lowest=min??(negatives?-Infinity:1);
- let step=1;while(correct&&correct%(step*10)===0)step*=10;
- const allowed=x=>Number.isInteger(x)&&x>=lowest&&x<=max;
- return [[...nums,...pairs,correct*2,correct/2,negatives?-correct:correct*2,...nums.filter(x=>x<=12).flatMap(x=>[correct+x,correct-x])].filter(x=>allowed(x)&&(size<10?Math.abs(x)<=Math.max(size*4,...nums):Math.abs(x)>=size/4&&Math.abs(x)<=size*4)),
-  [1,2,3,4,5].flatMap(i=>[correct-i*step,correct+i*step]).filter(allowed),[1,2,3].flatMap(i=>[correct-i,correct+i]).filter(allowed)]};
-// Returns three wrong choices with exactly `below` of them smaller than the correct answer, or null if that is not possible.
-const wrongChoices=(question,correct,mistakes,limits,below)=>{
- const target=answerSize(correct),lists=[mistakes.filter(x=>answerSize(x)>=(limits.min??-Infinity)&&answerSize(x)<=(limits.max??Infinity)),...(limits.only||limits.money?[]:numberMistakes(question,correct,limits))];
- const picked=[],sizes=new Set([target.toFixed(8)]);let low=below,high=3-below;
- for(const list of lists)for(const x of shuffled(list)){const size=answerSize(x),key=size.toFixed(8);if(sizes.has(key))continue;
-  if(size<target?low>0:high>0){size<target?low--:high--;sizes.add(key);picked.push(x)}}
- return low||high?null:picked};
-// Chooses at random whether the correct answer is the smallest, second, third or largest choice,
-// then finds a version of the question (n) that allows it.
-const makeQuestion=(make,versions,d=0)=>{
- const finish=([ask,correct,,limits={}],wrong)=>{let write=x=>String(typeof x==='number'?Number(x.toFixed(8)):x),question=ask;
+
+// ===== Answer choices =====
+// The aim: nothing about the four choices shows which one is right. The choices are picked first, and only then
+// is one of them picked at random to be the right answer, with a question that has that answer.
+const numbersIn=text=>(text.replace(/,(?=\d{3})/g,'').match(/\d+(\.\d+)?/g)||[]).map(Number);
+const questionBanks=new Map();
+// Makes many questions from one template and groups them by their answer.
+const questionBank=make=>{
+ if(!questionBanks.has(make)){const bank=new Map();for(let i=0,tries=0;i<2000&&tries<20000;tries++){const made=make();if(!made)continue;i++;if(!bank.has(made[1]))bank.set(made[1],[]);bank.get(made[1]).push(made)}
+  questionBanks.set(make,bank)}
+ return questionBanks.get(make)};
+// All four choices make sense for this question, and none of them is just a number copied from it.
+const fits=([ask,,,{min=-Infinity,max=Infinity,anyNumber}={}],choices)=>choices.every(x=>x>=min&&x<=max)&&(anyNumber||typeof ask==='function'||!numbersIn(ask).some(x=>choices.includes(x)||choices.includes(-x)));
+const pickChoices=(make,used)=>{
+ const bank=questionBank(make),answers=[...bank.keys()],all=[...bank.values()].flat();
+ for(let i=0;i<20000;i++){const [,start,mistakes,limits={}]=oneOf(all),possible=xs=>shuffled([...new Set(xs)]).filter(x=>x!==start&&bank.has(x));
+  // Choices of a similar size, so that none can be ruled out at a glance.
+  let choices;
+  if(limits.row){const at=limits.row.indexOf(start)-between(0,3);choices=limits.row.slice(Math.max(at,0),at+4)}
+  else{const reach=Math.max(Math.abs(start)*.35,6),near=x=>Math.abs(x-start)<=reach||Math.abs(x+start)<=2;
+   choices=[...new Set([start,...possible(mistakes.filter(near)).slice(0,2),...possible([1,2,3,5,10,20].flatMap(k=>[start-k,start+k]).filter(near)).slice(0,1),...possible(answers.filter(near))])].slice(0,4)}
+  if(choices.length!==4||!choices.every(x=>bank.has(x)))continue;
+  // Every choice must be able to be the right answer. Otherwise it could be ruled out.
+  const questions=choices.map(x=>bank.get(x).filter(made=>!used.has(made)&&fits(made,choices)));if(questions.some(x=>!x.length))continue;
+  const right=between(0,3),likely=made=>made[2].filter(x=>choices.includes(x)).length,ready=shuffled(questions[right]).sort((a,b)=>likely(b)-likely(a));
+  used.add(ready[0]);return [ready[0],choices]}
+};
+// `used` stops a quiz from repeating a question.
+const makeQuestion=([d,make],used=new Set())=>{
+ for(let i=0;i<5000;i++){let made=make(),choices;if(!made)continue;
+  const list=made[3]?.choices;
+  // A fixed list, where every item is equally likely to be the right answer.
+  if(list){choices=[made[1],...shuffled([...new Set(list)].filter(x=>x!==made[1])).slice(0,3)];if(choices.length<4)continue}
+  else{const picked=pickChoices(make,used);if(!picked)return;[made,choices]=picked}
+  const [ask,correct,,limits={}]=made;let write=limits.write||minus,question=ask;
   if(limits.money){const [currency,name]=nextCurrency();write=currency;question=ask(x=>currency(x)+name)}
-  const answer=write(correct),options=shuffled([answer,...wrong.map(write)]);return [question,options,options.indexOf(answer),`The correct answer is ${answer}.`,d]};
- for(const below of shuffled([0,1,2,3]))for(const n of shuffled(versions)){const result=make(n),[question,correct,mistakes=[],limits={}]=result;
-  if(Number.isNaN(answerSize(correct)))return finish(result,mistakes.filter(x=>x!==correct));
-  const wrong=wrongChoices(question,correct,mistakes,limits,below);if(wrong)return finish(result,wrong)}
+  if(used.has(question))continue;used.add(question);
+  const answer=write(correct),options=shuffled(choices).map(write);
+  return [question,options,options.indexOf(answer),`The correct answer is ${answer}.`,d]}
 };
-const versionsTo=max=>Array.from({length:max},(_,i)=>i+1);
 const inDifficultyOrder=qs=>shuffled(qs).sort((a,b)=>a[4]-b[4]);
-const generateNewDiagnostic=g=>{
- if(+g===6){const numeric=elementaryNumbers.map((f,i)=>makeQuestion(f,versionsTo(100),elementaryLevel[i])),more=elementaryChallenge.map(([d,f])=>makeQuestion(f,versionsTo(100),d)),vocab=elementaryVocabulary.map(f=>makeQuestion(f,versionsTo(100),0));return inDifficultyOrder([...numeric,...more,...vocab])}
- return inDifficultyOrder(diagnosticDefinitions[+g-1].map((f,i)=>{const newItem=diagnosticChallenge[g]?.[i];return makeQuestion(newItem?newItem[1]:f,versionsTo(100),newItem?newItem[0]:diagLevels[+g-1][i])}));
-};
-const bankTemplates=(g,u)=>[...unitDefinitions[g][u].map((f,i)=>[unitBaseLevels[g][u][i],f]),...unitExpansion[g][u]];
-const generateUnitQuiz=(g,u)=>inDifficultyOrder(bankTemplates(g,u).flatMap(([d,f])=>{const versions=shuffled(versionsTo(20));return [versions.slice(0,10),versions.slice(10)].map(half=>makeQuestion(f,half,d))}));
+const makeQuiz=templates=>{const used=new Set();return inDifficultyOrder(templates.map(t=>makeQuestion(t,used)))};
+const generateNewDiagnostic=g=>makeQuiz(+g===6?elementaryTemplates:diagnosticDefinitions[g]);
+const generateUnitQuiz=(g,u)=>makeQuiz([...unitTemplates[g][u],...unitTemplates[g][u]]);
 
 // ===== Diagnostic test questions: edit freely. a = index of the correct option (0 = first). =====
 const QUIZ={
