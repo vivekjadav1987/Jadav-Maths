@@ -518,6 +518,7 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 .site-topic{padding:10px 0;border-top:1px solid var(--line)}.site-topic>div{display:flex;gap:8px;align-items:center}.site-topic>div>input{flex:1;min-width:0}.site-topic>.site-text{display:block;margin-top:8px}.site-topic .num{flex:none;width:1.6em;color:var(--soft)}
 .site-form input,.site-form textarea,.site-form select{font:inherit;width:100%;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.site-form textarea{resize:vertical}
 .site-form label{display:grid;gap:5px;font-size:.85rem;font-weight:600}.site-form label>*{font-weight:400;font-size:.95rem}.site-form :is(input,textarea,select):focus{outline:2px solid var(--lav);outline-offset:1px}
+.site-part{border-top:1px solid var(--line)}.site-part>summary{margin:0;padding:12px 0}.site-part>.stack{padding-bottom:18px}.site-tip{font-size:.9rem;color:var(--soft);margin:12px 0}.site-add{display:flex;gap:8px;align-items:end;margin:12px 0}.site-add label{flex:1}.site-form .site-check{display:flex;gap:8px;align-items:center}.site-form .site-check input{width:auto}
 .site-form h3{font-size:1.05rem;margin:20px 0 6px}.site-form .stack{display:grid;gap:14px}.site-form summary{cursor:pointer;font-weight:600;margin:20px 0 12px}
 .site-bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:12px 0 4px;margin-top:20px}.site-bar span{flex:1 1 100%;color:var(--lav);font-size:.9rem;min-height:1.3em}
 @media(max-width:900px){.site-event{grid-template-columns:1fr 1fr}.site-event>:first-child{grid-column:1/-1}}
@@ -1373,7 +1374,7 @@ let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  };
  const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'}).formatToParts(new Date());return ['year','month','day'].map(t=>p.find(x=>x.type===t).value).join('-')};
  const updateNews=()=>{const items=active(state.news).map(x=>x.title);for(const g of [6,7,8])for(const a of dataFor(g).assessments){if(a.date>=today())items.push(`Grade ${g}: ${a.title} — ${dateLabel(a.date)}`)}const el=document.querySelector('.newstrack');if(el)el.textContent=items.join('   •   ')||'Class announcements and upcoming assessment dates will appear here.'};
-let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',logins:'Student logins',password:'Teacher password'}
+let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:'Criteria practice',words:'Vocabulary',commands:'Command words',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',logins:'Student logins',password:'Teacher password'}
  const units=()=>G[grade].units.map(([title],i)=>[i+1,`Unit ${i+1} · ${title}`])
  addEventListener('beforeunload',e=>{if(dirty||drafts.size){e.preventDefault();e.returnValue=true}})
  
@@ -1525,6 +1526,40 @@ $('adminReset').onclick=async()=>{
  for(const [n,t] of Object.entries(d.headings))if(out.tabs[n]&&t.trim())out.headings[n]=t.trim()
  return Object.keys(out.tabs).length+Object.keys(out.headings).length?out:null}
  },
+ practice:{
+ full(v,o){
+ const edits=v||[],built=o.tasks.map(t=>({...t,...edits.find(e=>e.id===t.id)}))
+ // Every criterion has its lines, so that changing the criteria of a task shows the right ones.
+ return clone([...built,...edits.filter(e=>!o.tasks.some(t=>t.id===e.id))]).map(t=>({...t,checks:{...clone(o.checks),...t.checks}}))
+ },
+ changes(d,o){
+ const out=d.map(t=>{
+ const b=o.tasks.find(b=>b.id===t.id),e={id:t.id},checks=Object.fromEntries([...t.criteria].filter(k=>!same(t.checks[k],b?.checks?.[k]||o.checks[k])).map(k=>[k,t.checks[k]]))
+ for(const k of ['title','criteria','task','hints','answer']){const v=typeof t[k]==='string'?t[k].trim():t[k];if(!b||!same(v,b[k]))e[k]=v}
+ if(Object.keys(checks).length)e.checks=checks
+ if(t.hidden)e.hidden=true
+ return e
+ }).filter(e=>Object.keys(e).length>1)
+ return out.length?out:null
+ }
+ },
+ words:{
+ full:(v,o)=>({meanings:{...clone(o.words),...clone(v?.meanings||{})},units:Object.fromEntries(Object.entries(o.vocabulary).map(([k,built])=>{const {added=[],removed=[],plain=[]}=v?.units?.[k]||{};return [k,{words:[...built.filter(t=>!removed.includes(t)),...added],plain:[...plain]}]}))}),
+ changes(d,o){
+ const units={},used=new Set()
+ for(const [k,built] of Object.entries(o.vocabulary)){
+ const {words,plain}=d.units[k],u={added:words.filter(t=>!built.includes(t)),removed:built.filter(t=>!words.includes(t)),plain:plain.filter(t=>words.includes(t))}
+ words.forEach(t=>used.add(t));for(const n in u)if(!u[n].length)delete u[n]
+ if(Object.keys(u).length)units[k]=u
+ }
+ const meanings=Object.fromEntries(Object.entries(d.meanings).map(([t,m])=>[t,m.map(x=>x.trim())]).filter(([t,m])=>o.words[t]?!same(m,o.words[t]):used.has(t)))
+ return Object.keys(units).length+Object.keys(meanings).length?{meanings,units}:null
+ }
+ },
+ commands:{
+ full:(v,o)=>({...clone(o),...clone(v||{})}),
+ changes(d,o){const out=Object.fromEntries(Object.entries(d).map(([w,c])=>[w,{names:c.names.map(x=>x.trim()),texts:c.texts.map(x=>x.trim())}]).filter(([w,c])=>!same(c,o[w])));return Object.keys(out).length?out:null}
+ },
  calendar:{full:(v,o)=>clone(v||o),changes:(d,o)=>{const out=d.map(e=>({...e,title:e.title.trim(),place:e.place.trim()}));return same(out,o)?null:out}},
  unit:{
  full(v,o){
@@ -1540,8 +1575,8 @@ $('adminReset').onclick=async()=>{
  }
  }
  }
- const viewOf=key=>views[key.startsWith('unit-')?'unit':key]
- const originalOf=key=>key==='names'?{tabs:site.defaults.tabs,headings:site.defaults.headings}:key==='calendar'?site.defaults.calendar:site.defaults.units[key.slice(5)]
+ const viewOf=key=>views[key.split('-')[0]]
+ const originalOf=key=>key==='words'?site.defaults:key==='commands'?site.defaults.commands:key.startsWith('practice-')?{tasks:site.defaults.practice[key.slice(9)]||[],checks:site.defaults.checks[key[9]]}:key==='names'?{tabs:site.defaults.tabs,headings:site.defaults.headings}:key==='calendar'?site.defaults.calendar:site.defaults.units[key.slice(5)]
  // Draws one editing screen. body(d) is its form; bind(d,redraw) connects the parts that add, move or remove rows.
  const siteEditor=(key,title,tools,address,body,bind)=>{
  if(!site){
@@ -1574,10 +1609,13 @@ $('adminReset').onclick=async()=>{
  $('siteOriginal').onclick=()=>{if(!confirm('Go back to the original? Your changes here will be removed.'))return
  if(saved.value)send({value:null});else{drafts.delete(key);render()}}
  }
- const field=(label,path,value,{rows,list,max=300,placeholder='',required}={})=>`<label>${label}${rows?`<textarea rows="${rows}" data-path="${path}" ${list?'data-lines':''}>${esc(list?value.join('\n'):value)}</textarea>`:`<input type="text" data-path="${path}" value="${esc(value)}" maxlength="${max}" placeholder="${esc(placeholder)}" ${required?'required':''}>`}</label>`
+ const field=(label,path,value,{rows,list,max=300,placeholder='',required}={})=>`<label>${label}${rows?`<textarea rows="${rows}" data-path="${esc(path)}" ${list?'data-lines':''} ${required?'required':''}>${esc(list?value.join('\n'):value)}</textarea>`:`<input type="text" data-path="${path}" value="${esc(value)}" maxlength="${max}" placeholder="${esc(placeholder)}" ${required?'required':''}>`}</label>`
+ // Grade and unit choice above a screen that edits one unit.
+ const unitPicker=u=>`<div class="admin-lesson-tools"><label for="siteGrade">Grade</label><select id="siteGrade" style="flex:none">${[6,7,8].map(g=>`<option ${g===grade?'selected':''}>${g}</option>`).join('')}</select><label for="siteUnit">Unit</label><select id="siteUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`
+ const bindPicker=()=>{const g=$('siteGrade'),n=$('siteUnit'),go=()=>{openRows.clear();openParts.clear();render()};if(g)g.onchange=()=>{grade=+g.value;go()};if(n)n.onchange=()=>{unitByGrade[grade]=+n.value;go()}}
  const unitEditor=()=>{
  const u=unitByGrade[grade]||1
- siteEditor('unit-'+grade+'-'+u,'Unit overviews',`<div class="admin-lesson-tools"><label for="siteGrade">Grade</label><select id="siteGrade" style="flex:none">${[6,7,8].map(g=>`<option ${g===grade?'selected':''}>${g}</option>`).join('')}</select><label for="siteUnit">Unit</label><select id="siteUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`,'grade-'+grade+'-unit-'+u,
+ siteEditor('unit-'+grade+'-'+u,'Unit overviews',unitPicker(u),'grade-'+grade+'-unit-'+u,
  d=>{const shown=d.topics.filter(t=>!t.hidden),removed=d.topics.filter(t=>t.hidden)
  return `<div class="stack">${field('Unit name','title',d.title,{max:150,required:true})}${field('Assessments (one per line)','assess',d.assess,{rows:3,list:true})}${field('Overview','summary',d.summary,{rows:5})}</div>
  <h3>Topics</h3>${shown.map((t,i)=>{const at='topics.'+d.topics.indexOf(t);return `<div class="site-topic"><div><span class="num">${i+1}</span><input type="text" data-path="${at}.title" value="${esc(t.title)}" maxlength="150" aria-label="Topic ${i+1}" required><button type="button" class="admin-btn" data-move="${t.n}" data-by="-1" aria-label="Move topic ${i+1} up" ${i?'':'disabled'}>↑</button><button type="button" class="admin-btn" data-move="${t.n}" data-by="1" aria-label="Move topic ${i+1} down" ${i<shown.length-1?'':'disabled'}>↓</button><button type="button" class="admin-btn danger" data-remove="${t.n}" aria-label="Remove topic ${i+1}">Remove</button></div>${t.n>100?`<div class="site-text">${field('Explanation',at+'.text',t.text||'',{rows:5})}</div>`:''}</div>`}).join('')}
@@ -1592,9 +1630,66 @@ $('adminReset').onclick=async()=>{
  for(const b of form.querySelectorAll('[data-remove]'))b.onclick=()=>{const t=topic(b.dataset.remove);if(t.n>100&&!t.title.trim()&&!t.text?.trim())d.topics.splice(d.topics.indexOf(t),1);else t.hidden=true;redraw()}
  for(const b of form.querySelectorAll('[data-back]'))b.onclick=()=>{delete topic(b.dataset.back).hidden;redraw()}
  })
- const g=$('siteGrade'),n=$('siteUnit');if(g)g.onchange=()=>{grade=+g.value;openRows.clear();render()};if(n)n.onchange=()=>{unitByGrade[grade]=+n.value;openRows.clear();render()}
+ bindPicker()
  }
  let moreOpen=false
+ // Parts that are open stay open when a screen is drawn again.
+ const openParts=new Set()
+ const part=(id,title,body)=>`<details class="site-part" data-part="${esc(id)}" ${openParts.has(id)?'open':''}><summary>${esc(title)}</summary><div class="stack">${body}</div></details>`
+ const bindParts=form=>{for(const el of form.querySelectorAll('[data-part]'))el.ontoggle=()=>openParts[el.open?'add':'delete'](el.dataset.part)}
+ // Opens closed parts first, so that the browser can show which box is empty.
+ const openInvalid=form=>form.addEventListener('invalid',e=>{const el=e.target.closest('details');if(el)el.open=true},true)
+ const languageNames=['Japanese','Korean','Chinese']
+ const practiceEditor=()=>{
+ const u=unitByGrade[grade]||1,key='practice-'+grade+'-'+u
+ siteEditor(key,'Criteria practice',unitPicker(u),'grade-'+grade+'-unit-'+u,
+ d=>{const shown=d.filter(t=>!t.hidden),removed=d.filter(t=>t.hidden)
+ return `<p class="site-tip">Each line is a new paragraph. To make a command word tappable, write it like [[verify]]. Lines that start with | make a table. Keep a line such as [picture: pond] to keep the drawing.</p>
+ ${shown.map(t=>{const at=d.indexOf(t);return part(t.id,t.title||'New task',`${field('Task name',at+'.title',t.title,{max:150,required:true})}<label>Criteria<select data-path="${at}.criteria" data-redraw>${['B','C','D','BC','CD','BCD'].map(c=>`<option value="${c}" ${c===t.criteria?'selected':''}>${[...c].join(' and ')}</option>`).join('')}</select></label>${field('Task',at+'.task',t.task,{rows:7,required:true})}${field('Hints (one per line)',at+'.hints',t.hints,{rows:3,list:true})}${[...t.criteria].map(k=>field('Check my work, Criterion '+k+' (one per line)',at+'.checks.'+k,t.checks[k],{rows:4,list:true})).join('')}${field('Example answer',at+'.answer',t.answer,{rows:10})}<div><button type="button" class="admin-btn danger" data-remove="${t.id}">Remove task</button></div>`)}).join('')||'<p>This unit has no tasks.</p>'}
+ <button type="button" class="admin-btn" id="addTask" style="margin-top:12px">+ Add task</button>
+ ${removed.length?`<h3>Removed tasks</h3>${removed.map(t=>`<div class="site-topic"><div><span style="flex:1">${esc(t.title||'New task')}</span><button type="button" class="admin-btn" data-back="${t.id}">Put back</button></div></div>`).join('')}`:''}`},
+ (d,redraw,form)=>{
+ bindParts(form);openInvalid(form)
+ const task=id=>d.find(t=>t.id===id)
+ for(const el of form.querySelectorAll('[data-redraw]'))el.onchange=redraw
+ $('addTask').onclick=()=>{const id='x'+(Math.max(0,...d.map(t=>/^x\d+$/.test(t.id)?+t.id.slice(1):0))+1);d.push({id,title:'',criteria:'B',task:'',hints:[],answer:'',checks:clone(site.defaults.checks[grade])});openParts.add(id);redraw();$('siteForm').querySelector(`[data-path="${d.length-1}.title"]`).focus()}
+ for(const b of form.querySelectorAll('[data-remove]'))b.onclick=()=>{const t=task(b.dataset.remove);if(t.id[0]==='x'&&!t.title.trim()&&!t.task.trim())d.splice(d.indexOf(t),1);else t.hidden=true;redraw()}
+ for(const b of form.querySelectorAll('[data-back]'))b.onclick=()=>{delete task(b.dataset.back).hidden;redraw()}
+ })
+ bindPicker()
+ }
+ const wordEditor=()=>{
+ const u=unitByGrade[grade]||1,k=grade+'-'+u
+ siteEditor('words','Vocabulary',unitPicker(u),'grade-'+grade+'-unit-'+u+'-vocab',
+ d=>{const unit=d.units[k]
+ return `<p class="site-tip">A meaning is shared by every unit that uses the word.</p>
+ <div class="site-add"><label>Add a word<input type="text" id="newWord" list="allWords" maxlength="80"></label><datalist id="allWords">${Object.keys(d.meanings).filter(t=>!unit.words.includes(t)).map(t=>`<option value="${esc(t)}">`).join('')}</datalist><button type="button" class="admin-btn" id="addWord">Add</button></div>
+ ${[...unit.words].sort((a,b)=>a.localeCompare(b)).map(t=>part(t,t,`${field('Meaning','meanings.'+t+'.0',d.meanings[t][0],{rows:2,required:true})}${languageNames.map((n,i)=>field(n,'meanings.'+t+'.'+(i+1),d.meanings[t][i+1],{rows:2})).join('')}<label class="site-check"><input type="checkbox" data-mark="${esc(t)}" ${unit.plain.includes(t)?'':'checked'}>Underline this word in the topics</label><div><button type="button" class="admin-btn danger" data-remove="${esc(t)}">Remove from this unit</button></div>`)).join('')}`},
+ (d,redraw,form)=>{
+ bindParts(form);openInvalid(form);const unit=d.units[k]
+ const add=()=>{const typed=$('newWord').value.trim(),t=Object.keys(d.meanings).find(x=>x.toLowerCase()===typed.toLowerCase())||typed
+ if(!t)return
+ if(/[._]/.test(t)){$('siteNote').textContent='A word cannot have a full stop or an underscore.';return}
+ if(!unit.words.includes(t))unit.words.push(t);d.meanings[t]??=['','','',''];openParts.add(t);redraw();$('siteForm').querySelector(`[data-path="${CSS.escape('meanings.'+t+'.0')}"]`)?.focus()}
+ $('addWord').onclick=add;$('newWord').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}}
+ for(const c of form.querySelectorAll('[data-mark]'))c.onchange=()=>{unit.plain=unit.plain.filter(t=>t!==c.dataset.mark);if(!c.checked)unit.plain.push(c.dataset.mark);redraw()}
+ for(const b of form.querySelectorAll('[data-remove]'))b.onclick=()=>{unit.words.splice(unit.words.indexOf(b.dataset.remove),1);redraw()}
+ })
+ bindPicker()
+ }
+ const commandEditor=()=>siteEditor('commands','Command words','','rubric',
+ d=>`<p class="site-tip">Students see these when they tap a command word in the rubric or in a practice task. Aim for about 50 words, with an example.</p>
+ <div class="site-add"><label>Add a command word<input type="text" id="newWord" maxlength="80"></label><button type="button" class="admin-btn" id="addWord">Add</button></div>
+ ${Object.keys(d).sort((a,b)=>a.localeCompare(b)).map(w=>part(w,w,`${field('Explanation',w+'.texts.0',d[w].texts[0],{rows:5,required:true})}${languageNames.map((n,i)=>field('The word in '+n,w+'.names.'+i,d[w].names[i],{max:80})+field('Explanation in '+n,w+'.texts.'+(i+1),d[w].texts[i+1],{rows:5})).join('')}${site.defaults.commands[w]?'':`<div><button type="button" class="admin-btn danger" data-remove="${esc(w)}">Delete</button></div>`}`)).join('')}`,
+ (d,redraw,form)=>{
+ bindParts(form);openInvalid(form)
+ const add=()=>{const typed=$('newWord').value.trim();if(!typed)return
+ if(/[._]/.test(typed)){$('siteNote').textContent='A word cannot have a full stop or an underscore.';return}
+ const w=Object.keys(d).find(x=>x.toLowerCase()===typed.toLowerCase())||typed[0].toUpperCase()+typed.slice(1)
+ d[w]??={names:['','',''],texts:['','','','']};openParts.add(w);redraw();$('siteForm').querySelector(`[data-path="${CSS.escape(w+'.texts.0')}"]`)?.focus()}
+ $('addWord').onclick=add;$('newWord').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}}
+ for(const b of form.querySelectorAll('[data-remove]'))b.onclick=()=>{delete d[b.dataset.remove];redraw()}
+ })
  const calendarEditor=()=>siteEditor('calendar','Competition calendar','','calendar',
  d=>d.map((e,i)=>`<div class="site-event">${field('Competition',i+'.title',e.title,{max:150,required:true})}<label>Date<input type="date" data-path="${i}.date" value="${esc(e.date)}"></label>${field('Place',i+'.place',e.place,{max:200})}<label>Status<select data-path="${i}.status">${['Tentative','Confirmed'].map(s=>`<option ${s===e.status?'selected':''}>${s}</option>`).join('')}</select></label><button type="button" class="admin-btn danger" data-drop="${i}">Delete</button></div>`).join('')+'<button type="button" class="admin-btn" id="addEvent" style="margin-top:12px">+ Add competition</button>',
  (d,redraw,form)=>{
@@ -1634,7 +1729,7 @@ $('adminReset').onclick=async()=>{
  }
  show()
  }
-const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,calendar:calendarEditor,names:nameEditor,files:fileList,logins:loginList,password:passwordForm})[tab]()}
+const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,practice:practiceEditor,words:wordEditor,commands:commandEditor,calendar:calendarEditor,names:nameEditor,files:fileList,logins:loginList,password:passwordForm})[tab]()}
 
 
 

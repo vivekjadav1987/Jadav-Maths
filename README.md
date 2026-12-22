@@ -6,10 +6,12 @@ The student page in index.html reads published lesson data from the Cloudflare l
 Use the Cloudflare Access protected dashboard to edit lessons and HTTPS links. Select the grade and unit, edit the lesson, choose visibility and optionally set Last Lesson. Save and wait for confirmation before refreshing the student page.
 
 ## Site content
-Unit overviews, the competition calendar, tab names and headings are edited in the dashboard, with no publishing. index.html holds the original content; the Worker stores only the differences (site table, lessons/site.js), sends them to students as `site` in /api/public, and index.html lays them over the original (applySite). If they can't load, students see the original or their last copy. Undo last save goes back one save, Back to original drops all changes on that screen.
+Unit overviews, criteria practice tasks, vocabulary, command words, the competition calendar, tab names and headings are edited in the dashboard, with no publishing. index.html holds the original content; the Worker stores only the differences (site table, lessons/site.js), sends them to students as `site` in /api/public, and index.html lays them over the original (applySite). If they can't load, students see the original or their last copy. Undo last save goes back one save, Back to original drops all changes on that screen.
 
 - A topic's number in its address links it to its explanation, so renaming, moving or removing a topic does not touch the explanation. Topics added in the dashboard start at 101.
-- After changing G, META, UNIT_SKILL_GROUPS, TABS, STRIP, HEADINGS or EVENTS in index.html, run `node defaults.mjs` in lessons/ and commit defaults.js. Do not reorder built-in topics or units there.
+- After changing G, META, UNIT_SKILL_GROUPS, TABS, STRIP, HEADINGS, EVENTS, VOCAB, VOCAB_UNITS, PRACTICE, PRACTICE_CHECKS, YEARS or COMMANDS in index.html, run `node defaults.mjs` in lessons/ and commit defaults.js. Do not reorder built-in topics or units there.
+- Criteria practice (PRACTICE): texts are plain, one paragraph per line. [[verify]] is a tappable command word, lines that start with | are a table, and [picture: name] is a drawing from PRACTICE_FIGURES. Keep the id of a built-in task, because saved edits and its address use it.
+- Word help marks the words of a unit's vocabulary list in its topics. HELP_FORMS holds irregular forms and HELP_SKIP the everyday uses to leave alone. After adding words or topics, read the marked words in context.
 - Files uploaded to a lesson are kept in Workers KV (binding FILES) and listed in the files table: PDF, PPTX, DOCX, XLSX, PNG, JPG, up to 20 MB each and 900 MB in total. /files/ addresses need a login.
 
 ## Backend

@@ -50,6 +50,18 @@ assert.equal((await shown()).calendar.length,2)
 const unit={title:'Chance',assess:['Criterion B'],topics:[{n:2},{n:101,title:'New',text:'Hello'},{n:102,title:'Private',text:'Not ready',hidden:true},{n:1,hidden:true}]}
 await save({key:'unit-7-2',rev:0,value:unit})
 assert.deepEqual((await shown())['unit-7-2'].topics,[{n:2},{n:101,title:'New',text:'Hello'},{n:102,hidden:true},{n:1,hidden:true}])
+// Criteria practice tasks, vocabulary and command words.
+const task={id:'x1',title:'New task',criteria:'CD',task:'Find it.',hints:['Look.'],answer:'',checks:{C:['I did it.']}},meaning=['A','','',''],command={names:['','',''],texts:meaning}
+for(const [key,value] of [['practice-7-9',[]],['practice-7-4',{}],['practice-7-4',[{id:'nope',title:'x'}]],['practice-7-4',[{...task,title:''}]],['practice-7-4',[{...task,criteria:'A'}]],['practice-7-4',[task,task]],['practice-7-4',[{id:'b',extra:1}]],['practice-7-4',[{id:'b',checks:{A:[]}}]],
+ ['words',{meanings:{New:['','','','']}}],['words',{meanings:{'a.b':meaning}}],['words',{units:{'7-9':{}}}],['words',{units:{'7-4':{added:['Unknown']}}}],['words',{units:{'7-4':{plain:['Angle','Angle']}}}],
+ ['commands',{Verify:{names:['',''],texts:meaning}}],['commands',{Verify:{names:['','',''],texts:['','','','']}}]])await save({key,rev:0,value},400)
+await save({key:'practice-7-4',rev:0,value:[{id:'b',title:'Rows of cubes'},{id:'cd',title:'Secret',hidden:true},task]})
+await save({key:'words',rev:0,value:{meanings:{Angle:meaning,New:meaning},units:{'7-4':{added:['New'],removed:['Ray'],plain:['Line']}}}})
+await save({key:'commands',rev:0,value:{Verify:command,Sketch:command}})
+const live=await shown()
+assert.deepEqual(live['practice-7-4'],[{id:'b',title:'Rows of cubes'},{id:'cd',hidden:true},task])
+assert.deepEqual(live.words.units,{'7-4':{added:['New'],removed:['Ray'],plain:['Line']}});assert.deepEqual(Object.keys(live.commands),['Verify','Sketch'])
+await save({key:'practice-6-2',rev:0,value:null})
 // The lessons still load if the saved edits can't be read.
 sql.exec('ALTER TABLE site RENAME TO broken');assert.deepEqual(await shown(),{});sql.exec('ALTER TABLE broken RENAME TO site')
 
