@@ -56,7 +56,7 @@ const MESSAGES={
 };
 let config;
 const ready=fetch('/auth/config').then(r=>r.json()).then(c=>{config=c}).catch(()=>{});
-const googleScript=new Promise((done,fail)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=done;s.onerror=fail;document.head.append(s)});
+const googleScript=new Promise((done,fail)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl=en';s.async=true;s.onload=done;s.onerror=fail;document.head.append(s)});
 googleScript.catch(()=>{});
 async function enter(role,details){
  say('');
@@ -78,7 +78,7 @@ async function student(){
   if(!config.clientId){say(MESSAGES.setup);return}
   await googleScript;
   google.accounts.id.initialize({client_id:config.clientId,hd:config.domain,callback:r=>enter('student',{credential:r.credential})});
-  google.accounts.id.renderButton($('google'),{theme:'filled_blue',size:'large',text:'signin_with',width:280});
+  google.accounts.id.renderButton($('google'),{theme:'filled_blue',size:'large',text:'signin_with',locale:'en',width:280});
  }catch{say('Google login could not load. Check your connection and refresh.')}
 }
 document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
