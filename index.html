@@ -695,7 +695,14 @@ html.locked body>:not(#gate,#noJs){display:none!important}
 // Password page. Only a salted hash of the password is kept here (README: "Password page").
 // This keeps casual visitors out; it is not real security, because the site's files are public.
 const GATE={salt:'cdfbee0b2a022cbcb77c4fb872ba5dd6',hash:'ed1fd86adadf3112ff9a00177b75c8e80fda65ce0571ce3926775015116566a8',rounds:200000,key:'jadav-entry'};
-try{if(localStorage.getItem(GATE.key)===GATE.hash)document.documentElement.classList.remove('locked')}catch(e){}
+// Every new visit asks again. Within one visit, a refresh, the Back button or a link from a game does not.
+try{
+ localStorage.removeItem(GATE.key); // earlier version remembered the browser
+ const nav=performance.getEntriesByType('navigation')[0]?.type;
+ const sameVisit=nav==='reload'||nav==='back_forward'||document.referrer.startsWith(location.origin+'/');
+ if(sameVisit&&sessionStorage.getItem(GATE.key)===GATE.hash)document.documentElement.classList.remove('locked');
+ else sessionStorage.removeItem(GATE.key);
+}catch(e){}
 </script>
 </head>
 <body>
@@ -703,7 +710,7 @@ try{if(localStorage.getItem(GATE.key)===GATE.hash)document.documentElement.class
 <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" style="fill:var(--brand)"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
 <h1>Jadav Maths</h1>
 <label for="gatePassword">Password</label>
-<input id="gatePassword" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+<input id="gatePassword" type="password" placeholder="Password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
 <button type="submit">Enter</button>
 <p id="gateMsg" role="alert"></p>
 </form></div>
@@ -3287,7 +3294,7 @@ form.addEventListener('submit',async e=>{
  try{
   if(await hashOf(input.value.trim())!==GATE.hash){msg.textContent='Incorrect password';input.select();return}
  }catch(x){msg.textContent='The password could not be checked. Please use a current browser.';return}
- try{localStorage.setItem(GATE.key,GATE.hash)}catch(x){}
+ try{sessionStorage.setItem(GATE.key,GATE.hash)}catch(x){}
  input.value='';document.documentElement.classList.remove('locked');
  dispatchEvent(new Event('hashchange')); // draw the requested page again now that it is visible
 });
