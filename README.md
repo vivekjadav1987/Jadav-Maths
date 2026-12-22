@@ -10,3 +10,6 @@ The lessons directory contains the Worker, protected dashboard source, migration
 
 ## Netlify (jadavmaths.com)
 netlify.toml builds a dist folder with only the student files and holds the two routing rules: /api/public (lesson feed) and /admin (dashboard). Keep both rules when changing hosting. Automatic publishing is locked, so each build waits for Publish deploy in Netlify.
+
+## Password page
+index.html opens on a password page, whichever page the link points to. A browser that has entered the password is remembered until the password changes. Only a salted PBKDF2-SHA256 hash is stored, in GATE near the top of index.html; never write the password itself in this public repository. To change it, replace salt and hash with new values (200,000 rounds, 32-byte hash, both in hex). The check runs in the browser, so it does not protect the files themselves: games and teaching files still open from their direct addresses.
