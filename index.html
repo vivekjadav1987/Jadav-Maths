@@ -733,6 +733,15 @@ calendar:['Math Competition Calendar','Upcoming maths competitions, with dates, 
 };
 const TABS=[['today','Today'],['','Units'],['diagnostic','Diagnostic Test'],['rubric','MYP Criteria Rubric'],['formulas','MYP Formula Booklet'],['profile','Learner Profile'],['atl','ATLs'],['asma','ASMA Resources'],['calendar','Math Competition Calendar'],['notation','Mathematical Notation'],['interactive','Interactive Maths'],['games','Games'],['search','Search'],['sitemap','Sitemap']];
 const $=id=>document.getElementById(id);
+// Money questions: every second one uses yen, and the others take turns through the rest of this list.
+// Each currency has a scale that keeps prices realistic, and its standard written form.
+const CURRENCIES=[[1,x=>'$'+x],[1,x=>'£'+x],[1,x=>'€'+x],[1000,x=>x+'\u00a0₫','Vietnamese dong'],[1,x=>x+'\u00a0F','French francs'],[1,x=>'CHF\u00a0'+x,'Swiss francs']];
+const YEN=[10,x=>'¥'+x];
+let moneyTurn=Math.floor(Math.random()*12);
+// amounts: the price in the question, the correct answer, then three wrong answers.
+const moneyQuestion=(ask,...amounts)=>{const turn=moneyTurn++,[scale,write,name]=turn%2?YEN:CURRENCIES[(turn/2)%CURRENCIES.length];
+ const [price,correct,...wrong]=amounts.map(x=>write((x*scale).toLocaleString('en-US')));
+ return [ask(price+(name?` (${name})`:'')),correct,[correct,...wrong]]};
 // Each of the 30 question slots in a grade has 100 numbered variations.
 // For easier maintenance, variants are generated from explicit mathematical rules.
 const diagnosticDefinitions = {
@@ -751,7 +760,7 @@ const diagnosticDefinitions = {
   n=>[`Find one quarter of ${4*n+12}.`,n+3],
   n=>[`Find 10% of ${10*n+20}.`,n+2],
   n=>[`Find 20% of ${5*n+15}.`,n+3],
-  n=>[`A price of ${4*n+20} yen is reduced by 25%. Find the sale price in yen.`,3*n+15],
+  n=>moneyQuestion(p=>`A price of ${p} is reduced by 25%. Find the sale price.`,4*(n+5),3*(n+5),n+5,2*(n+5),5*(n+5)),
   n=>[`Convert ${n+2} metres to centimetres.`,100*(n+2)],
   n=>[`Convert ${n+2} kilograms to grams.`,1000*(n+2)],
   n=>[`A rectangle is ${n+4} cm long and 3 cm wide. Find its area in cm².`,3*(n+4)],
@@ -786,7 +795,7 @@ const diagnosticDefinitions = {
   n=>[`A recipe uses 2 cups for ${n+3} people. How many cups for ${3*(n+3)} people at the same rate?`,6],
   n=>[`A journey of ${5*n+15} km takes 5 hours. Find the average speed in km/h.`,n+3],
   n=>[`Find 25% of ${4*n+20}.`,n+5],
-  n=>[`A price of ${10*n+50} yen increases by 10%. Find the increase in yen.`,n+5],
+  n=>moneyQuestion(p=>`A price of ${p} increases by 10%. Find the increase.`,10*(n+5),n+5,2*(n+5),9*(n+5),11*(n+5)),
   n=>[`The angles in a triangle are ${n+10}°, 40° and x°. Find x.`,130-n],
   n=>[`One angle on a straight line is ${n+20}°. Find the other angle in degrees.`,160-n],
   n=>[`A rectangle has length ${n+3} cm and width 4 cm. Find its area in cm².`,4*n+12],
@@ -906,9 +915,9 @@ const unitExpansion={
  [3,n=>[`Start at −${n+8}, add 5, double the result, then subtract 3. What is the final value?`,-2*n-9]]],
  4:[[0,n=>[`Write ${n+1}/${2*(n+1)} in simplest form.`,'1/2',['1/2','1/3','2/3','2/1']]],
  [1,n=>[`Convert ${(n+1)*5}% to a decimal.`,(n+1)*0.05]],
- [2,n=>[`A price of ${20*(n+2)} yen increases by 15%. Find the new price.`,23*(n+2)]],
- [3,n=>[`After a 20% discount, an item costs ${8*(n+5)} yen. Find the original price.`,10*(n+5)]],
- [3,n=>[`A price of ${100*(n+1)} yen rises by 20%, then falls by 25%. Find the final price.`,90*(n+1)]]],
+ [2,n=>moneyQuestion(p=>`A price of ${p} increases by 15%. Find the new price.`,20*(n+2),23*(n+2),3*(n+2),17*(n+2),22*(n+2))],
+ [3,n=>moneyQuestion(p=>`After a 20% discount, an item costs ${p}. Find the original price.`,8*(n+5),10*(n+5),2*(n+5),9*(n+5),12*(n+5))],
+ [3,n=>moneyQuestion(p=>`A price of ${p} rises by 20%, then falls by 25%. Find the final price.`,100*(n+1),90*(n+1),75*(n+1),95*(n+1),120*(n+1))]],
  5:[[0,n=>[`How many sides does a polygon with ${n+3} vertices have?`,n+3]],
  [1,n=>[`An angle is ${n+30}°. Find the angle needed to make 90°.`,60-n]],
  [2,n=>[`A square has perimeter ${4*(n+3)} cm. Find its area in cm².`,(n+3)**2]],
@@ -981,7 +990,7 @@ const elementaryChallenge=[
 const diagnosticChallenge={
  7:{21:[3,n=>[`Four test scores have a mean of ${n+10}. Three scores are ${n+4}, ${n+8}, ${n+12}. Find the missing score.`,n+16]],
  24:[2,n=>[`A frequency table lists 3 values of ${n+1} and 2 values of ${n+6}. Find the mean.`,n+3]],
- 29:[3,n=>[`After a 25% discount, a bag costs ${3*(n+20)} yen. Find its original price.`,4*(n+20)]]},
+ 29:[3,n=>moneyQuestion(p=>`After a 25% discount, a bag costs ${p}. Find its original price.`,3*(n+20),4*(n+20),n+20,5*(n+20),6*(n+20))]},
  8:{20:[3,n=>[`A rectangular prism has length ${n+4}, width 3 and height 2. Find its surface area in square units.`,10*(n+4)+12]],
  26:[2,n=>[`The ratio of red to blue counters is 3:5. There are ${8*(n+1)} counters. Find the number of blue counters.`,5*(n+1)]],
  29:[3,n=>[`Solve 3(x + ${n+2}) = 2x + ${4*n+11}.`,n+5]]}
