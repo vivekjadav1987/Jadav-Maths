@@ -317,6 +317,9 @@ body.home{height:auto;min-height:100vh;overflow:visible}
 .unit-overview .lessons a{background:var(--card2)}
 .topic-section+.topic-section{border-top:1px solid var(--line);margin-top:24px;padding-top:24px}
 .topic-section>:last-child{margin-bottom:0}
+.topic-fig{display:block;width:100%;height:auto;background:#fff;border-radius:12px;margin:12px 0;font-family:Lexend,system-ui,sans-serif}
+.topic-fig text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.topic-section li,.unit-overview>ul li{max-width:75ch}.topic-example p{margin-bottom:.5em}.topic-example{margin-bottom:16px}
 .topic-example{background:var(--card2);border-radius:12px;padding:18px;margin-top:16px}
 .topic-example table{border-collapse:collapse;margin:10px 0;max-width:360px;width:100%}.topic-example th,.topic-example td{text-align:left;border:1px solid var(--line);padding:8px 12px}
 
@@ -1746,9 +1749,73 @@ const unitPage=(g,u)=>{const d=G[g],[t,desc,ls,kc,gc]=d.units[u-1];$('unitBody')
  <section class="class-section"><div class="unit-review-box"><div><h2>Unit review quiz</h2><p>Practise this unit with 20 questions.</p></div><a class="unit-review-button" href="#grade-${g}-unit-${u}-review">Start quiz</a></div></section>
  <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">${u>1?`<a href="#grade-${g}-unit-${u-1}">← Unit ${u-1}</a>`:''}${u<d.units.length?`<a href="#grade-${g}-unit-${u+1}" style="margin-left:auto">Unit ${u+1} →</a>`:''}</div>`};
 
+// Topic explanations: START
 // A topic is the last layer: one page holding every section listed for it in UNIT_SKILL_GROUPS.
-// Explanations are keyed 'grade-unit-section', where section is the position in the unit's list in G.
-const topicDetails={
+// Each explanation is keyed 'grade-unit-section', where section is the position in the unit's list in G.
+// Add '@topic' to the key when a section shared by two topics needs different wording on one of them.
+// Format: [introduction, [key points], [example question, working or diagram, ...], common mistake].
+// Text uses mathHTML formatting (3/4, x^2) and **bold**.
+const topicText=t=>mathHTML(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const explain=d=>{if(!Array.isArray(d))return d;const [intro,points,example,mistake]=d;
+ return `<p>${topicText(intro)}</p><ul>${points.map(x=>`<li>${topicText(x)}</li>`).join('')}</ul><div class="topic-example"><h3>Example</h3>${example.map(x=>/^<(svg|table)/.test(x)?x:`<p>${topicText(x)}</p>`).join('')}</div><p><b>Common mistake:</b> ${topicText(mistake)}</p>`};
+const topicDetails=(()=>{
+ // Drawing helpers. Angles are in degrees, anticlockwise from the right.
+ const INK='#0f2a4a',BLUE='#1a5fb4',FILL='#dcecf9',BAR='#529fd1',GRID='#d6e4f0',RED='#c0392b';
+ const fig=(w,h,alt,...body)=>`<svg class="topic-fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(alt)}" style="max-width:${w}px">${body.flat().join('')}</svg>`;
+ const txt=(x,y,t,anchor='middle',color=INK,size=15)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${esc(t)}</text>`;
+ const ln=(x1,y1,x2,y2,color=INK,width=2,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const pg=(pts,fill=FILL,stroke=INK)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>`;
+ const box=(x,y,w,h,fill=FILL)=>pg([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],fill);
+ const circ=(x,y,r,fill=FILL,stroke=INK)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+ const oval=(x,y,rx,ry,fill='none',dash='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${INK}" stroke-width="2"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const dot=(x,y,color=INK)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${color}"/>`;
+ const at=(x,y,r,deg)=>[x+r*Math.cos(deg*Math.PI/180),y-r*Math.sin(deg*Math.PI/180)].map(v=>+v.toFixed(1));
+ const ray=(x,y,r,deg,color)=>ln(x,y,...at(x,y,r,deg),color);
+ const arc=(x,y,r,from,to,label='',color=BLUE,gap=18)=>{const [ax,ay]=at(x,y,r,from),[bx,by]=at(x,y,r,to),[lx,ly]=at(x,y,r+gap,(from+to)/2);
+  return `<path d="M${ax} ${ay}A${r} ${r} 0 ${to-from>180?1:0} 0 ${bx} ${by}" fill="none" stroke="${color}" stroke-width="2"/>${label?txt(lx,ly+5,label,'middle',color):''}`};
+ const square=(x,y,dx,dy)=>`<path d="M${x+dx} ${y}V${y+dy}H${x}" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+ const table=(head,rows)=>`<table><thead><tr>${head.map(c=>`<th>${mathHTML(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c.startsWith('<s>')?c:mathHTML(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ // Coordinate graph. lines: [slope, intercept, label, label x]; pts: [x, y, label]; polys: [points, label, fill]; segs: [x1, y1, x2, y2].
+ const graph=(alt,{x,y,sx=1,sy=1,w=340,h,xl='x',yl='y',lines=[],ups=[],pts=[],polys=[],segs=[],shade})=>{
+  const L=46,B=40,T=22,R=30,H=h||Math.round(w*(y[1]-y[0])/(x[1]-x[0])),X=v=>+(L+(v-x[0])/(x[1]-x[0])*w).toFixed(1),Y=v=>+(T+H-(v-y[0])/(y[1]-y[0])*H).toFixed(1);
+  const ax=Math.max(x[0],Math.min(0,x[1])),ay=Math.max(y[0],Math.min(0,y[1])),o=[];
+  if(shade){const [m,c,side]=shade,cl=v=>Math.max(y[0],Math.min(y[1],v)),p=[];for(let i=0;i<=200;i++){const v=x[0]+(x[1]-x[0])*i/200;p.push(X(v)+','+Y(cl(m*v+c)))}const e=Y(side==='above'?y[1]:y[0]);o.push(`<polygon points="${p.join(' ')} ${X(x[1])},${e} ${X(x[0])},${e}" fill="${FILL}"/>`)}
+  for(let v=x[0];v<=x[1]+1e-9;v+=sx){v=+v.toFixed(6);o.push(ln(X(v),T,X(v),T+H,GRID,1));if(v!==0||x[0]===0)o.push(txt(X(v),Y(ay)+17,String(v).replace('-','−'),'middle','#315274',12))}
+  for(let v=y[0];v<=y[1]+1e-9;v+=sy){v=+v.toFixed(6);o.push(ln(L,Y(v),L+w,Y(v),GRID,1));if(v!==0||(y[0]===0&&x[0]!==0))o.push(txt(X(ax)-7,Y(v)+4,String(v).replace('-','−'),'end','#315274',12))}
+  o.push(ln(L,Y(ay),L+w,Y(ay)),ln(X(ax),T,X(ax),T+H));
+  o.push(xl.length>1?txt(L+w/2,T+H+36,xl):txt(L+w+12,Y(ay)+5,xl),yl.length>1?`<text x="13" y="${T+H/2}" text-anchor="middle" transform="rotate(-90 13 ${T+H/2})" font-size="15" fill="${INK}">${esc(yl)}</text>`:txt(X(ax),T-7,yl));
+  for(const [p,label,fill] of polys){o.push(pg(p.map(([a,b])=>[X(a),Y(b)]),fill||FILL));if(label)o.push(txt(X(p.reduce((s,q)=>s+q[0],0)/p.length),Y(p.reduce((s,q)=>s+q[1],0)/p.length)+5,label))}
+  lines.forEach(([m,c,label,lx,dash],i)=>{const col=[BLUE,RED][i%2];let a=x[0],b=x[1];if(m){const p=(y[0]-c)/m,q=(y[1]-c)/m;a=Math.max(a,Math.min(p,q));b=Math.min(b,Math.max(p,q))}o.push(ln(X(a),Y(m*a+c),X(b),Y(m*b+c),col,2.5,dash||''));if(label)o.push(txt(X(lx),Y(m*lx+c)-9,label,'middle',col))});
+  for(const [v,label] of ups)o.push(ln(X(v),T,X(v),T+H,RED,2.5),txt(X(v)+7,T+14,label,'start',RED));
+  for(const [a,b,c,d] of segs)o.push(ln(X(a),Y(b),X(c),Y(d),RED,2,'6 4'));
+  for(const [a,b,label] of pts)o.push(dot(X(a),Y(b)),label?txt(X(a)+8,Y(b)-8,label,'start'):'');
+  return fig(L+w+R,T+H+B+(xl.length>1?4:0),alt,o)};
+ // Number line. marks: [value, label]; from + dir draw an arrow; open leaves the end circle empty.
+ const numLine=(alt,a,b,{step=1,marks=[],from,to,dir,open,openTo,fmt=String}={})=>{const X=v=>+(30+(v-a)/(b-a)*440).toFixed(1),o=[ln(14,55,486,55)];
+  for(let v=a;v<=b+1e-9;v+=step){v=+v.toFixed(6);o.push(ln(X(v),48,X(v),62),txt(X(v),82,fmt(v).replace('-','−'),'middle',INK,14))}
+  if(from!==undefined){const e=to!==undefined?X(to):dir>0?482:18;o.push(ln(X(from),34,e,34,BLUE,4));if(to===undefined)o.push(`<path d="M${e} 34l${-12*dir} -7v14z" fill="${BLUE}"/>`);else o.push(circ(e,34,6,openTo?'#fff':BLUE,BLUE));o.push(circ(X(from),34,6,open?'#fff':BLUE,BLUE))}
+  for(const [v,label] of marks)o.push(dot(X(v),55,RED),txt(X(v),36,label,'middle',RED,14));
+  return fig(500,95,alt,o)};
+ const bars=(title,xl,yl,data,step=2)=>{const top=Math.ceil(Math.max(...data.map(d=>d[1]))/step)*step,Y=v=>200-v/top*155,bw=350/data.length,o=[txt(235,22,title,'middle',INK,17)];
+  for(let v=0;v<=top;v+=step)o.push(ln(60,Y(v),410,Y(v),GRID,1),txt(52,Y(v)+5,v,'end','#315274',13));
+  data.forEach(([n,v],i)=>{const cx=60+bw*(i+.5);o.push(`<rect x="${cx-bw*.3}" y="${Y(v)}" width="${bw*.6}" height="${200-Y(v)}" fill="${BAR}"/>`,txt(cx,220,n,'middle',INK,14))});
+  o.push(ln(60,36,60,200),ln(60,200,410,200),txt(235,246,xl),`<text x="20" y="120" text-anchor="middle" transform="rotate(-90 20 120)" font-size="15" fill="${INK}">${esc(yl)}</text>`);
+  return fig(430,256,title+': '+data.map(d=>d.join(' ')).join(', '),o)};
+ // Two-stage tree: [[label, probability, [[label, probability, result], ...]], ...]
+ const tree=(alt,first)=>{const n=first.reduce((s,f)=>s+f[2].length,0),H=n*52+10,o=[];let k=0;
+  for(const [a,p,next] of first){const mid=k*52+next.length*26+5,start=k;o.push(ln(20,H/2,150,mid),txt(80,(H/2+mid)/2-8,p,'middle',BLUE,14),txt(160,mid+5,a,'start'));
+   next.forEach(([b,q,res],i)=>{const y=(start+i)*52+31;o.push(ln(215,mid,330,y),txt(272,(mid+y)/2-7,q,'middle',BLUE,14),txt(340,y+5,b,'start'),txt(420,y+5,res,'start'))});k+=next.length}
+  return fig(560,H,alt,o)};
+ return {
+ // ===== Grade 6 · Unit 1 · Data Management =====
+ '6-1-1':["Data is information you collect to answer a question. Good data starts with a clear question and a plan for who or what you will ask, count or measure.",
+  ["Write a question that has more than one possible answer.","Choose a method: a **survey** (ask people), an **observation** (watch and count) or an **experiment** (test and measure).","Record each answer straight away with tally marks. Four lines and a crossing line make a group of 5.","Count the tallies to find the **frequency**, which is how many times each answer appears."],
+  ["20 students were asked how they travel to school. Organise the answers in a frequency table.",table(["Transport","Tally","Frequency"],[["Train","<s>||||</s> <s>||||</s>","10"],["Walk","<s>||||</s> |","6"],["Bus","||||","4"]]),"Check the total: 10 + 6 + 4 = 20, so every student has been counted.","The most common way to travel is by **train**."],
+  "Asking only your friends. They may all give similar answers, so ask a mix of people if you want to describe the whole class."],
+ '6-1-2':["A bar chart shows how many are in each category. The height of each bar matches its frequency, so you can compare groups quickly.",
+  ["Put the categories on the horizontal axis and the frequency on the vertical axis.","Choose a scale that starts at 0 and goes up in equal steps, such as 0, 2, 4, 6.","Draw bars of equal width with equal gaps between them.","Add a title and label both axes."],
+  ["Draw a bar chart for these pets: dog 7, cat 5, fish 2.","The largest frequency is 7, so a scale from 0 to 8 in steps of 2 fits all the data.",bars("Pets owned by our class","Pet","Number of students",[["Dog",7],["Cat",5],["Fish",2]]),"The bar for 7 stops halfway between 6 and 8, because 7 is halfway between them."],
+  "Using uneven steps on the scale, such as 0, 2, 5, 6. Each step must go up by the same amount or the bars will give the wrong picture."],
  '6-1-3':`<p>When you interpret a bar chart, you use the information shown by the bars to answer questions and describe what the data tells you.</p>
  <ul><li>Read the title to find out what the chart is about.</li><li>Check the category labels and the scale on the vertical axis.</li><li>Read the value of each bar carefully; the scale may count in steps other than one.</li><li>Compare the values and support your statements with numbers.</li></ul>
  <div class="topic-example"><h3>Example</h3><p>Use this bar chart to compare students’ favourite sports.</p>
@@ -1761,10 +1828,132 @@ const topicDetails={
  <g fill="#529fd1"><rect x="120" y="76" width="85" height="204" rx="3"/><rect x="260" y="144" width="85" height="136" rx="3"/><rect x="400" y="195" width="85" height="85" rx="3"/></g>
  <g fill="#0f2a4a" font-size="15" text-anchor="middle"><text x="162.5" y="303">Football</text><text x="302.5" y="303">Basketball</text><text x="442.5" y="303">Tennis</text><text x="302" y="335" font-weight="600">Sport</text></g>
  <text x="22" y="175" text-anchor="middle" transform="rotate(-90 22 175)" font-size="15" font-weight="600" fill="#0f2a4a">Number of students</text></svg><p>Football has the highest frequency. <b>4 more students</b> chose football than basketball because 12 − 8 = 4.</p></div>
- <p><b>Common mistake:</b> Check the scale before reading a bar. If each interval represents two students, an interval does not mean one student.</p>`
-};
+ <p><b>Common mistake:</b> Check the scale before reading a bar. If each interval represents two students, an interval does not mean one student.</p>`,
+ '6-1-4':["The mean is one kind of average. It tells you what each value would be if the total were shared equally.",
+  ["Add all the values to find the total.","Count how many values there are. Include any zeros.","Divide the total by the number of values.","Say what the mean tells you in the situation, with its units."],
+  ["Five students scored 6, 8, 7, 10 and 4 points in a game. Find the mean score.","Total: 6 + 8 + 7 + 10 + 4 = 35","Number of values: 5","Mean: 35 ÷ 5 = 7","The mean is **7 points**. If the points were shared equally, each student would have 7."],
+  "Leaving out a zero. For the values 0, 4 and 8, the total is 12 and there are 3 values, so the mean is 12 ÷ 3 = 4, not 6."],
+ '6-1-1@5':["To answer a question with data, first decide exactly what you need to know. Then collect only the information that helps you answer it.",
+  ["Say what you want to find out in one clear question.","Decide what to count or measure, and who to ask.","Collect the data fairly, then organise it in a table."],
+  ["A school wants to know: Which day do students borrow the most library books? What data should be collected?","Count the books borrowed on each school day for one week.",table(["Day","Mon","Tue","Wed","Thu","Fri"],[["Books","12","8","15","9","16"]]),"This data answers the question because it gives one number for each day."],
+  "Collecting data that does not match the question. Asking students for their favourite book would not tell you which day is busiest."],
+ '6-1-3@5':["A bar chart helps you answer questions by comparing. Look for the tallest bar, the shortest bar and the differences between them.",
+  ["Find the bars you need for the question.","Read each value from the scale.","Calculate if you need to: subtract to compare, or add to find a total.","Write your answer as a sentence that uses numbers from the chart."],
+  ["Use the library data. How many more books were borrowed on Friday than on Tuesday?",bars("Library books borrowed","Day","Number of books",[["Mon",12],["Tue",8],["Wed",15],["Thu",9],["Fri",16]],4),"Friday is 16 and Tuesday is 8.","16 − 8 = 8","**8 more books** were borrowed on Friday, so Friday was twice as busy as Tuesday."],
+  "Writing only a number. Say what the number means and which bars you used."],
+ '6-1-4@5':["The mean lets you describe a whole set of data with one number. You can then compare single values with it.",
+  ["Find the mean of the data.","Compare values with the mean: are they above it or below it?","Use the comparison to support your answer."],
+  ["Use the library data. The library needs an extra helper on days when more books than the mean are borrowed. Which days are they?","Total: 12 + 8 + 15 + 9 + 16 = 60","Mean: 60 ÷ 5 = 12 books each day","Wednesday (15) and Friday (16) are above 12.","The library needs an extra helper on **Wednesday and Friday**."],
+  "Thinking the mean must be one of the values, or that half of the values are always above it. Here only 2 of the 5 days are above the mean."],
+ // ===== Grade 6 · Unit 2 · Numbers and Operations =====
+ '6-2-1':["Adding means finding the total of two or more numbers. The answer is called the **sum**.",
+  ["Line up digits with the same place value. For decimals, line up the decimal points.","Fill empty decimal places with zeros if it helps.","Start with the smallest place on the right.","If a column makes 10 or more, regroup and carry into the next column."],
+  ["Calculate 45.7 + 8.65.","Write both numbers with two decimal places: 45.70 + 8.65","Hundredths: 0 + 5 = 5","Tenths: 7 + 6 = 13, so write 3 and carry 1","Ones: 5 + 8 + 1 = 14, so write 4 and carry 1","Tens: 4 + 1 = 5","45.7 + 8.65 = **54.35**"],
+  "Lining up the last digits instead of the decimal points. In 45.7 + 8.65, the 7 tenths must be above the 6 tenths, not above the 5 hundredths."],
+ '6-2-2':["Subtracting means finding how much is left or how far apart two numbers are. The answer is called the **difference**.",
+  ["Write the number you are subtracting from on top.","Line up the place values or decimal points.","Start on the right. If the top digit is too small, regroup 1 from the next place.","Check by adding: the answer plus the number you subtracted should give the first number."],
+  ["Calculate 503 − 178.","Regroup 503 as 4 hundreds, 9 tens and 13 ones.","Ones: 13 − 8 = 5","Tens: 9 − 7 = 2","Hundreds: 4 − 1 = 3","503 − 178 = **325**","Check: 325 + 178 = 503"],
+  "Taking the smaller digit from the larger one in every column. In the ones column, 3 − 8 needs regrouping; you cannot change it to 8 − 3."],
+ '6-2-3':["Multiplying is a quick way to add equal groups. The answer is called the **product**.",
+  ["Split one number into place values, such as 24 = 20 + 4.","Multiply by each part.","Add the partial products.","For decimals, multiply as whole numbers first. Then give the answer the same total number of decimal places as the question."],
+  ["Calculate 36 × 24.","36 × 20 = 720","36 × 4 = 144","720 + 144 = 864","36 × 24 = **864**","With decimals: 3.6 × 2.4 has two decimal places in total, so 3.6 × 2.4 = 8.64."],
+  "Forgetting that the 2 in 24 means 20. Multiplying 36 × 2 = 72 instead of 36 × 20 = 720 makes the answer much too small."],
+ '6-2-4':["Dividing means sharing equally or finding how many equal groups fit. The answer is called the **quotient**, and anything left over is the **remainder**.",
+  ["Work from left to right, one place value at a time.","Ask how many times the divisor fits.","Multiply, subtract, then bring down the next digit.","Check with: quotient × divisor + remainder."],
+  ["Calculate 437 ÷ 6.","43 tens ÷ 6 is 7 tens, because 6 × 7 = 42. There is 1 ten left.","Bring down the 7 to make 17.","17 ÷ 6 is 2, because 6 × 2 = 12. There are 5 left.","437 ÷ 6 = **72 remainder 5**","Check: 72 × 6 + 5 = 437"],
+  "Ignoring what the remainder means. If 437 students travel in vans that hold 6, they need 73 vans, because the last 5 students still need a seat."],
+ '6-2-5@4':["Rounding replaces a number with a nearby number that is easier to use. The rounded number has about the same size as the original.",
+  ["Find the place you are rounding to.","Look at the digit immediately to its right.","If that digit is 0, 1, 2, 3 or 4, round down. If it is 5, 6, 7, 8 or 9, round up.","Replace the whole-number digits after your place with zeros. For decimals, remove the digits after your place."],
+  ["Round 3,762 to the nearest hundred, and 4.638 to one decimal place.",numLine('3762 is between 3700 and 3800 and is closer to 3800',3700,3800,{step:10,marks:[[3762,'3,762']]}),"3,762 has 7 hundreds. The next digit is 6, so round up: **3,800**.","4.638 has 6 tenths. The next digit is 3, so round down: **4.6**."],
+  "Rounding more than once. To round 4.638 to one decimal place, look only at the 3. Do not round it to 4.64 first."],
+ '6-2-5@5':["An estimate is a sensible answer that is close to the exact one. Use it to predict an answer before you calculate, or to check it afterwards.",
+  ["Round each number to something easy to work with, often its first digit.","Calculate with the rounded numbers.","Use the symbol ≈, which means “is approximately equal to”.","Compare your exact answer with the estimate. If they are far apart, check your working."],
+  ["A student says 48 × 21 = 10,080. Is this reasonable?","Round: 48 ≈ 50 and 21 ≈ 20","Estimate: 50 × 20 = 1,000","10,080 is about ten times too large, so the student has made a place-value mistake.","The exact answer is 48 × 21 = **1,008**, which is close to 1,000."],
+  "Working out the exact answer first and then rounding it. An estimate should be a quick calculation with rounded numbers."],
+ '6-2-6':["Metric units are based on 10, 100 and 1,000. To convert, multiply when you change to a smaller unit and divide when you change to a larger unit. Time is different because it uses 60.",
+  ["**Length:** 1 cm = 10 mm, 1 m = 100 cm, 1 km = 1,000 m.","**Capacity:** 1 L = 1,000 mL.","**Time:** 1 hour = 60 minutes, 1 minute = 60 seconds.","Ask if you need more units or fewer units. Smaller units mean you need more of them."],
+  ["Convert 3.2 km to metres, 450 mL to litres and 2.5 hours to minutes.","3.2 × 1,000 = 3,200, so 3.2 km = **3,200 m**","450 ÷ 1,000 = 0.45, so 450 mL = **0.45 L**","2.5 × 60 = 150, so 2.5 hours = **150 minutes**"],
+  "Treating time like a decimal. 2.5 hours is 2 hours 30 minutes, not 2 hours 50 minutes, because half of 60 is 30."],
+ // ===== Grade 6 · Unit 3 · Number Properties =====
+ '6-3-1':["When a calculation has several operations, everyone must use the same order so that everyone gets the same answer.",
+  ["**Brackets** first.","Then **powers**, such as 3².","Then **multiplication and division**, working from left to right.","Last, **addition and subtraction**, working from left to right."],
+  ["Calculate 20 − 2 × (1 + 3)² ÷ 8.","Brackets: 20 − 2 × 4² ÷ 8","Power: 20 − 2 × 16 ÷ 8","Multiply: 20 − 32 ÷ 8","Divide: 20 − 4","Subtract: **16**"],
+  "Always multiplying before dividing. They have equal importance, so work from left to right: 12 ÷ 2 × 3 = 6 × 3 = 18, not 12 ÷ 6."],
+ '6-3-2':["A **factor** divides into a number exactly. A **prime number** has exactly two factors: 1 and itself. A **composite number** has more than two factors.",
+  ["Find factors in pairs, such as 1 × 12, 2 × 6 and 3 × 4.","The first primes are 2, 3, 5, 7, 11, 13, 17 and 19. The number 2 is the only even prime.","To write a number as a product of primes, keep splitting it until every factor is prime.","Use powers for repeated primes."],
+  ["Write 60 as a product of its prime factors.",fig(300,240,'Factor tree: 60 splits into 6 and 10, 6 splits into 2 and 3, 10 splits into 2 and 5',ln(150,34,85,84),ln(150,34,215,84),ln(80,110,45,160),ln(80,110,115,160),ln(220,110,185,160),ln(220,110,255,160),txt(150,26,'60'),txt(80,104,'6'),txt(220,104,'10'),[[45,2],[115,3],[185,2],[255,5]].map(([x,t])=>circ(x,178,18)+txt(x,183,t))),"60 = 6 × 10 = 2 × 3 × 2 × 5","60 = **2² × 3 × 5**","Check: 4 × 3 × 5 = 60"],
+  "Calling 1 a prime number. It has only one factor, so it is not prime and it is not composite."],
+ '6-3-3':["The **greatest common factor (GCF)** is the largest number that divides into both numbers. The **lowest common multiple (LCM)** is the smallest number that is in both times tables.",
+  ["For the GCF, list the factors of each number and choose the largest one they share.","For the LCM, list the multiples of each number and choose the first one they share.","Use the GCF to split things into equal groups. Use the LCM to find when events happen together again."],
+  ["Find the GCF and LCM of 12 and 18.","Factors of 12: 1, 2, 3, 4, 6, 12","Factors of 18: 1, 2, 3, 6, 9, 18","The largest shared factor is 6, so the **GCF is 6**.","Multiples of 12: 12, 24, 36, 48, …","Multiples of 18: 18, 36, 54, …","The first shared multiple is 36, so the **LCM is 36**."],
+  "Mixing up the two. A factor is never larger than the number, and a multiple is never smaller than it. So the GCF of 12 and 18 cannot be more than 12, and the LCM cannot be less than 18."],
+ '6-3-4':["Divisibility rules tell you if a number divides exactly, with no remainder, without doing the full division.",
+  ["**2:** the last digit is even. **5:** the last digit is 0 or 5. **10:** the last digit is 0.","**3:** the digits add to a multiple of 3. **9:** the digits add to a multiple of 9.","**4:** the last two digits make a multiple of 4.","**6:** the number is divisible by both 2 and 3."],
+  ["Is 4,716 divisible by 4, 5, 6 and 9?","4: the last two digits are 16, and 16 ÷ 4 = 4. **Yes.**","5: the last digit is 6. **No.**","6: the number is even, and 4 + 7 + 1 + 6 = 18 is a multiple of 3. **Yes.**","9: the digit sum is 18, and 18 ÷ 9 = 2. **Yes.**"],
+  "Using the last digit to test for 3 or 9. The number 13 ends in 3 but is not divisible by 3. You need the sum of the digits."],
+ '6-3-5':["Positive numbers are greater than 0 and negative numbers are less than 0. We use them for temperatures, floors below ground, and money owed.",
+  ["On a number line, numbers get larger as you move right.","To add a positive number, move right. To subtract a positive number, move left.","Adding a negative number is the same as subtracting: 3 + (-5) = 3 − 5.","Subtracting a negative number is the same as adding: 2 − (-4) = 2 + 4."],
+  ["The temperature is −3°C and rises by 7°C. What is the new temperature?",numLine('A number line from negative 5 to 5 showing a move from negative 3 to 4',-5,5,{marks:[[-3,'start'],[4,'end']]}),"Start at −3 and move 7 places to the right.","-3 + 7 = 4","The new temperature is **4°C**."],
+  "Thinking −8 is greater than −3 because 8 is greater than 3. On a number line −8 is further left, so −8 < −3."],
+ // ===== Grade 6 · Unit 4 · Fractions, Decimals and Percent =====
+ '6-4-1':["A fraction describes equal parts of a whole. The **denominator** (bottom) tells you how many equal parts there are. The **numerator** (top) tells you how many of those parts you have.",
+  ["Check that the parts are equal in size.","Count all the parts for the denominator.","Count the chosen parts for the numerator.","If the numerator is larger than the denominator, the fraction is greater than 1. You can write it as a mixed number."],
+  ["What fraction of the bar is shaded? Then write 11/4 as a mixed number.",fig(340,80,'A bar split into 8 equal parts with 5 shaded',Array.from({length:8},(_,i)=>box(10+i*40,15,40,50,i<5?BAR:'#fff'))),"There are 8 equal parts and 5 are shaded, so the fraction is **5/8**.","11 ÷ 4 = 2 remainder 3, so 11/4 = **2 3/4**."],
+  "Comparing shaded parts with unshaded parts. In the bar, 5 are shaded and 3 are not, but the fraction is 5/8, not 5/3."],
+ '6-4-2':["Equivalent fractions look different but have the same value. A fraction is in **simplest form** when the only number that divides both the top and bottom is 1.",
+  ["To make an equivalent fraction, multiply or divide the numerator and denominator by the same number.","To simplify, divide both by a common factor.","Dividing by the greatest common factor (GCF) simplifies in one step."],
+  ["Write 18/24 in simplest form, then find the missing number in 2/5 = ?/20.","The GCF of 18 and 24 is 6.","18 ÷ 6 = 3 and 24 ÷ 6 = 4, so 18/24 = **3/4**.","5 × 4 = 20, so multiply the top by 4 as well: 2 × 4 = 8.","2/5 = **8/20**"],
+  "Adding the same number to the top and bottom. 2/5 is not equal to (2 + 3)/(5 + 3). You must multiply or divide."],
+ '6-4-3':["Fractions, decimals and percentages are three ways to show the same amount. **Percent** means “out of 100”.",
+  ["Fraction to decimal: divide the numerator by the denominator.","Decimal to percent: multiply by 100.","Percent to decimal: divide by 100.","Percent to fraction: write it over 100, then simplify. For a decimal, use its place value, such as tenths or hundredths."],
+  ["Write 3/8 as a decimal and a percentage, and write 45% as a fraction.","3 ÷ 8 = 0.375","0.375 × 100 = 37.5, so 3/8 = **0.375 = 37.5%**.","45% = 45/100","Divide the top and bottom by 5: 45% = **9/20**"],
+  "Writing 5% as 0.5. Divide by 100: 5 ÷ 100 = 0.05. The decimal 0.5 is 50%."],
+ '6-4-4':["You can add, subtract, multiply and divide with fractions and decimals, but each operation has its own method.",
+  ["**Add or subtract fractions:** use a common denominator, then add or subtract the numerators.","**Multiply fractions:** multiply the numerators and multiply the denominators.","**Divide fractions:** keep the first fraction, change ÷ to ×, and flip the second fraction.","**Decimals:** line up the points to add or subtract. To divide by a decimal, multiply both numbers by 10 or 100 to make the divisor a whole number."],
+  ["Calculate each one.","Add: 2/3 + 1/4 = 8/12 + 3/12 = **11/12**","Subtract: 5/6 − 1/2 = 5/6 − 3/6 = 2/6 = **1/3**","Multiply: 3/4 × 2/5 = 6/20 = **3/10**","Divide: 3/4 ÷ 2/5 = 3/4 × 5/2 = 15/8 = **1 7/8**","Decimals: 7.2 ÷ 0.3 = 72 ÷ 3 = **24**"],
+  "Adding the denominators. 1/2 + 1/2 is 1 whole, not 2/4. The denominator shows the size of the parts, so it stays the same."],
+ '6-4-5':["To find a percentage of a quantity, find that many hundredths of it. In maths, “of” usually means multiply.",
+  ["Find 10% by dividing by 10, and 1% by dividing by 100.","Use these to build other percentages. For example, 5% is half of 10%.","Or write the percentage as a decimal and multiply."],
+  ["Find 35% of 240.","10% of 240 = 24","30% of 240 = 3 × 24 = 72","5% of 240 = 24 ÷ 2 = 12","35% of 240 = 72 + 12 = **84**","Check with a decimal: 0.35 × 240 = 84"],
+  "Dividing by the percentage. To find 20% of something, do not divide by 20. Divide by 5, because 20% is one fifth."],
+ '6-4-6':["A percentage increase makes an amount larger and a percentage decrease makes it smaller. The original amount is always 100%.",
+  ["Find the percentage of the original amount.","Add it for an increase. Subtract it for a decrease.","To find the percentage change, divide the change by the **original** amount and multiply by 100."],
+  ["A ¥4,000 bag is reduced by 15%. Find the sale price.","15% of 4,000 = 0.15 × 4,000 = 600","4,000 − 600 = 3,400","The sale price is **¥3,400**.","Another price rises from ¥500 to ¥600. The change is 100, and 100 ÷ 500 × 100 = 20, so it is a **20% increase**."],
+  "Dividing by the new amount. Percentage change compares with where you started, so divide by the original amount."],
+ '6-4-8':["A **multiplier** is a decimal that does a percentage increase or decrease in one step. It is useful for real-life problems with prices, tax and discounts.",
+  ["For an increase, add to 100%: a 10% increase is 110%, so the multiplier is 1.10.","For a decrease, subtract from 100%: a 25% decrease leaves 75%, so the multiplier is 0.75.","New amount = original amount × multiplier.","If there are two changes, use two multipliers, one after the other."],
+  ["Shoes cost ¥8,000. They have 25% off, and then 10% tax is added. What is the final price?","After the discount: 8,000 × 0.75 = 6,000","After tax: 6,000 × 1.1 = 6,600","The final price is **¥6,600**."],
+  "Adding the percentages together. 25% off and then 10% on is not the same as 15% off, because the 10% is taken from the smaller price."],
+ '6-4-7':["A reverse percentage problem gives you the amount **after** a change and asks for the **original** amount.",
+  ["Work out what percentage of the original you now have.","Write that percentage as a multiplier.","Divide the new amount by the multiplier.","Check by applying the change to your answer."],
+  ["A jacket costs ¥5,600 after a 20% discount. What was the original price?","After 20% off, 80% of the price is left, so the multiplier is 0.8.","5,600 ÷ 0.8 = 7,000","The original price was **¥7,000**.","Check: 7,000 × 0.8 = 5,600"],
+  "Adding 20% to the sale price. 20% of ¥5,600 is less than 20% of the original price, so 5,600 × 1.2 = 6,720 is wrong."],
+ // ===== Grade 6 · Unit 5 · Geometry =====
+ '6-5-1':["A 2D shape is flat. We name shapes by looking at their sides and angles. A closed shape with straight sides is a **polygon**, and a polygon with four sides is a **quadrilateral**.",
+  ["**Parallelogram:** two pairs of parallel sides.","**Trapezoid:** one pair of parallel sides.","**Rectangle:** four right angles. **Square:** four right angles and four equal sides.","**Rhombus:** four equal sides.","Other polygons: triangle (3 sides), pentagon (5), hexagon (6), octagon (8)."],
+  ["Name these two shapes.",fig(440,170,'A parallelogram on the left and a trapezoid on the right, with parallel sides marked',pg([[60,30],[200,30],[160,120],[20,120]]),pg([[280,30],[370,30],[420,120],[240,120]]),['M122 23l10 7-10 7','M82 113l10 7-10 7','M318 23l10 7-10 7','M322 113l10 7-10 7'].map(d=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="2"/>`),txt(110,150,'Shape A'),txt(330,150,'Shape B')),"The arrows show parallel sides.","Shape A: its opposite sides are parallel, so it has two pairs. It is a **parallelogram**.","Shape B: only the top and bottom are parallel. It is a **trapezoid**."],
+  "Naming a shape by how it looks when it is turned. A square standing on its corner is still a square. Check the sides and angles."],
+ '6-5-2':["Polygons have **interior angles** (inside) and **exterior angles** (outside, between one side and the next side extended).",
+  ["The angles in a triangle add up to 180°.","The angles in a quadrilateral add up to 360°.","For any polygon, the interior angles add up to (number of sides − 2) × 180°.","An interior angle and its exterior angle make a straight line, so they add up to 180°."],
+  ["A triangle has angles of 50° and 60°. Find the third angle, a, and the exterior angle, b, next to it.",fig(340,175,'Triangle with interior angles 50 and 60 degrees, unknown interior angle a and exterior angle b',pg([[40,150],[200,150],[151.6,17]]),ln(200,150,320,150),arc(40,150,28,0,50,'50°'),arc(151.6,17,26,230,290,'60°'),arc(200,150,28,110,180,'a'),arc(200,150,24,0,110,'b')),"a = 180° − 50° − 60° = **70°**","b = 180° − 70° = **110°**","The exterior angle also equals the two opposite interior angles added together: 50° + 60° = 110°."],
+  "Using 360° for a triangle. Split a shape into triangles to check: one triangle is 180°, and a quadrilateral makes two triangles, which is 360°."],
+ '6-5-4':["An angle measures how much something turns. We measure angles in degrees (°) with a **protractor**.",
+  ["Decide first if the angle is acute (less than 90°), right (90°), obtuse (between 90° and 180°) or reflex (more than 180°).","Put the centre of the protractor exactly on the corner of the angle (the **vertex**).","Line up the zero line with one arm of the angle.","Start at 0 on that arm and count up to the other arm. This tells you which of the two scales to use.","To draw an angle, draw one arm, mark the degrees with a dot, then join the vertex to the dot."],
+  ["Measure this angle.",fig(400,215,'A protractor measuring an angle of 130 degrees from the right-hand arm',`<path d="M40 180A160 160 0 0 1 360 180Z" fill="${FILL}" stroke="${INK}" stroke-width="2"/>`,Array.from({length:19},(_,i)=>{const d=i*10,a=at(200,180,160,d),b=at(200,180,d%30?150:144,d),c=at(200,180,130,d);return ln(...a,...b,INK,1.5)+(d%30?'':txt(c[0],c[1]+(d%180?4:-6),d,'middle','#315274',12))}),ray(200,180,175,0,RED),ray(200,180,175,130,RED),arc(200,180,34,0,130,'?',RED)),"The angle is wider than a right angle, so the answer must be between 90° and 180°.","Start at 0 on the right-hand arm and count up. The other arm crosses at 130.","The angle is **130°**."],
+  "Reading the wrong scale. Many protractors show both 50 and 130 at the same place. This angle is obtuse, so it must be 130°."],
+ '6-5-3@4':["A circle is the set of all points that are the same distance from one point, the **centre**. That distance is the **radius**. We construct circles with a compass.",
+  ["Mark the centre with a small dot.","Use a ruler to open the compass to the length of the radius.","Put the compass point on the centre and hold it still.","Turn the compass through one full turn, without changing how far it is open.","The **diameter** goes across the circle through the centre. It is twice the radius."],
+  ["Construct a circle with a diameter of 8 cm.",fig(260,240,'A circle with centre O, a radius of 4 centimetres and a diameter of 8 centimetres',circ(130,120,95),ln(35,120,225,120),dot(130,120),txt(130,142,'O'),ray(130,120,95,60,BLUE),txt(140,72,'4 cm','end',BLUE),txt(180,142,'8 cm')),"The compass must be opened to the radius: 8 ÷ 2 = 4 cm.","Put the point on O and turn the compass once.","Check with a ruler that the circle is **8 cm** across through O."],
+  "Opening the compass to the diameter. An 8 cm opening would make a circle that is 16 cm across."],
+ '6-5-3@5':["To **bisect** means to cut into two equal parts. You can bisect angles and line segments exactly with only a compass and a ruler.",
+  ["**Line segment AB:** open the compass to more than half of AB. Draw arcs above and below the line from A. Keep the same opening and do the same from B. Join the two points where the arcs cross.","This line is the **perpendicular bisector**. It cuts AB in half at 90°.","**Angle:** put the compass on the vertex and draw an arc that crosses both arms.","From each crossing point, draw an arc inside the angle with the same opening. Join the vertex to the point where these arcs cross."],
+  ["Bisect the 6 cm line segment AB, and bisect a 70° angle.",fig(470,220,'Left: the perpendicular bisector of AB made with crossing arcs. Right: a 70 degree angle cut into two 35 degree angles',ln(30,110,190,110),dot(30,110),dot(190,110),txt(22,132,'A'),txt(198,132,'B'),arc(30,110,105,28,52),arc(30,110,105,308,332),arc(190,110,105,128,152),arc(190,110,105,208,232),ln(110,20,110,200,RED),square(110,110,12,-12),txt(68,128,'3 cm'),txt(154,128,'3 cm'),ray(270,185,170,0),ray(270,185,170,70),ray(270,185,180,35,RED),arc(270,185,85,-5,75),arc(355,185,70,65,93),arc(299.1,105.1,70,-24,6),txt(330,175,'35°'),txt(312,140,'35°')),"Each half of AB is 6 ÷ 2 = **3 cm**.","Each half of the angle is 70° ÷ 2 = **35°**.","Leave your construction arcs on the page. They show your method."],
+  "Changing the compass opening between the two matching arcs. Both arcs must have the same radius or the line will not cut in half."],
+ };
+})();
+// Topic explanations: END
 const topicPage=(g,u,n)=>{const d=G[g],[t,,ls]=d.units[u-1],topics=UNIT_SKILL_GROUPS[g][u-1],[title,sections]=topics[n-1];$('unitBody').style.setProperty('--gc',d.c);
- const details=sections.map(s=>topicDetails[g+'-'+u+'-'+s]),posted=details.some(Boolean),note='<p class="muted">The explanation has not been posted yet.</p>';
+ const details=sections.map(s=>explain(topicDetails[g+'-'+u+'-'+s+'@'+n]||topicDetails[g+'-'+u+'-'+s])),posted=details.some(Boolean),note='<p class="muted">The explanation has not been posted yet.</p>';
  const topicResources=resourceLinks((classData(g).unitResources[u]||[]).filter(r=>r&&sections.includes(Number(r.topic))));
  const body=sections.length===1?details[0]||note:(posted?'':note)+sections.map((s,i)=>`<section class="topic-section"><h3>${esc(ls[s-1])}</h3>${details[i]||(posted?note:'')}</section>`).join('');
  $('unitBody').innerHTML=`<a class="back" href="#grade-${g}-unit-${u}">← ${esc(t)}</a><div class="ghead"><span class="num" style="width:64px;height:64px">${n}</span><h1>${esc(title)}</h1></div>
