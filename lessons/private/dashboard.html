@@ -541,6 +541,7 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 <header>
 <div class="top">
 <a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
+<a class="admin-btn" id="toDashboard" href="#admin" hidden>Dashboard</a>
 <form id="headerSearch" role="search" aria-label="Search Jadav Maths"><label class="header-search-label" for="headerQuery">Search Jadav Maths</label><input id="headerQuery" class="site-field" type="search" placeholder="Search topics, resources…" autocomplete="off" aria-controls="headerSearchResults"><div id="headerSearchResults" class="header-search-results" role="region" aria-label="Search results" hidden><p id="headerSearchStatus" class="header-search-status" aria-live="polite"></p><div id="headerSearchList"></div></div></form><div id="accessTools" role="group" aria-label="Accessibility"><label for="accessSize">Text size <input type="range" id="accessSize" min="100" max="150" step="5" value="100" aria-label="Text size"></label><output id="accessSizeValue" for="accessSize">100%</output><label><input type="checkbox" id="accessDark"> Dark mode</label><label><input type="checkbox" id="accessContrast"> High contrast</label></div>
 </div>
 <div class="ribbon" id="ribbon"><a href="#home" class="on">Home</a><a href="#hub">Math Hub</a><a href="#diagnostic">Diagnostic Test</a><a href="#rubric">MYP Criteria Rubric</a><a href="#formulas">MYP Formula Booklet</a><a href="#notation">Mathematical Notation</a><a href="#interactive">Interactive Maths</a><a href="#profile">Learner Profile</a><a href="#atl">ATLs</a><a href="#asma">ASMA Resources</a><a href="#calendar">Math Competition Calendar</a></div>
@@ -564,7 +565,7 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 
 <footer class="band"><div class="wrap fcols">
 <a class="logo" href="#home" style="margin:0;font-size:1.1875rem">Jadav Maths</a>
-<nav aria-label="Footer"><a class="sitemap-link" href="#sitemap">Sitemap</a><a href="#admin" class="sitemap-link">Admin</a></nav>
+<nav aria-label="Footer"><a class="sitemap-link" href="#sitemap">Sitemap</a></nav>
 </div></footer>
 
 <script>
@@ -1531,7 +1532,7 @@ const route=to=>{let h=typeof to==='string'?to:location.hash.slice(1);let v='hom
  else if((m=h.match(/^grade-([678])$/))){v='grade';g=m[1];tab='';gradePage(g)}
  else if((m=h.match(/^hub(?:-([678]))?(?:-unit-(\d+))?$/))){v='res';tab='hub';hubPage(m[1]||'6',m[2]?+m[2]:0)}
  else if(TABS.slice(2).some(t=>t[0]===h)){v='res';tab=h;h==='atl'?atlPage():h==='rubric'?rubricPage():h==='calendar'?competitionCalendar():INFO[h]?infoPage(null,h):h==='diagnostic'?quizPage(null):h==='formulas'?formulaPage(null):resPage(null,h)}
- breadcrumbs(h);
+ breadcrumbs(h);$('toDashboard').hidden=h==='admin';
  ribbon(g,v==='home'?'home':g&&tab&&tab!==''?null:tab);
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  
