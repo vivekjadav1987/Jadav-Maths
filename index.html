@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Lexend:wght@400;500&family=Bungee&display=swap" rel="stylesheet">
 <script>// The Cloudflare copy of this page has no login check, so it sends visitors to the main site.
-if(/\.workers\.dev$/.test(location.hostname))location.replace('https://jadavmaths.com/'+location.hash);</script>
+if(location.hostname==='jadav-maths.vivekjadav.workers.dev')location.replace('https://jadavmaths.com/'+location.hash);</script>
 <style>
 /* VOICE everyday learning, calm and studious, a bright classroom
    IDEA a set of class binders on a dark shelf: each grade its own coloured binder, each unit a numbered tab
@@ -3097,7 +3097,7 @@ const initial=Object.fromEntries([6,7,8].map(g=>[g,{lessons:[],homework:[],asses
 
 
 // Lessons feed: jadavmaths.com (Netlify) goes through its own /api/public rule in netlify.toml; the Cloudflare copy calls the Worker directly.
-const LESSON_FEED=/(^|\.)jadavmaths\.com$|\.netlify\.app$/.test(location.hostname)?'/api/public':'https://jadav-lessons-prod.vivekjadav.workers.dev/api/public'
+const LESSON_FEED=/(^|\.)jadavmaths\.com$|\.netlify\.app$|^jadav-maths-trial\./.test(location.hostname)?'/api/public':'https://jadav-lessons-prod.vivekjadav.workers.dev/api/public'
 let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  async function load(){
  try{

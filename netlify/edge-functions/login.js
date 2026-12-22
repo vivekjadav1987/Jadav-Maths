@@ -14,6 +14,7 @@ export default async (req,context)=>{
  if(!secret||secret.length<32)return new Response('Login is not set up yet.',{status:503,headers:{'Cache-Control':'no-store'}})
  // Only the published site uses the live lessons database. Draft copies use the trial one.
  const worker=context.deploy?.context==='production'?LIVE:TRIAL
+ const call=context.lessons||fetch // the Cloudflare trial copy reaches the lessons Worker directly
  const token=(req.headers.get('cookie')||'').split(/;\s*/).find(c=>c.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)
  const session=token?await open(secret,token):null
 
@@ -26,7 +27,7 @@ export default async (req,context)=>{
  if(kind&&req.method==='POST'){
  const sent=await req.json().catch(()=>({}))
  const body=JSON.stringify(kind==='student'?{credential:sent.credential}:{email:sent.email,password:sent.password,ip:context.ip})
- const res=await fetch(worker+'/site/login/'+kind,{method:'POST',headers:{'Content-Type':'application/json','X-Site-Signature':await sign(secret,'login',body)},body})
+ const res=await call(worker+'/site/login/'+kind,{method:'POST',headers:{'Content-Type':'application/json','X-Site-Signature':await sign(secret,'login',body)},body})
  const result=await res.json().catch(()=>({error:'offline'}))
  if(!res.ok||!result.token)return json(res.ok?502:res.status,{error:result.error||'offline'})
  // No expiry on the cookie: closing the browser ends the login. The token itself lasts 12 hours at most.
@@ -40,7 +41,7 @@ export default async (req,context)=>{
  if(session?.role!=='teacher')return refuse()
  const headers={Authorization:'Bearer '+token}
  if(changing)headers['Content-Type']=req.headers.get('content-type')||''
- const res=await fetch(worker+'/site'+path.replace(/\/$/,'')+url.search,{method:req.method,headers,body:changing?await req.text():undefined,redirect:'manual'})
+ const res=await call(worker+'/site'+path.replace(/\/$/,'')+url.search,{method:req.method,headers,body:changing?await req.text():undefined,redirect:'manual'})
  if(res.status===401){
  // The password was changed since this login.
  const clear={'Set-Cookie':cookie('','; Max-Age=0'),'Cache-Control':'no-store'}

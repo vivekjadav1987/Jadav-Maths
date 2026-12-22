@@ -1,0 +1,14 @@
+# Trial copy of the student site, built from the draft branch. It uses the trial lessons database.
+name = "jadav-maths-trial"
+main = "trial.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+[assets]
+directory = "../public"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+[[services]]
+binding = "LESSONS"
+service = "jadav-lessons-dev"

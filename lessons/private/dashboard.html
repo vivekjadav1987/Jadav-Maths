@@ -1438,7 +1438,7 @@ $('adminReset').onclick=async()=>{
   }
  };
 // On jadavmaths.com the dashboard shares the site's login. On the Cloudflare address it is opened by Cloudflare Access.
- const onSite=!location.hostname.endsWith('.workers.dev')
+ const onSite=!location.hostname.startsWith('jadav-lessons-')
  const siteButtons=onSite?'<a class="admin-btn" href="/">Student site</a><button type="button" class="admin-btn" data-logout>Log out</button>':''
  document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]')||(dirty&&!confirm('Leave without saving your changes?')))return
  try{if(!(await fetch('/auth/logout',{method:'POST'})).ok)throw Error()}catch{alert('Log out did not work. Check your connection and try again.');return}

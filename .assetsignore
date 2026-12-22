@@ -6,4 +6,5 @@ README.md
 netlify.toml
 dist/
 netlify/
+cloudflare/
 lessons/

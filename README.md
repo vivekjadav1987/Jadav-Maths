@@ -22,4 +22,8 @@ netlify/edge-functions/login.js runs before every page, game, file and /admin on
 
 Settings: SESSION_SECRET (32 or more random characters) must be the same secret in the Worker and in Netlify (Functions scope); without it jadavmaths.com shows "Login is not set up yet". The Worker also needs ADMIN_EMAIL, the TEACHER_LIMIT rule from wrangler.example.toml and migration 0003. GOOGLE_CLIENT_ID is public and lives in lessons/settings.js. No Google client secret is used; never commit one.
 
-Set these up before publishing. The Cloudflare copy of the student site has no login check; index.html sends its visitors to jadavmaths.com, but the copy should be switched off. This repository is public, so anything committed to it can be read on GitHub without a login.
+## Trial copy
+cloudflare/trial.js serves the draft branch at jadav-maths-trial.vivekjadav.workers.dev with the same login check and the trial lessons Worker. Cloudflare builds both from draft: the site with cloudflare/trial.toml, the Worker from wrangler.example.toml. Their SESSION_SECRET values must match.
+
+## Before publishing
+Set up every login setting first. The Cloudflare copy of the student site has no login check; index.html sends its visitors to jadavmaths.com, but the copy should be switched off. This repository is public, so anything committed to it can be read on GitHub without a login.
