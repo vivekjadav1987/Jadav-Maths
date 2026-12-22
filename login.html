@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Log in · Jadav Maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e4f1fc;--card:#ffffff;--card2:#eef6fd;--line:#bcd6ee;--ink:#0f2a4a;--soft:#4a6584;--brand:#1a5fb4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg);color:var(--ink);font:1rem/1.6 Lexend,system-ui,sans-serif}
+main{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,6vw,40px);text-align:center}
+svg{width:56px;height:56px}
+h1{font:700 2rem/1.1 Literata,Georgia,serif;color:var(--brand);margin:12px 0 26px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button,input{font:500 1rem Lexend,system-ui,sans-serif;width:100%;min-height:48px;border-radius:12px}
+button{border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+.choices button{min-height:104px;font-size:1.25rem;border-radius:16px;background:var(--card2);border:2px solid var(--line);color:var(--brand)}
+.choices button:hover{border-color:var(--brand)}
+button:disabled{opacity:.6;cursor:default}
+.back{margin-top:14px;background:transparent;border-color:transparent;color:var(--brand)}
+form{display:grid;gap:6px;text-align:left}
+label{font-weight:500}
+input{padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px;font-weight:400}
+:is(button,input):focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#google{display:flex;justify-content:center;min-height:44px}
+#student p{margin:0 0 16px}
+#message{margin:14px 0 0;min-height:1.6em;color:#a52335}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
+<h1>Jadav Maths</h1>
+<div class="choices" id="choices"><button type="button" data-choice="student">Student</button><button type="button" data-choice="teacher">Teacher</button></div>
+<section id="student" hidden><p>Use your school Google account.</p><div id="google"></div></section>
+<form id="teacher" hidden>
+<label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button type="submit">Log in</button>
+</form>
+<button type="button" class="back" id="back" hidden>Back</button>
+<p id="message" role="alert"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),say=text=>{$('message').textContent=text};
+const MESSAGES={
+ school:'Please use your school account.',
+ google:'Google could not confirm this account. Please try again.',
+ teacher:'Email or password is incorrect.',
+ wait:'Too many tries. Wait one minute, then try again.',
+ setup:'Student login is not set up yet.'
+};
+let config;
+const ready=fetch('/auth/config').then(r=>r.json()).then(c=>{config=c}).catch(()=>{});
+const googleScript=new Promise((done,fail)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=done;s.onerror=fail;document.head.append(s)});
+googleScript.catch(()=>{});
+async function enter(role,details){
+ say('');
+ try{
+  const res=await fetch('/auth/'+role,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(details)});
+  const result=await res.json();
+  if(!res.ok){say(MESSAGES[result.error]||'Login is not working right now. Please try again.');return false}
+ }catch{say('Login is not working right now. Please try again.');return false}
+ // Students go to the page they asked for; the teacher goes to the dashboard.
+ if(role==='teacher')location.replace('/admin');
+ else if(/^\/(admin|login\.html)/.test(location.pathname))location.replace('/');
+ else location.reload();
+ return true;
+}
+async function student(){
+ try{
+  await ready;
+  if(!config)throw Error();
+  if(!config.clientId){say(MESSAGES.setup);return}
+  await googleScript;
+  google.accounts.id.initialize({client_id:config.clientId,hd:config.domain,callback:r=>enter('student',{credential:r.credential})});
+  google.accounts.id.renderButton($('google'),{theme:'filled_blue',size:'large',text:'signin_with',width:280});
+ }catch{say('Google login could not load. Check your connection and refresh.')}
+}
+document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+ $('choices').hidden=true;$('back').hidden=false;$(b.dataset.choice).hidden=false;
+ if(b.dataset.choice==='student')student();else $('email').focus();
+});
+// Google's button may only be set up once per page, so going back starts the page again.
+$('back').onclick=()=>location.reload();
+$('teacher').onsubmit=async e=>{
+ e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
+ if(!await enter('teacher',{email:$('email').value,password:$('password').value})){button.disabled=false;$('password').select()}
+};
+</script>
+</body>
+</html>

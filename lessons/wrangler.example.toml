@@ -15,6 +15,11 @@ database_id = "00000000-0000-0000-0000-000000000000"
 name = "LIMIT"
 namespace_id = "17002"
 simple = { limit = 60, period = 60 }
+# Teacher login: 5 tries a minute from one place
+[[ratelimits]]
+name = "TEACHER_LIMIT"
+namespace_id = "17003"
+simple = { limit = 5, period = 60 }
 [[rules]]
 type = "Text"
 globs = ["**/*.html"]

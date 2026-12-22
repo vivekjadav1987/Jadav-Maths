@@ -1,7 +1,7 @@
 # Netlify settings for jadavmaths.com. Cloudflare ignores this file (it is listed in .assetsignore).
-# Only the student page, games and teaching files are published; the lessons/ server code stays private.
+# Only the student page, games and teaching files are published; the lessons/ server code is not.
 [build]
-  command = "rm -rf dist && mkdir -p dist && cp -r index.html games ./*.pdf ./*.pptx dist/"
+  command = "rm -rf dist && mkdir -p dist && cp -r index.html login.html games ./*.pdf ./*.pptx dist/"
   publish = "dist"
 
 # Lesson feed, through the site's own address
@@ -11,9 +11,4 @@
   status = 200
   force = true
 
-# Teacher dashboard (protected by Cloudflare Access)
-[[redirects]]
-  from = "/admin"
-  to = "https://jadav-lessons-prod.vivekjadav.workers.dev/admin"
-  status = 302
-  force = true
+# Pages, games, files and /admin are opened by the login check in netlify/edge-functions/login.js.

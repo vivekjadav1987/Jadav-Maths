@@ -9,7 +9,17 @@ Use the Cloudflare Access protected dashboard to edit lessons and HTTPS links. S
 The lessons directory contains the Worker, protected dashboard source, migrations and disposable SQLite tests. Use Node 24 and install dependencies with the lockfile. Run node test.mjs inside lessons. For maintenance copy wrangler.example.toml to an ignored wrangler.toml and supply the environment-specific database ID, STUDENT origin, ISSUER and Access AUD settings. Store ADMIN_EMAIL as a Worker secret. Protect /admin and descendants with Access. Export the database before migrations and verify restoration separately. Never commit local configuration or database exports.
 
 ## Netlify (jadavmaths.com)
-netlify.toml builds a dist folder with only the student files and holds the two routing rules: /api/public (lesson feed) and /admin (dashboard). Keep both rules when changing hosting. Automatic publishing is locked, so each build waits for Publish deploy in Netlify.
+netlify.toml builds a dist folder with only the student files and holds the lesson feed rule (/api/public). Automatic publishing is locked, so each build waits for Publish deploy in Netlify.
 
-## Password page
-index.html opens on a password page, whichever page the link points to. Every new visit asks for the password; a refresh, the Back button and returning from a game do not. Only a salted PBKDF2-SHA256 hash is stored, in GATE near the top of index.html; never write the password itself in this public repository. To change it, replace salt and hash with new values (200,000 rounds, 32-byte hash, both in hex). The check runs in the browser, so it does not protect the files themselves: games and teaching files still open from their direct addresses.
+## Login
+netlify/edge-functions/login.js runs before every page, game, file and /admin on jadavmaths.com and sends login.html to anyone without a login. The published site talks to the live lessons Worker; branch and preview deploys talk to the trial one (jadav-lessons-dev).
+
+- Students use Google. The Worker checks Google's signed token: right client ID, verified email, and both the hosted domain and the address on SCHOOL_DOMAIN (lessons/settings.js).
+- The teacher types an email and password. The Worker compares the email with ADMIN_EMAIL and the password with a salted hash in the teacher table, five tries a minute. /admin on jadavmaths.com then opens the dashboard through the Worker's /site/admin address.
+- /admin on the Worker's own address stays behind Cloudflare Access. Set the first password there, or reset a forgotten one: Teacher password asks for no current password on that address.
+- A login ends when the browser closes, on Log out, or after 12 hours. Changing the password ends teacher logins on the dashboard.
+- The logins table holds a student's school email and the time, nothing else. Rows older than 365 days are deleted.
+
+Settings: SESSION_SECRET (32 or more random characters) must be the same secret in the Worker and in Netlify (Functions scope); without it jadavmaths.com shows "Login is not set up yet". The Worker also needs ADMIN_EMAIL, the TEACHER_LIMIT rule from wrangler.example.toml and migration 0003. GOOGLE_CLIENT_ID is public and lives in lessons/settings.js. No Google client secret is used; never commit one.
+
+Set these up before publishing. The Cloudflare copy of the student site has no login check; index.html sends its visitors to jadavmaths.com, but the copy should be switched off. This repository is public, so anything committed to it can be read on GitHub without a login.

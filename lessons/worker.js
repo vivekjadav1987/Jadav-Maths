@@ -1,4 +1,5 @@
 import {createRemoteJWKSet,jwtVerify} from 'jose'
+import {googleKeys,login,logins,setPassword,siteTeacher} from './login.js'
 let keys
 async function authenticate(req,e){
  const issuer=e.ISSUER
@@ -9,7 +10,8 @@ async function authenticate(req,e){
 }
 export default {async fetch(req,e){
  try{
- if(!(await e.LIMIT.limit({key:req.headers.get('CF-Connecting-IP')||'unknown'})).success)return new Response(null,{status:429})
+ // Everyone on the site shares Netlify's addresses, so /site/ requests are checked by signature instead.
+ if(!new URL(req.url).pathname.startsWith('/site/')&&!(await e.LIMIT.limit({key:req.headers.get('CF-Connecting-IP')||'unknown'})).success)return new Response(null,{status:429})
  return await handle(req,e,authenticate)
  }catch{return new Response('Service unavailable',{status:503})}
 }}
@@ -95,25 +97,31 @@ async function save(db,actor,current,body){
  throw Error('Database')
  }
 }
-export async function handle(req,e,auth){
- const {pathname:p,origin}=new URL(req.url),method=req.method
+export async function handle(req,e,auth,keys=googleKeys()){
+ const {pathname,origin,searchParams}=new URL(req.url),method=req.method
+ // /admin is opened through Cloudflare Access; /site/admin is the same dashboard opened by the teacher login on jadavmaths.com.
+ const viaSite=pathname.startsWith('/site/admin'),p=viaSite?pathname.slice(5):pathname
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"frame-ancestors 'none'; base-uri 'none'; object-src 'none'"}
  const reply=(status,data)=>Response.json(data,{status,headers})
  if(p==='/api/public'&&method==='GET'){
  if(req.headers.get('origin')===e.STUDENT)headers['Access-Control-Allow-Origin']=e.STUDENT
  return reply(200,await read(e.DB,false))
  }
- if(!['/admin','/admin/content'].includes(p))return reply(404,'Missing')
- const actor=await auth(req,e).catch(()=>null)
- if(!actor)return reply(403,'Access denied')
+ const kind=p.match(/^\/site\/login\/(student|teacher)$/)?.[1]
+ if(kind&&method==='POST')return login(req,e,kind,reply,keys)
+ if(!['/admin','/admin/content','/admin/logins','/admin/password'].includes(p))return reply(404,'Missing')
+ const actor=viaSite?await siteTeacher(req,e):await auth(req,e).catch(()=>null)
+ if(!actor)return reply(viaSite?401:403,'Access denied')
  if(p==='/admin'&&method==='GET'){
  const page=await e.ASSETS.fetch(new URL('/dashboard.html',origin))
  return new Response(page.body,{status:page.status,headers:{...headers,'Content-Type':'text/html;charset=utf-8'}})
  }
- if(p!=='/admin/content')return reply(405,'Unsupported')
- if(method==='GET')return reply(200,await read(e.DB,true))
- if(method!=='PUT'||req.headers.get('origin')!==origin||req.headers.get('content-type')!=='application/json')return reply(403,'Denied')
+ if(p==='/admin/logins')return method==='GET'?logins(e.DB,searchParams.get('day'),reply):reply(405,'Unsupported')
+ if(p==='/admin')return reply(405,'Unsupported')
+ if(method==='GET')return p==='/admin/content'?reply(200,await read(e.DB,true)):reply(405,'Unsupported')
+ if(method!=='PUT'||(!viaSite&&req.headers.get('origin')!==origin)||req.headers.get('content-type')!=='application/json')return reply(403,'Denied')
  if(Number(req.headers.get('content-length')||Infinity)>1000000)return reply(413,'Too large')
+ if(p==='/admin/password')return setPassword(e,await req.json().catch(()=>({})),viaSite,reply)
  const current=await read(e.DB,true)
  try{
  const body=await req.json()

@@ -1355,7 +1355,7 @@ let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  };
  const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'}).formatToParts(new Date());return ['year','month','day'].map(t=>p.find(x=>x.type===t).value).join('-')};
  const updateNews=()=>{const items=active(state.news).map(x=>x.title);for(const g of [6,7,8])for(const a of dataFor(g).assessments){if(a.date>=today())items.push(`Grade ${g}: ${a.title} — ${dateLabel(a.date)}`)}const el=document.querySelector('.newstrack');if(el)el.textContent=items.join('   •   ')||'Class announcements and upcoming assessment dates will appear here.'};
-let tab='lessons';const tabs={lessons:'Lessons'}
+let tab='lessons';const tabs={lessons:'Lessons',logins:'Student logins',password:'Teacher password'}
  const units=()=>G[grade].units.map(([title],i)=>[i+1,`Unit ${i+1} · ${title}`])
  addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
  
@@ -1374,7 +1374,7 @@ let tab='lessons';const tabs={lessons:'Lessons'}
     <div class="lesson-resource-columns" style="--lesson-cols:2;margin-top:14px">${cats.map(([label,k])=>`<section class="lesson-resource-column"><div class="admin-category-heading"><h3>${label}</h3><label><input type="checkbox" data-category="${k}" ${(l.hiddenCategories||[]).includes(k)?'':'checked'}> Show</label></div>${l.resources.filter(r=>lessonResourceType(r)===k).map(r=>`<div class="resource-edit ${r.archived?'is-hidden':''}" data-resource="${esc(r.id)}"><label class="resource-field">Document name<input type="text" data-rfield="title" value="${esc(r.title||'')}"></label><label class="resource-field">HTTPS link<input type="url" data-rfield="url" value="${esc(r.url||'')}" placeholder="https://drive.google.com/…"></label><div class="admin-actions"><label><input type="checkbox" data-rflag ${r.archived?'':'checked'}> Visible</label><button type="button" class="admin-btn danger" data-raction="delete">Delete</button></div></div>`).join('')}<button class="admin-btn" type="button" data-add-resource="${k}">+ Add resource</button></section>`).join('')}</div>
    </div></details>`;
   const chosen=latestLesson(dataFor(grade));
-  $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1><p>Manage everyday classroom content</p></div><div class="admin-actions"><a class="admin-btn" href="#grade-${grade}">Preview grade</a><a class="admin-btn" href="#grade-${grade}-unit-${u}">Preview unit</a><button id="adminReset" class="admin-btn primary">Save changes</button></div></div><div class="admin-notice">Save changes before leaving. Hidden lessons stay private. New lessons start hidden.</div><div class="admin-totals">${[6,7,8].map(g=>`<button class="admin-grade ${grade===g?'on':''}" data-grade="${g}" style="--gc:${G[g].c}" aria-pressed="${grade===g}"><strong>Grade ${g}</strong><small>${active(state.classes[g].lessons).length} visible lessons</small></button>`).join('')}</div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav><div><div class="admin-feedback" role="status">${esc(feedback||'Ready to edit.')}</div><section class="admin-panel"><h2>Class resources · Grade ${grade}</h2><p>Expand a lesson to edit its details and resource boxes, just as students expand lessons to view them.</p><div class="admin-lesson-tools"><label for="adminUnit">Unit</label><select id="adminUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select><button type="button" class="admin-btn primary" id="adminAddLesson">+ Add lesson</button></div><p><strong>Last Lesson:</strong> ${chosen?'<span id="lastTitle">'+esc(chosen.title)+'</span>'+' (Unit '+chosen.unit+')':'None selected'}${chosen?'<button class="admin-btn" id="jump">Edit Last Lesson</button>':''}</p><div class="admin-filename"><label for="adminFilename">Optional: create a row from your existing filename</label><div><input id="adminFilename" placeholder="G8U2 - Day 13 - CritA - Slides - Volume of Pyramids and Cones - v1_1.pptx"><button id="adminParse" type="button" class="admin-btn">Read filename</button></div></div><div class="lesson-archive">${rows.length?rows.map(actualRow).join(''):'<p class="lesson-empty">No lessons for this unit. Add one to begin.</p>'}</div></section></div></div></div>`;
+  $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1><p>Manage everyday classroom content</p></div><div class="admin-actions">${siteButtons}<a class="admin-btn" href="#grade-${grade}">Preview grade</a><a class="admin-btn" href="#grade-${grade}-unit-${u}">Preview unit</a><button id="adminReset" class="admin-btn primary">Save changes</button></div></div><div class="admin-notice">Save changes before leaving. Hidden lessons stay private. New lessons start hidden.</div><div class="admin-totals">${[6,7,8].map(g=>`<button class="admin-grade ${grade===g?'on':''}" data-grade="${g}" style="--gc:${G[g].c}" aria-pressed="${grade===g}"><strong>Grade ${g}</strong><small>${active(state.classes[g].lessons).length} visible lessons</small></button>`).join('')}</div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav><div><div class="admin-feedback" role="status">${esc(feedback||'Ready to edit.')}</div><section class="admin-panel"><h2>Class resources · Grade ${grade}</h2><p>Expand a lesson to edit its details and resource boxes, just as students expand lessons to view them.</p><div class="admin-lesson-tools"><label for="adminUnit">Unit</label><select id="adminUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select><button type="button" class="admin-btn primary" id="adminAddLesson">+ Add lesson</button></div><p><strong>Last Lesson:</strong> ${chosen?'<span id="lastTitle">'+esc(chosen.title)+'</span>'+' (Unit '+chosen.unit+')':'None selected'}${chosen?'<button class="admin-btn" id="jump">Edit Last Lesson</button>':''}</p><div class="admin-filename"><label for="adminFilename">Optional: create a row from your existing filename</label><div><input id="adminFilename" placeholder="G8U2 - Day 13 - CritA - Slides - Volume of Pyramids and Cones - v1_1.pptx"><button id="adminParse" type="button" class="admin-btn">Read filename</button></div></div><div class="lesson-archive">${rows.length?rows.map(actualRow).join(''):'<p class="lesson-empty">No lessons for this unit. Add one to begin.</p>'}</div></section></div></div></div>`;
 const root=$('resBody'),status=root.querySelector('.admin-feedback'),say=t=>{feedback=t;status.textContent=t}
  const commit=()=>{dirty=true;say('Unsaved changes')},rerender=()=>{commit();render()}
  if(chosen)$('jump').onclick=()=>{unitByGrade[grade]=chosen.unit;openRows.add(chosen.id);render();root.querySelector('[data-lesson="'+chosen.id+'"]').scrollIntoView()}
@@ -1437,7 +1437,45 @@ $('adminReset').onclick=async()=>{
    for(const box of el.querySelectorAll('[data-resource]')){const r=l.resources.find(x=>x.id===box.dataset.resource);arrows(box,l.resources.filter(x=>x.type===r.type),r,l.resources);for(const input of box.querySelectorAll('[data-rfield]'))input.onchange=()=>{const k=input.dataset.rfield;r[k]=input.value.trim();commit()};box.querySelector('[data-rflag]').onchange=e=>{r.archived=!e.target.checked;box.classList.toggle('is-hidden',r.archived);commit('Resource visibility updated.')};box.querySelector('[data-raction]').onclick=()=>{if(confirm('Delete this resource link?')){l.resources=l.resources.filter(x=>x.id!==r.id);openRows.add(l.id);rerender('Resource deleted.')}}}
   }
  };
-const render=()=>{if(version!==undefined)lessonManager()}
+// On jadavmaths.com the dashboard shares the site's login. On the Cloudflare address it is opened by Cloudflare Access.
+ const onSite=!location.hostname.endsWith('.workers.dev')
+ const siteButtons=onSite?'<a class="admin-btn" href="/">Student site</a><button type="button" class="admin-btn" data-logout>Log out</button>':''
+ document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]')||(dirty&&!confirm('Leave without saving your changes?')))return
+ try{if(!(await fetch('/auth/logout',{method:'POST'})).ok)throw Error()}catch{alert('Log out did not work. Check your connection and try again.');return}
+ dirty=false;location.replace('/')})
+ const panel=content=>{
+ $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1></div><div class="admin-actions">${siteButtons}</div></div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav><div><section class="admin-panel">${content}</section></div></div></div>`
+ $('resBody').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;feedback=dirty?'Unsaved changes':'';render()})
+ }
+ const loginList=()=>{
+ panel(`<h2>Student logins</h2><div class="admin-lesson-tools"><label for="loginDay">Date</label><input type="date" id="loginDay" value="${today()}" max="${today()}"></div><p id="loginStatus" role="status"></p><div id="loginRows"></div>`)
+ const time=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})
+ const show=async()=>{
+ const day=$('loginDay').value,out=$('loginRows'),status=$('loginStatus');out.innerHTML='';status.textContent='Loading…'
+ try{
+ const res=await fetch('/admin/logins?day='+encodeURIComponent(day),{signal:AbortSignal.timeout(12000)}),rows=await res.json()
+ if($('loginDay')?.value!==day)return
+ if(!res.ok){status.textContent=String(rows);return}
+ status.textContent=rows.length?`${rows.length} login${rows.length===1?'':'s'} · ${new Set(rows.map(r=>r.email)).size} student${new Set(rows.map(r=>r.email)).size===1?'':'s'}`:'No logins on this day.'
+ out.innerHTML=rows.map(r=>`<div class="admin-record"><strong>${esc(r.email)}</strong><span>${time.format(r.at*1000)}</span></div>`).join('')
+ }catch{if($('loginStatus'))status.textContent='Logins could not load. Check your connection and refresh.'}
+ }
+ $('loginDay').onchange=show;show()
+ }
+ const passwordForm=()=>{
+ panel(`<h2>Teacher password</h2><p>At least 12 characters. Three or four unrelated words work well.</p><form id="passwordForm" class="admin-fields">${onSite?'<label class="full">Current password<input type="password" id="currentPassword" autocomplete="current-password" required></label>':''}<label>New password<input type="password" id="newPassword" autocomplete="new-password" minlength="12" maxlength="200" required></label><label>New password again<input type="password" id="againPassword" autocomplete="new-password" required></label><div class="full admin-form-footer"><button class="admin-btn primary">Save password</button><span id="passwordStatus" role="status"></span></div></form>`)
+ $('passwordForm').onsubmit=async e=>{
+ e.preventDefault();const status=$('passwordStatus'),password=$('newPassword').value
+ if(password!==$('againPassword').value){status.textContent='The two new passwords do not match.';return}
+ status.textContent='Saving…'
+ try{
+ const res=await fetch('/admin/password',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password,current:$('currentPassword')?.value}),signal:AbortSignal.timeout(15000)})
+ status.textContent=String(await res.json())+(res.ok&&onSite?' Log in again with the new password.':'')
+ if(res.ok)e.target.reset()
+ }catch{status.textContent='The password was not saved. Check your connection and try again.'}
+ }
+ }
+const render=()=>{if(version!==undefined)({lessons:lessonManager,logins:loginList,password:passwordForm})[tab]()}
 
 
 

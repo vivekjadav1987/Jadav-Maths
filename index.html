@@ -1,12 +1,14 @@
 
 <!DOCTYPE html>
-<html lang="en" class="locked">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jadav Maths</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Lexend:wght@400;500&family=Bungee&display=swap" rel="stylesheet">
+<script>// The Cloudflare copy of this page has no login check, so it sends visitors to the main site.
+if(/\.workers\.dev$/.test(location.hostname))location.replace('https://jadavmaths.com/'+location.hash);</script>
 <style>
 /* VOICE everyday learning, calm and studious, a bright classroom
    IDEA a set of class binders on a dark shelf: each grade its own coloured binder, each unit a numbered tab
@@ -601,8 +603,10 @@ body:has(.fb-popup[open]){overflow:hidden}
 /* Header: logo centred, search on the far right (Vivek) */
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 16px}
 .top .logo{grid-column:2;justify-self:center;margin:0}
+#account{grid-column:1;grid-row:1;display:flex;gap:8px}
+#account>*{font-size:.875rem;text-decoration:none}
 .top #headerSearch{grid-column:3;justify-self:end;width:100%;max-width:340px;order:0;flex:none}
-@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.top .logo,.top #headerSearch{grid-column:1}.top #headerSearch{max-width:none;justify-self:stretch}}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}#account{grid-row:auto;justify-self:center}.top .logo,.top #headerSearch{grid-column:1}.top #headerSearch{max-width:none;justify-self:stretch}}
 /* Accessibility tools live in the footer */
 footer #accessTools{width:100%;justify-content:center;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:0.875rem;gap:12px 20px}
 .scheme-btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
@@ -677,46 +681,13 @@ footer .fcols{grid-template-columns:minmax(max-content,1fr) auto minmax(max-cont
 
 .vocab-card{cursor:pointer}
 
-/* Password page: covers every page until the password is entered */
-html:not(.locked) #gate{display:none}
-html.locked body>:not(#gate,#noJs){display:none!important}
-#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
-#gate form{width:100%;max-width:340px;display:grid;gap:14px;text-align:center}
-#gate svg{width:56px;height:56px;margin:0 auto}
-#gate h1{margin:0 0 6px}
-#gate label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#gate input,#gate button{width:100%;min-height:48px;border-radius:12px;font:500 1rem Lexend,system-ui,sans-serif}
-#gate input{padding:10px 14px;text-align:center;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-#gate button{border:0;background:var(--brand);color:#fff;cursor:pointer}
-#gate :is(input,button):focus-visible{outline:3px solid var(--lav);outline-offset:2px}
-#gateMsg{margin:0;min-height:1.6em;color:var(--ink)}
 </style>
-<script>
-// Password page. Only a salted hash of the password is kept here (README: "Password page").
-// This keeps casual visitors out; it is not real security, because the site's files are public.
-const GATE={salt:'cdfbee0b2a022cbcb77c4fb872ba5dd6',hash:'ed1fd86adadf3112ff9a00177b75c8e80fda65ce0571ce3926775015116566a8',rounds:200000,key:'jadav-entry'};
-// Every new visit asks again. Within one visit, a refresh, the Back button or a link from a game does not.
-try{
- localStorage.removeItem(GATE.key); // earlier version remembered the browser
- const nav=performance.getEntriesByType('navigation')[0]?.type;
- const sameVisit=nav==='reload'||nav==='back_forward'||document.referrer.startsWith(location.origin+'/');
- if(sameVisit&&sessionStorage.getItem(GATE.key)===GATE.hash)document.documentElement.classList.remove('locked');
- else sessionStorage.removeItem(GATE.key);
-}catch(e){}
-</script>
 </head>
 <body>
-<div id="gate"><form id="gateForm">
-<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" style="fill:var(--brand)"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
-<h1>Jadav Maths</h1>
-<label for="gatePassword">Password</label>
-<input id="gatePassword" type="password" placeholder="Password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-<button type="submit">Enter</button>
-<p id="gateMsg" role="alert"></p>
-</form></div>
 <div id="noJs" style="margin:16px;padding:14px 16px;border-radius:12px;background:#fff1ef;border:1px solid #e06455;color:#7a1f14">This viewer is not running the page's code, so links won't work here. Open the page in Safari or Chrome instead.</div>
 <header>
 <div class="top">
+<div id="account" hidden><a class="scheme-btn" id="dashboardLink" href="/admin" hidden>Dashboard</a><button type="button" class="scheme-btn" id="logOut">Log out</button></div>
 <a class="logo" href="#home"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" style="fill:var(--brand)"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>Jadav Maths</a>
 <form id="headerSearch" role="search" aria-label="Search Jadav Maths"><label class="header-search-label" for="headerQuery">Search Jadav Maths</label><input id="headerQuery" class="site-field" type="search" placeholder="Search topics, resources…" autocomplete="off" aria-controls="headerSearchResults"><div id="headerSearchResults" class="header-search-results" role="region" aria-label="Search results" hidden><p id="headerSearchStatus" class="header-search-status" aria-live="polite"></p><div id="headerSearchList"></div></div></form>
 </div>
@@ -3277,28 +3248,10 @@ addEventListener('hashchange',()=>route());addEventListener('popstate',()=>route
 // Handle in-page links ourselves: some app viewers (e.g. the Claude iPhone app) don't follow #links.
 // Runs first (capture), because a viewer may block every link tap before the page sees it.
 window.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const t=e.target.nodeType===1?e.target:e.target.parentElement;const a=t&&t.closest('a[href^="#"]');if(!a||a.onclick||a.dataset.section||a.dataset.y)return;const h=a.getAttribute('href').slice(1);if(h&&document.getElementById(h))return;e.preventDefault();try{history.pushState(null,'','#'+h)}catch(x){}route(h)},true);
+// Log out and Dashboard buttons. A copy without the login check (such as a preview) has no /auth/me, so they stay hidden.
+fetch('/auth/me').then(r=>r.ok?r.json():{}).then(({role})=>{if(role){$('account').hidden=false;$('dashboardLink').hidden=role!=='teacher'}}).catch(()=>{});
+$('logOut').onclick=()=>fetch('/auth/logout',{method:'POST'}).then(r=>{if(!r.ok)throw Error();location.replace('/')}).catch(()=>alert('Log out did not work. Check your connection and try again.'));
 initHeaderSearch();route();adminPrototype.load();
-}
-</script>
-<script>
-{
-const form=document.getElementById('gateForm'),input=document.getElementById('gatePassword'),msg=document.getElementById('gateMsg');
-const hashOf=async text=>{
- const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(text),'PBKDF2',false,['deriveBits']);
- const salt=Uint8Array.from(GATE.salt.match(/../g),x=>parseInt(x,16));
- const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:GATE.rounds},key,256);
- return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
-};
-form.addEventListener('submit',async e=>{
- e.preventDefault();msg.textContent='';
- try{
-  if(await hashOf(input.value.trim())!==GATE.hash){msg.textContent='Incorrect password';input.select();return}
- }catch(x){msg.textContent='The password could not be checked. Please use a current browser.';return}
- try{sessionStorage.setItem(GATE.key,GATE.hash)}catch(x){}
- input.value='';document.documentElement.classList.remove('locked');
- dispatchEvent(new Event('hashchange')); // draw the requested page again now that it is visible
-});
-if(document.documentElement.classList.contains('locked'))input.focus();
 }
 </script>
 </body>
