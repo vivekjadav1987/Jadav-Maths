@@ -738,12 +738,14 @@ const $=id=>document.getElementById(id);
 const CURRENCIES=[[1,x=>'$'+x],[1,x=>'£'+x],[1,x=>'€'+x],[1000,x=>x+'\u00a0₫','Vietnamese dong'],[1,x=>x+'\u00a0F','French francs'],[1,x=>'CHF\u00a0'+x,'Swiss francs']];
 const YEN=[10,x=>'¥'+x];
 let moneyTurn=Math.floor(Math.random()*12);
-// amounts: the price in the question, the correct answer, then three wrong answers.
-const moneyQuestion=(ask,...amounts)=>{const turn=moneyTurn++,[scale,write,name]=turn%2?YEN:CURRENCIES[(turn/2)%CURRENCIES.length];
- const [price,correct,...wrong]=amounts.map(x=>write((x*scale).toLocaleString('en-US')));
- return [ask(price+(name?` (${name})`:'')),correct,[correct,...wrong]]};
+const nextCurrency=()=>{const turn=moneyTurn++,[scale,write,name]=turn%2?YEN:CURRENCIES[(turn/2)%CURRENCIES.length];
+ return [x=>write((x*scale).toLocaleString('en-US')),name?` (${name})`:'']};
+// Question format: [question, correct answer, likely mistakes, limits].
+// Number questions: list likely mistakes on both sides of the answer. More are worked out from the numbers in the question.
+// Limits: {min, max} for the choices, {only:true} to use only the listed mistakes, {money:true} for a price.
 // Each of the 30 question slots in a grade has 100 numbered variations.
 // For easier maintenance, variants are generated from explicit mathematical rules.
+const remainderQuestion=n=>{const left=Math.floor(Math.random()*5);return [`What is the remainder when ${5*(n+1)+left} is divided by 5?`,left,[0,1,2,3,4],{only:true}]};
 const diagnosticDefinitions = {
   6: [
   n=>[`Calculate ${n+20} + ${n+5}.`,2*n+25],
@@ -754,15 +756,15 @@ const diagnosticDefinitions = {
   n=>[`Calculate (${n+2} + 3) × 2.`,2*n+10],
   n=>[`Calculate ${n+2} + 2³.`,n+10],
   n=>[`Calculate 3² + ${n+4}.`,n+13],
-  n=>[`What is the value of the digit 3 in ${n+1},3${String(n%10)}0?`,300],
-  n=>[`Round ${100*n+46} to the nearest hundred.`,100*n],
+  n=>[`What is the value of the digit 3 in ${n+1},3${String(n%10)}0?`,300,[3,30,100,3000,30000,(n+1)*1000+300],{only:true}],
+  n=>[`Round ${100*n+46} to the nearest hundred.`,100*n,[10*n,100*(n-1),100*n-50,100*n-10,100*n+40,100*n+50,100*(n+1),100*n+45],{only:true}],
   n=>[`Find half of ${2*n+8}.`,n+4],
   n=>[`Find one quarter of ${4*n+12}.`,n+3],
   n=>[`Find 10% of ${10*n+20}.`,n+2],
   n=>[`Find 20% of ${5*n+15}.`,n+3],
-  n=>moneyQuestion(p=>`A price of ${p} is reduced by 25%. Find the sale price.`,4*(n+5),3*(n+5),n+5,2*(n+5),5*(n+5)),
-  n=>[`Convert ${n+2} metres to centimetres.`,100*(n+2)],
-  n=>[`Convert ${n+2} kilograms to grams.`,1000*(n+2)],
+  (n,m=n+2)=>[p=>`A price of ${p(20*m)} is reduced by 25%. Find the sale price.`,15*m,[5*m,10*m,12*m,14*m,16*m,18*m,19*m,25*m],{money:true}],
+  n=>[`Convert ${n+2} metres to centimetres.`,100*(n+2),[n+2,10*(n+2),60*(n+2),1000*(n+2),10000*(n+2),100*(n+3)],{only:true}],
+  n=>[`Convert ${n+2} kilograms to grams.`,1000*(n+2),[10*(n+2),100*(n+2),1000*(n+1),10000*(n+2),100000*(n+2),1000*(n+3)],{only:true}],
   n=>[`A rectangle is ${n+4} cm long and 3 cm wide. Find its area in cm².`,3*(n+4)],
   n=>[`A rectangle is ${n+4} cm long and 3 cm wide. Find its perimeter in cm.`,2*(n+7)],
   n=>[`A triangle has base ${2*n+4} cm and height 5 cm. Find its area in cm².`,5*(n+2)],
@@ -772,7 +774,7 @@ const diagnosticDefinitions = {
   n=>[`A bar chart shows ${n+4} votes for A and ${n} for B. How many votes altogether?`,2*n+4],
   n=>[`A frequency table shows ${n+3} red counters and ${n+8} blue counters. How many more blue than red?`,5],
   n=>[`What is the next multiple of 5 after ${5*n}?`,5*n+5],
-  n=>[`What is the remainder when ${3*n+1} is divided by 3?`,1],
+  n=>remainderQuestion(n),
   n=>[`A temperature starts at −${n+3}°C and rises by ${n+8}°C. What is the new temperature in °C?`,5],
   n=>[`Find the missing number: ${n+4} + □ = ${2*n+9}.`,n+5],
   n=>[`There are ${n+3} bags with 4 counters each. How many counters altogether?`,4*(n+3)]
@@ -795,7 +797,7 @@ const diagnosticDefinitions = {
   n=>[`A recipe uses 2 cups for ${n+3} people. How many cups for ${3*(n+3)} people at the same rate?`,6],
   n=>[`A journey of ${5*n+15} km takes 5 hours. Find the average speed in km/h.`,n+3],
   n=>[`Find 25% of ${4*n+20}.`,n+5],
-  n=>moneyQuestion(p=>`A price of ${p} increases by 10%. Find the increase.`,10*(n+5),n+5,2*(n+5),9*(n+5),11*(n+5)),
+  (n,m=n+1)=>[p=>`A price of ${p(100*m)} increases by 10%. Find the increase.`,10*m,[m,2*m,5*m,9*m,20*m,90*m,110*m,11*m],{money:true}],
   n=>[`The angles in a triangle are ${n+10}°, 40° and x°. Find x.`,130-n],
   n=>[`One angle on a straight line is ${n+20}°. Find the other angle in degrees.`,160-n],
   n=>[`A rectangle has length ${n+3} cm and width 4 cm. Find its area in cm².`,4*n+12],
@@ -805,7 +807,7 @@ const diagnosticDefinitions = {
   n=>[`Find the median of ${n}, ${n+3} and ${n+10}.`,n+3],
   n=>[`Find the range of ${n}, ${n+3} and ${n+10}.`,10],
   n=>[`A bag has ${n+2} red and ${n+5} blue counters. How many counters altogether?`,2*n+7],
-  n=>[`A fair spinner has ${n+4} equally likely sections, of which 3 are red. What is the numerator of the probability of red, before simplifying?`,3],
+  n=>[`A fair spinner has ${n+4} equally likely sections, of which 4 are red. What is the numerator of the probability of red, before simplifying?`,4,[1,2,3,n,n+4,n+8]],
   n=>[`A coin is tossed and a spinner has ${n+2} equally likely outcomes. How many possible outcomes are there altogether?`,2*(n+2)],
   n=>[`A frequency table contains ${n} responses of 1 and ${n+5} responses of 2. How many responses are there?`,2*n+5]
  ],
@@ -813,7 +815,7 @@ const diagnosticDefinitions = {
   n=>[`Calculate ${n+2}² − ${n+1}².`,2*n+3],
   n=>[`What is the exponent when 2^${n+2} × 2³ is written as a single power of 2?`,n+5],
   n=>[`What is the exponent when 5^${n+4} ÷ 5² is written as a single power of 5?`,n+2],
-  n=>[`Evaluate ${n+2}⁰.`,1],
+  n=>[`Evaluate ${n+2}⁰.`,1,[0,-1,-n-2,n+2,10*(n+2),2*(n+2)],{only:true}],
   n=>[`Solve 3x + ${n+4} = 2x + ${2*n+9}.`,n+5],
   n=>[`Solve 2(x + ${n+2}) = ${4*n+14}.`,n+5],
   n=>[`Solve 5x − ${n+3} = 3x + ${n+7}.`,n+5],
@@ -843,20 +845,19 @@ const diagnosticDefinitions = {
  ]
 };
 const shuffled=xs=>{let a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const generateDiagnostic=g=>shuffled(diagnosticDefinitions[g].map((make,i)=>makeQuestion(make(1+Math.floor(Math.random()*100)),diagLevels[g][i])));
 
 // Review banks use five distinct skill templates with forty numerical variants each.
 const r6=diagnosticDefinitions[6],r7=diagnosticDefinitions[7],r8=diagnosticDefinitions[8];
 const extra={
-  remainder:n=>[`What is the remainder when ${3*n+2} is divided by 3?`,2],
+  remainder:n=>remainderQuestion(n),
   factor:n=>[`Is ${2*n+2} divisible by 2? Enter 1 for yes or 0 for no.`,1],
   integer:n=>[`What number is 3 less than −${n}?`,-n-3],
   fraction:n=>[`A bag contains ${2*n+4} counters, half are red. How many are red?`,n+2],
-  decimal:n=>[`Convert ${10*n+10}% to a decimal.`,(n+1)/10],
+  decimal:n=>[`Convert ${10*n+10}% to a decimal.`,(n+1)/10,[(n+1)/100,(n+1)/1000,(n+1)/20,n+1,10*(n+1),(n+1)/5],{only:true}],
   geom:n=>[`A rectangle has perimeter ${2*n+16} cm and width 3 cm. Find its length in cm.`,n+5],
   probability:n=>[`There are ${n+3} red and 2 blue balls. How many outcomes are possible when one ball is chosen, counting individual balls?`,n+5],
   mean:n=>[`The sum of 5 numbers is ${5*n+15}. Find their mean.`,n+3],
-  sci:n=>[`Write ${n*1000} as ${n} × 10^k. Find k.`,3],
+  sci:n=>[`Write ${n*1000} as ${n} × 10^k. Find k.`,3,[-3,1,2,4,5,6],{only:true}],
   ratio:n=>[`A total of ${3*n+9} is split in the ratio 1:2. Find the smaller share.`,n+3],
   slope:n=>[`A line passes through (0, ${n}) and (1, ${n+4}). Find its gradient.`,4]
 };
@@ -903,8 +904,8 @@ const unitExpansion={
  [2,n=>[`Four values have mean ${n+5}. Three are ${n}, ${n+4}, ${n+7}. Find the fourth.`,n+9]],
  [3,n=>[`Five values have mean ${n+6}. A sixth value ${n+12} is added. What is the new mean?`,n+7]],
  [3,n=>[`A class of 10 students has mean ${n+5}; another class of 20 has mean ${n+8}. Find the combined mean.`,n+7]]],
- 2:[[0,n=>[`What is the digit in the tens place of ${100*n+47}?`,4]],
- [1,n=>[`Convert ${n+2} L and 250 mL to mL.`,1000*(n+2)+250]],
+ 2:[[0,n=>[`What is the digit in the tens place of ${100*n+47}?`,4,[0,1,2,3,5,6,7,8],{only:true}]],
+ [1,n=>[`Convert ${n+2} L and 250 mL to mL.`,1000*(n+2)+250,[n+252,10*(n+2)+250,100*(n+2)+250,1000*(n+2)+25,1000*(n+2)+2500,10000*(n+2)+250,1000*(n+3)+250],{only:true}]],
  [2,n=>[`A trip begins at 09:15 and lasts ${n+60} minutes. How many minutes after 10:00 does it end?`,n+15]],
  [3,n=>[`A 2 kg bag is split into ${n+2} portions of 50 g. How many grams are left?`,2000-50*(n+2)]],
  [3,n=>[`A shop packs ${12*(n+2)+7} pencils into boxes of 12. It sells ${n} full boxes. How many pencils remain?`,31]]],
@@ -913,25 +914,25 @@ const unitExpansion={
  [2,n=>[`Calculate ${n+8} − 3 × (2 − 5).`,n+17]],
  [3,n=>[`Two bells ring every ${4*(n+1)} and ${6*(n+1)} seconds. They ring together now. After how many seconds will they next ring together?`,12*(n+1)]],
  [3,n=>[`Start at −${n+8}, add 5, double the result, then subtract 3. What is the final value?`,-2*n-9]]],
- 4:[[0,n=>[`Write ${n+1}/${2*(n+1)} in simplest form.`,'1/2',['1/2','1/3','2/3','2/1']]],
- [1,n=>[`Convert ${(n+1)*5}% to a decimal.`,(n+1)*0.05]],
- [2,n=>moneyQuestion(p=>`A price of ${p} increases by 15%. Find the new price.`,20*(n+2),23*(n+2),3*(n+2),17*(n+2),22*(n+2))],
- [3,n=>moneyQuestion(p=>`After a 20% discount, an item costs ${p}. Find the original price.`,8*(n+5),10*(n+5),2*(n+5),9*(n+5),12*(n+5))],
- [3,n=>moneyQuestion(p=>`A price of ${p} rises by 20%, then falls by 25%. Find the final price.`,100*(n+1),90*(n+1),75*(n+1),95*(n+1),120*(n+1))]],
- 5:[[0,n=>[`How many sides does a polygon with ${n+3} vertices have?`,n+3]],
+ 4:[[0,n=>[`Write ${n+1}/${2*(n+1)} in simplest form.`,'1/2',['1/3','1/4','2/5','1/5','2/3','3/4','3/5','2/1'],{only:true}]],
+ [1,n=>[`Convert ${(n+1)*5}% to a decimal.`,(n+1)*0.05,[(n+1)*.005,(n+1)*.0005,(n+1)*.025,(n+1)*.5,(n+1)*5,(n+1)*.1],{only:true}]],
+ [2,(n,m=n+2)=>[p=>`A price of ${p(20*m)} increases by 15%. Find the new price.`,23*m,[3*m,17*m,21*m,22*m,24*m,25*m,30*m,35*m],{money:true}]],
+ [3,(n,m=n+1)=>[p=>`After a 20% discount, an item costs ${p(40*m)}. Find the original price.`,50*m,[48*m,44*m,42*m,32*m,52*m,56*m,60*m,200*m],{money:true}]],
+ [3,(n,m=n+1)=>[p=>`A price of ${p(100*m)} rises by 20%, then falls by 25%. Find the final price.`,90*m,[75*m,80*m,85*m,55*m,95*m,105*m,120*m,145*m],{money:true}]]],
+ 5:[[0,n=>[`How many sides does a polygon with ${n+3} vertices have?`,n+3,[n,n+1,n+2,n+4,n+5,n+6,2*(n+3)],{min:3,only:true}]],
  [1,n=>[`An angle is ${n+30}°. Find the angle needed to make 90°.`,60-n]],
  [2,n=>[`A square has perimeter ${4*(n+3)} cm. Find its area in cm².`,(n+3)**2]],
  [3,n=>[`A rectangle ${n+8} cm by 6 cm has a square of side 2 cm cut out of a corner. Find its remaining area in cm².`,6*(n+8)-4]],
  [3,n=>[`An isosceles triangle has a vertex angle of ${2*(n+10)}°. Find each of the two equal angles.`,80-n]]]
  },
  7:{
- 1:[[0,n=>[`Simplify the ratio ${3*(n+1)}:${5*(n+1)}.`,'3:5',['3:5','5:3','2:5','3:2']]],
+ 1:[[0,n=>[`Simplify the ratio ${3*(n+1)}:${5*(n+1)}.`,'3:5',['1:5','2:5','3:8','1:3','5:3','3:2','2:3','5:8'],{only:true}]],
  [1,n=>[`A car travels ${12*(n+3)} km in 3 h. Find the speed in km/h.`,4*(n+3)]],
  [2,n=>[`A recipe for 4 people needs ${4*(n+5)} g of flour. How many grams for 7 people?`,7*(n+5)]],
  [3,n=>[`Two amounts are in the ratio 3:5. Their difference is ${2*(n+4)}. Find their total.`,8*(n+4)]],
  [3,n=>[`A map scale is 1:20000. Two points are ${n+3} cm apart on the map. What is their real distance in metres?`,200*(n+3)]]],
- 2:[[0,n=>[`A bag has ${n+1} red counters and no blue counters. What is P(blue)?`,0]],
- [1,n=>[`A bag has ${n+3} red and ${n+3} blue balls. What is the probability of red?`,'1/2',['1/2','1/3','2/3','1']]],
+ 2:[[0,n=>[`A bag has ${n+1} red counters and no blue counters. What is P(${n%2?'blue':'red'})?`,n%2?'0':'1',['1','1/2',`1/${n+2}`,`1/${n+1}`],{only:true}]],
+ [1,n=>[`A bag has ${n+3} red and ${n+3} blue balls. What is the probability of red?`,'1/2',['1/3','1/4','2/5','1/5','2/3','3/4','3/5','1'],{only:true}]],
  [2,n=>[`A spinner with ${n+3} equal sectors is spun twice. How many ordered outcomes are possible?`,(n+3)**2]],
  [3,n=>[`Two independent spinners each have ${n+3} equally likely outcomes, one red. What is the denominator of P(both red), as an exact unit fraction?`,(n+3)**2]],
  [3,n=>[`A bag has 2 red and ${n+3} blue counters. Two are taken without replacement. P(both red) = 2/k. What is k?`,(n+5)*(n+4)]]],
@@ -940,7 +941,7 @@ const unitExpansion={
  [2,n=>[`Solve 4x − ${n+3} = ${3*n+17}.`,n+5]],
  [3,n=>[`Solve 3(x + ${n+4}) = 2x + ${4*n+20}.`,n+8]],
  [3,n=>[`A number is doubled, then 7 is added. The result equals three times the number minus ${n+5}. Find the number.`,n+12]]],
- 4:[[0,n=>[`What is the sum of the interior angles of a ${n+3}-sided polygon, in degrees?`,(n+1)*180]],
+ 4:[[0,n=>[`What is the sum of the interior angles of a ${n+3}-sided polygon, in degrees?`,(n+1)*180,[(n+1)*90,(n+1)*60,(n+1)*45,n*180,(n+2)*180,(n+3)*180,(n+1)*360],{only:true}]],
  [1,n=>[`A circle has diameter ${2*(n+3)} cm. Its circumference is kπ cm. Find k.`,2*(n+3)]],
  [2,n=>[`A cylinder has radius 2 cm and height ${n+3} cm. Find k if volume = kπ cm³.`,4*(n+3)]],
  [3,n=>[`A rectangle ${n+6} cm by 4 cm and a triangle of base 4 cm and height 3 cm share a side. Find their combined area in cm².`,4*(n+6)+6]],
@@ -953,17 +954,17 @@ const unitExpansion={
  },
  8:{
  1:[[0,n=>[`Simplify (2³)^${n+1} as 2^k. Find k.`,3*(n+1)]],
- [1,n=>[`Write ${n+1}/10 as a decimal.`,(n+1)/10]],
+ [1,n=>[`Write ${n+1}/10 as a decimal.`,(n+1)/10,[(n+1)/100,(n+1)/1000,(n+1)/20,n+1,10*(n+1),1+(n+1)/10],{only:true}]],
  [2,n=>[`Simplify √${4*(n+2)**2}. Find its exact value.`,2*(n+2)]],
  [3,n=>[`Solve −3x + ${n+6} ≤ −${2*n+9}. What is the smallest integer solution?`,n+5]],
  [3,n=>[`Simplify (2^${n+2} × 2⁵) ÷ 2² as 2^k. Then multiply the result by 2³. Find the final exponent k.`,n+8]]],
  2:[[0,n=>[`A point (−${n+3}, 4) is reflected in the y-axis. Find the new x-coordinate.`,n+3]],
- [1,n=>[`A right triangle has hypotenuse ${5*(n+1)} and opposite side ${3*(n+1)}. Find sin θ.`,0.6,[0.6,0.8,0.4,0.75]]],
+ [1,n=>[`A right triangle has hypotenuse ${5*(n+1)} and opposite side ${3*(n+1)}. Find sin θ.`,0.6,[0.3,0.4,0.5,0.7,0.75,0.8],{only:true}]],
  [2,n=>[`A cylinder has radius 2 cm and height ${n+2} cm. Its volume is kπ cm³. Find k.`,4*(n+2)]],
  [3,n=>[`A cone and cylinder both have radius 3 cm and height ${n+3} cm. Their volume difference is kπ cm³. Find k.`,6*(n+3)]],
  [3,n=>[`A cone has a base area of ${3*(n+3)} cm² and a volume of ${12*(n+3)} cm³. Find its perpendicular height.`,12]]],
  3:[[0,n=>[`Find the y-intercept of y = 3x − ${n+2}.`,-n-2]],
- [1,n=>[`Find the gradient of a line perpendicular to y = 2x + ${n+3}.`,-0.5]],
+ [1,n=>[`Find the gradient of a line perpendicular to y = 2x + ${n+3}.`,-0.5,[-2,-1,-4,0.5,1,2],{only:true}]],
  [2,n=>[`Find the x-intercept of y = 2x − ${2*(n+3)}.`,n+3]],
  [3,n=>[`Find the x-coordinate where y = 3x + ${n+2} and y = x + ${3*n+8} intersect.`,n+3]],
  [3,n=>[`Solve the system 2x + y = ${5*n+10}, x − y = ${n+2}. Find x + y.`,3*n+6]]],
@@ -976,21 +977,21 @@ const unitExpansion={
 };
 // Keep each diagnostic at 30 questions, with harder items drawn only from the prior curriculum.
 const elementaryChallenge=[
- [1,n=>[`Find the value of the digit 7 in ${n+1},7${String(n%10)}4.`,700]],
- [1,n=>[`Round ${100*n+72} to the nearest hundred.`,100*(n+1)]],
+ [1,n=>[`Find the value of the digit 7 in ${n+1},7${String(n%10)}4.`,700,[7,70,100,7000,70000,(n+1)*1000+700],{only:true}]],
+ [1,n=>[`Round ${100*n+72} to the nearest hundred.`,100*(n+1),[100*n,100*n+70,100*n+80,100*n+50,100*n+110,100*(n+2),100*(n+3),100*(n+1)+72],{only:true}]],
  [1,n=>[`A shop has ${4*(n+2)} pencils and gives away ${n+2}. How many are left?`,3*(n+2)]],
  [1,n=>[`Find ${n+35} − ${n+7} + 9.`,37]],
  [2,n=>[`A rectangle is 5 cm wide and ${n+6} cm long. Find its perimeter in cm.`,2*(n+11)]],
  [2,n=>[`A rectangle has area ${4*(n+5)} cm² and width 4 cm. Find its length in cm.`,n+5]],
  [2,n=>[`There are ${n+2} boxes of 6 pens. After ${n+2} pens are used, how many remain?`,5*(n+2)]],
- [2,n=>[`A number is rounded to the nearest hundred and becomes ${100*(n+1)}. What is the smallest whole number that rounds to this value?`,100*(n+1)-50]],
+ [2,n=>[`A number is rounded to the nearest hundred and becomes ${100*(n+1)}. What is the smallest whole number that rounds to this value?`,100*(n+1)-50,[100*n,100*n+1,100*n+45,100*n+49,100*n+51,100*n+90,100*n+95,100*n+99],{only:true}]],
  [3,n=>[`Two rectangles share a side of length 3 cm. Their other side lengths are ${n+2} cm and 5 cm. Find the area of the combined rectangle in cm².`,3*(n+7)]],
  [3,n=>[`A rectangle is 4 cm wide and has perimeter ${2*(n+12)} cm. Find its area in cm².`,4*(n+8)]]
 ];
 const diagnosticChallenge={
  7:{21:[3,n=>[`Four test scores have a mean of ${n+10}. Three scores are ${n+4}, ${n+8}, ${n+12}. Find the missing score.`,n+16]],
  24:[2,n=>[`A frequency table lists 3 values of ${n+1} and 2 values of ${n+6}. Find the mean.`,n+3]],
- 29:[3,n=>moneyQuestion(p=>`After a 25% discount, a bag costs ${p}. Find its original price.`,3*(n+20),4*(n+20),n+20,5*(n+20),6*(n+20))]},
+ 29:[3,(n,m=n+4)=>[p=>`After a 25% discount, a bag costs ${p(12*m)}. Find its original price.`,16*m,[15*m,14*m,9*m,13*m,17*m,18*m,20*m,48*m],{money:true}]]},
  8:{20:[3,n=>[`A rectangular prism has length ${n+4}, width 3 and height 2. Find its surface area in square units.`,10*(n+4)+12]],
  26:[2,n=>[`The ratio of red to blue counters is 3:5. There are ${8*(n+1)} counters. Find the number of blue counters.`,5*(n+1)]],
  29:[3,n=>[`Solve 3(x + ${n+2}) = 2x + ${4*n+11}.`,n+5]]}
@@ -1003,8 +1004,8 @@ const elementaryNumbers=[
  n=>[`Calculate ${5*(n+2)} ÷ 5.`,n+2],
  n=>[`A rectangle has length ${n+3} cm and width 4 cm. What is its area in cm²?`,4*n+12],
  n=>[`A rectangle has length ${n+3} cm and width 4 cm. What is its perimeter in cm?`,2*n+14],
- n=>[`What is the value of the digit 3 in ${n+1},3${String(n%10)}0?`,300],
- n=>[`Round ${100*n+46} to the nearest hundred.`,100*n],
+ n=>[`What is the value of the digit 3 in ${n+1},3${String(n%10)}0?`,300,[3,30,100,3000,30000,(n+1)*1000+300],{only:true}],
+ n=>[`Round ${100*n+46} to the nearest hundred.`,100*n,[10*n,100*(n-1),100*n-50,100*n-10,100*n+40,100*n+50,100*(n+1),100*n+45],{only:true}],
  n=>[`There are ${n+2} bags with 2 pencils in each. How many pencils altogether?`,2*n+4],
  n=>[`Calculate ${4*n+20} ÷ 4.`,n+5]
 ];
@@ -1020,19 +1021,41 @@ const elementaryVocabulary=[
  n=>[`A rectangle is ${n+2} cm long. What word describes the distance around it?`,'perimeter',['perimeter','area','volume','mass']],
  n=>[`A rectangle is ${n+2} cm long. What word describes the space inside it?`,'area',['area','perimeter','length','mass']]
 ];
-const normalizeAnswer=x=>typeof x==='number'?Number(x.toFixed(8)):x;
-const makeQuestion=(result,d=0)=>{const [question,raw,provided]=result,correct=normalizeAnswer(raw);
- const step=typeof correct==='number'&&Math.abs(correct)<1?0.1:1;
- const alternatives=provided?provided.map(normalizeAnswer):[correct,correct+step,correct-step,correct+2*step].map(normalizeAnswer);
- const options=shuffled([...new Set([correct,...alternatives])].slice(0,4));return [question,options.map(String),options.indexOf(correct),`The correct answer is ${correct}.`,d]};
+// Numbers, fractions such as 1/2 and ratios such as 3:5 can be put in order. Words give NaN.
+const answerSize=x=>{if(typeof x==='number')return x;const [a,b=1]=String(x).split(/[/:]/).map(Number);return a/b};
+// Likely mistakes made from the numbers in the question: wrong operation, stopping early, doubling, halving or a small slip.
+const numberMistakes=(question,correct,{min,max=Infinity})=>{
+ const nums=(question.replace(/,(?=\d{3})/g,'').match(/\d+(\.\d+)?/g)||[]).map(Number).slice(0,4),pairs=nums.flatMap((a,i)=>nums.slice(i+1).flatMap(b=>[a+b,a-b,b-a,a*b,a/b,b/a])),size=Math.abs(correct);
+ const negatives=correct<0||/−\d|\(−|[Ss]olve|coordinate|gradient|intercept|intersect|boundary|10\^k|predicted/.test(question),lowest=min??(negatives?-Infinity:1);
+ let step=1;while(correct&&correct%(step*10)===0)step*=10;
+ const allowed=x=>Number.isInteger(x)&&x>=lowest&&x<=max;
+ return [[...nums,...pairs,correct*2,correct/2,negatives?-correct:correct*2,...nums.filter(x=>x<=12).flatMap(x=>[correct+x,correct-x])].filter(x=>allowed(x)&&(size<10?Math.abs(x)<=Math.max(size*4,...nums):Math.abs(x)>=size/4&&Math.abs(x)<=size*4)),
+  [1,2,3,4,5].flatMap(i=>[correct-i*step,correct+i*step]).filter(allowed),[1,2,3].flatMap(i=>[correct-i,correct+i]).filter(allowed)]};
+// Returns three wrong choices with exactly `below` of them smaller than the correct answer, or null if that is not possible.
+const wrongChoices=(question,correct,mistakes,limits,below)=>{
+ const target=answerSize(correct),lists=[mistakes.filter(x=>answerSize(x)>=(limits.min??-Infinity)&&answerSize(x)<=(limits.max??Infinity)),...(limits.only||limits.money?[]:numberMistakes(question,correct,limits))];
+ const picked=[],sizes=new Set([target.toFixed(8)]);let low=below,high=3-below;
+ for(const list of lists)for(const x of shuffled(list)){const size=answerSize(x),key=size.toFixed(8);if(sizes.has(key))continue;
+  if(size<target?low>0:high>0){size<target?low--:high--;sizes.add(key);picked.push(x)}}
+ return low||high?null:picked};
+// Chooses at random whether the correct answer is the smallest, second, third or largest choice,
+// then finds a version of the question (n) that allows it.
+const makeQuestion=(make,versions,d=0)=>{
+ const finish=([ask,correct,,limits={}],wrong)=>{let write=x=>String(typeof x==='number'?Number(x.toFixed(8)):x),question=ask;
+  if(limits.money){const [currency,name]=nextCurrency();write=currency;question=ask(x=>currency(x)+name)}
+  const answer=write(correct),options=shuffled([answer,...wrong.map(write)]);return [question,options,options.indexOf(answer),`The correct answer is ${answer}.`,d]};
+ for(const below of shuffled([0,1,2,3]))for(const n of shuffled(versions)){const result=make(n),[question,correct,mistakes=[],limits={}]=result;
+  if(Number.isNaN(answerSize(correct)))return finish(result,mistakes.filter(x=>x!==correct));
+  const wrong=wrongChoices(question,correct,mistakes,limits,below);if(wrong)return finish(result,wrong)}
+};
+const versionsTo=max=>Array.from({length:max},(_,i)=>i+1);
 const inDifficultyOrder=qs=>shuffled(qs).sort((a,b)=>a[4]-b[4]);
 const generateNewDiagnostic=g=>{
- if(+g===6){const numeric=elementaryNumbers.map((f,i)=>makeQuestion(f(1+Math.floor(Math.random()*100)),elementaryLevel[i])),more=elementaryChallenge.map(([d,f])=>makeQuestion(f(1+Math.floor(Math.random()*100)),d)),vocab=elementaryVocabulary.map(f=>makeQuestion(f(1+Math.floor(Math.random()*100)),0));return inDifficultyOrder([...numeric,...more,...vocab])}
- return inDifficultyOrder(diagnosticDefinitions[+g-1].map((f,i)=>{const newItem=diagnosticChallenge[g]?.[i];return makeQuestion((newItem?newItem[1]:f)(1+Math.floor(Math.random()*100)),newItem?newItem[0]:diagLevels[+g-1][i])}));
+ if(+g===6){const numeric=elementaryNumbers.map((f,i)=>makeQuestion(f,versionsTo(100),elementaryLevel[i])),more=elementaryChallenge.map(([d,f])=>makeQuestion(f,versionsTo(100),d)),vocab=elementaryVocabulary.map(f=>makeQuestion(f,versionsTo(100),0));return inDifficultyOrder([...numeric,...more,...vocab])}
+ return inDifficultyOrder(diagnosticDefinitions[+g-1].map((f,i)=>{const newItem=diagnosticChallenge[g]?.[i];return makeQuestion(newItem?newItem[1]:f,versionsTo(100),newItem?newItem[0]:diagLevels[+g-1][i])}));
 };
 const bankTemplates=(g,u)=>[...unitDefinitions[g][u].map((f,i)=>[unitBaseLevels[g][u][i],f]),...unitExpansion[g][u]];
-const unitQuestionBank=(g,u)=>bankTemplates(g,u).flatMap(([d,f])=>Array.from({length:20},(_,i)=>makeQuestion(f(i+1),d)));
-const generateUnitQuiz=(g,u)=>inDifficultyOrder(bankTemplates(g,u).flatMap(([d,f])=>shuffled(Array.from({length:20},(_,i)=>i+1)).slice(0,2).map(n=>makeQuestion(f(n),d))));
+const generateUnitQuiz=(g,u)=>inDifficultyOrder(bankTemplates(g,u).flatMap(([d,f])=>{const versions=shuffled(versionsTo(20));return [versions.slice(0,10),versions.slice(10)].map(half=>makeQuestion(f,half,d))}));
 
 // ===== Diagnostic test questions: edit freely. a = index of the correct option (0 = first). =====
 const QUIZ={
