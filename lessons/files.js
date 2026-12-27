@@ -1,8 +1,8 @@
 // Files uploaded in the dashboard. The bytes are in Workers KV (free, no payment card), the list is in D1.
 const MB=1024*1024
 export const FILE_LIMIT=20*MB
-// The free plan stores 1 GB in total. Stopping earlier leaves room for deleted files that are still being cleared.
-export const TOTAL_LIMIT=900*MB
+// The free plan stores 1 GB in total. Stopping earlier leaves room for the question bank (bank.js) and for deleted files that are still being cleared.
+export const TOTAL_LIMIT=750*MB
 export const FILE_ADDRESS=/^\/files\/[0-9a-f-]{36}$/
 const office='application/vnd.openxmlformats-officedocument.'
 const zip=[0x50,0x4b,3,4]
