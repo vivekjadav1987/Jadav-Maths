@@ -1374,7 +1374,7 @@ let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  };
  const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'}).formatToParts(new Date());return ['year','month','day'].map(t=>p.find(x=>x.type===t).value).join('-')};
  const updateNews=()=>{const items=active(state.news).map(x=>x.title);for(const g of [6,7,8])for(const a of dataFor(g).assessments){if(a.date>=today())items.push(`Grade ${g}: ${a.title} — ${dateLabel(a.date)}`)}const el=document.querySelector('.newstrack');if(el)el.textContent=items.join('   •   ')||'Class announcements and upcoming assessment dates will appear here.'};
-let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:'Criteria practice',words:'Vocabulary',commands:'Command words',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',logins:'Student logins',password:'Teacher password'}
+let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:'Criteria practice',words:'Vocabulary',commands:'Command words',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',bank:'Question bank',logins:'Student logins',password:'Teacher password'}
  const units=()=>G[grade].units.map(([title],i)=>[i+1,`Unit ${i+1} · ${title}`])
  addEventListener('beforeunload',e=>{if(dirty||drafts.size){e.preventDefault();e.returnValue=true}})
  
@@ -1470,6 +1470,7 @@ $('adminReset').onclick=async()=>{
  };
 // On jadavmaths.com the dashboard shares the site's login. On the Cloudflare address it is opened by Cloudflare Access.
  const onSite=!location.hostname.startsWith('jadav-lessons-')
+ if(!onSite)delete tabs.bank // that address allows too few requests a minute for the bank's many files
  const siteButtons=onSite?'<a class="admin-btn" href="/">Student site</a><button type="button" class="admin-btn" data-logout>Log out</button>':''
  document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]')||((dirty||drafts.size)&&!confirm('Leave without saving your changes?')))return
  try{if(!(await fetch('/auth/logout',{method:'POST'})).ok)throw Error()}catch{alert('Log out did not work. Check your connection and try again.');return}
@@ -1707,6 +1708,61 @@ $('adminReset').onclick=async()=>{
  const name=e.target.value.trim(),h=form.querySelector(`[data-path="headings.${k}"]`),renamed=name&&name!==site.defaults.tabs[k]
  h.placeholder=renamed?name:site.defaults.headings[k];h.value=renamed?'':site.defaults.headings[k]})
  })
+ // ===== Question bank: a finished page, uploaded as a zip and unpacked here =====
+ const notBank='This zip is not a question bank page. Choose a file such as Question Bank Page - v2.zip.'
+ async function unzip(file){
+ const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer),text=new TextDecoder()
+ let end=bytes.length-22;while(end>=0&&view.getUint32(end,true)!==0x06054b50)end--
+ if(end<0)throw Error(notBank)
+ const entries=[];let at=view.getUint32(end+16,true)
+ for(let n=view.getUint16(end+10,true);n--;){
+ if(view.getUint32(at,true)!==0x02014b50)throw Error(notBank)
+ const method=view.getUint16(at+10,true),size=view.getUint32(at+20,true),length=view.getUint16(at+28,true),start=view.getUint32(at+42,true)
+ entries.push({name:text.decode(bytes.subarray(at+46,at+46+length)),method,size,start})
+ at+=46+length+view.getUint16(at+30,true)+view.getUint16(at+32,true)
+ }
+ const page=entries.filter(x=>/(^|\/)index\.html$/.test(x.name)&&!x.name.startsWith('__MACOSX/')).sort((a,b)=>a.name.length-b.name.length)[0]
+ if(!page)throw Error(notBank)
+ const folder=page.name.slice(0,-10),files=entries.filter(x=>x.name.startsWith(folder)&&!/\/$|(^|\/)(\.|__MACOSX\/)/.test(x.name)).map(x=>({...x,name:x.name.slice(folder.length)}))
+ if(!files.some(x=>x.name==='data.js')||!files.every(x=>/^(index\.html|[\w.-]+\.js|pics\/[\w-]+\.js)$/.test(x.name)&&[0,8].includes(x.method)))throw Error(notBank)
+ return files.map(x=>({name:x.name,async read(){
+ const from=x.start+30+view.getUint16(x.start+26,true)+view.getUint16(x.start+28,true),data=new Blob([bytes.subarray(from,from+x.size)])
+ return x.method?new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():data
+ }}))
+ }
+ let bankBusy=false
+ const bankPanel=()=>{
+ panel('<h2>Question bank</h2><p>Only your teacher login can open this page.</p><p id="bankStatus" role="status">Loading…</p><div class="admin-actions"><a class="admin-btn primary" id="bankOpen" href="/admin/question-bank/index.html" target="_blank" rel="noopener" hidden>Open question bank ↗</a><label class="admin-btn admin-upload" id="bankPick">Upload zip<input type="file" id="bankFile" accept=".zip,application/zip"></label></div>')
+ const status=$('bankStatus'),input=$('bankFile'),say=t=>{const el=$('bankStatus');if(el)el.textContent=t}
+ const show=info=>{if(!status.isConnected)return;$('bankOpen').hidden=!info;say(info?`${info.name} · ${(info.size/1048576).toFixed(0)} MB · uploaded ${new Date(info.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Tokyo'})}`:'No question bank yet.')}
+ const put=async(path,type,body)=>{
+ // One retry, so a short connection drop does not lose the whole upload.
+ for(let left=1;;left--)try{
+ const res=await fetch('/admin/question-bank/'+path,{method:'PUT',headers:{'Content-Type':type},body,signal:AbortSignal.timeout(120000)}),out=await res.json().catch(()=>'Upload failed. Try again.')
+ if(res.ok)return out
+ if(res.status<500||!left)throw Object.assign(Error(String(out)),{shown:true})
+ }catch(err){if(err.shown||!left)throw err.shown?err:Error('Upload failed. Check your connection and try again.')}
+ }
+ if(bankBusy){input.disabled=true;say('Uploading…')}
+ else fetch('/admin/question-bank/status',{signal:AbortSignal.timeout(12000)}).then(async r=>{if(!r.ok)throw Error();show(await r.json())}).catch(()=>{if(status.isConnected)say('The question bank could not load. Refresh the page.')})
+ input.onchange=async()=>{
+ const file=input.files[0];if(!file)return
+ bankBusy=true;input.disabled=true;say('Opening the zip…')
+ try{
+ const files=await unzip(file),version=crypto.randomUUID(),queue=[...files];let done=0,size=0
+ await Promise.all([1,2,3,4].map(async()=>{for(let f;f=queue.shift();){
+ const body=await f.read();size+=body.size
+ try{await put('upload?version='+version+'&name='+encodeURIComponent(f.name),'application/octet-stream',body)}catch(err){queue.length=0;throw err}
+ say(`Uploading ${++done} of ${files.length}. Keep this page open.`)
+ }}))
+ const info=await put('finish','application/json',JSON.stringify({version,name:file.name.replace(/\.zip$/i,'').slice(0,200),files:files.length,size}))
+ bankBusy=false
+ if(status.isConnected)show(info);else if(tab==='bank')bankPanel()
+ }catch(err){say(err instanceof TypeError||err instanceof RangeError?notBank:err.message)}
+ finally{bankBusy=false;const el=$('bankFile');if(el){el.disabled=false;el.value=''}}
+ }
+ }
+ addEventListener('beforeunload',e=>{if(bankBusy){e.preventDefault();e.returnValue=true}})
  const fileList=()=>{
  panel('<h2>Files</h2><p>To add a file, open a lesson and press Upload file.</p><p id="fileStatus" role="status">Loading…</p><div id="fileRows"></div>')
  const size=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'
@@ -1729,7 +1785,7 @@ $('adminReset').onclick=async()=>{
  }
  show()
  }
-const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,practice:practiceEditor,words:wordEditor,commands:commandEditor,calendar:calendarEditor,names:nameEditor,files:fileList,logins:loginList,password:passwordForm})[tab]()}
+const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,practice:practiceEditor,words:wordEditor,commands:commandEditor,calendar:calendarEditor,names:nameEditor,files:fileList,bank:bankPanel,logins:loginList,password:passwordForm})[tab]()}
 
 
 

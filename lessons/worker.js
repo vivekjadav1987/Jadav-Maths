@@ -2,6 +2,7 @@ import {createRemoteJWKSet,jwtVerify} from 'jose'
 import {googleKeys,login,logins,setPassword,siteTeacher} from './login.js'
 import {open} from './session.js'
 import {adminSite,publicSite,saveSite} from './site.js'
+import {BANK,bank} from './bank.js'
 import {FILE_ADDRESS,deleteFile,listFiles,sendFile,uploadFile} from './files.js'
 let keys
 async function authenticate(req,e){
@@ -121,7 +122,8 @@ export async function handle(req,e,auth,keys=googleKeys()){
  return method==='GET'&&FILE_ADDRESS.test(shared)?sendFile(e,shared.slice(7),headers,reply):reply(404,'This file is not available.')
  }
  const file=p.startsWith('/admin/files/')&&FILE_ADDRESS.test(p.slice(6))&&p.slice(13)
- if(!file&&!['/admin','/admin/content','/admin/logins','/admin/password','/admin/site','/admin/files','/admin/files/delete'].includes(p))return reply(404,'Missing')
+ const inBank=p===BANK||p.startsWith(BANK+'/')
+ if(!file&&!inBank&&!['/admin','/admin/content','/admin/logins','/admin/password','/admin/site','/admin/files','/admin/files/delete'].includes(p))return reply(404,'Missing')
  const actor=viaSite?await siteTeacher(req,e):await auth(req,e).catch(()=>null)
  if(!actor)return reply(viaSite?401:403,'Access denied')
  if(p==='/admin'&&method==='GET'){
@@ -130,6 +132,7 @@ export async function handle(req,e,auth,keys=googleKeys()){
  }
  if(p==='/admin/logins')return method==='GET'?logins(e.DB,searchParams.get('day'),reply):reply(405,'Unsupported')
  if(p==='/admin')return reply(405,'Unsupported')
+ if(inBank&&method==='GET')return bank(req,e,p.slice(BANK.length),searchParams,headers,reply)
  if(method==='GET'){
  if(file)return sendFile(e,file,headers,reply)
  if(p==='/admin/content')return reply(200,await read(e.DB,true))
@@ -137,8 +140,9 @@ export async function handle(req,e,auth,keys=googleKeys()){
  if(p==='/admin/files')return listFiles(e,reply)
  return reply(405,'Unsupported')
  }
- const upload=p==='/admin/files'
+ const upload=p==='/admin/files'||p===BANK+'/upload'
  if(file||method!=='PUT'||(!viaSite&&req.headers.get('origin')!==origin)||req.headers.get('content-type')!==(upload?'application/octet-stream':'application/json'))return reply(403,'Denied')
+ if(inBank)return bank(req,e,p.slice(BANK.length),searchParams,headers,reply)
  if(upload)return uploadFile(req,e,searchParams.get('name'),reply)
  if(Number(req.headers.get('content-length')||Infinity)>1000000)return reply(413,'Too large')
  if(p==='/admin/password')return setPassword(e,await req.json().catch(()=>({})),viaSite,reply)
