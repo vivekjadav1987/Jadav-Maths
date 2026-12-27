@@ -455,7 +455,7 @@ html[data-dark=true] .grades.grade-picker .gcard{border-left-color:var(--gc)!imp
 .admin-grade strong{display:block;font-size:1.15rem}.admin-grade small{display:block;color:var(--soft);font-size:.84rem;margin-top:4px}.admin-grade.on{box-shadow:0 0 0 2px var(--gc) inset}
 .admin-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:start}
 .admin-nav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px}
-.admin-nav button{font:inherit;font-size:.92rem;text-align:left;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:11px 12px;cursor:pointer}
+.admin-nav button,.admin-nav a{font:inherit;font-size:.92rem;text-align:left;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:11px 12px;cursor:pointer;text-decoration:none}
 .admin-nav button.on{background:var(--card2);color:var(--lav);font-weight:600}
 .admin-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
 .admin-panel h2{font-size:1.35rem;margin:0 0 6px}.admin-panel p{margin:0 0 14px;color:var(--soft);font-size:.9rem}
@@ -472,7 +472,7 @@ html[data-dark=true] .grades.grade-picker .gcard{border-left-color:var(--gc)!imp
 .admin-filename label{display:block;font-size:.85rem;color:var(--soft);margin-bottom:6px}.admin-filename input{font:inherit;background:var(--card);color:var(--ink);padding:9px;border:1px solid var(--line);border-radius:8px;flex:1;min-width:0}
 .admin-filename>div{display:flex;gap:8px}.admin-filename small{display:block;color:var(--soft);margin-top:5px}
 html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.primary{color:#fff!important;background:#1a5fb4!important}
-@media(max-width:780px){.admin-layout{grid-template-columns:1fr}.admin-nav{flex-direction:row;overflow-x:auto}.admin-nav button{white-space:nowrap}.admin-panel{padding:16px}.admin-record{flex-wrap:wrap}.admin-record .admin-actions{justify-content:flex-start}}
+@media(max-width:780px){.admin-layout{grid-template-columns:1fr}.admin-nav{flex-direction:row;overflow-x:auto}.admin-nav button,.admin-nav a{white-space:nowrap}.admin-panel{padding:16px}.admin-record{flex-wrap:wrap}.admin-record .admin-actions{justify-content:flex-start}}
 @media(max-width:480px){.admin-fields{grid-template-columns:1fr}.admin-totals{gap:6px}.admin-grade{padding:10px 8px;border-left-width:5px}.admin-grade strong{font-size:1rem}.admin-grade small{font-size:.72rem}.admin-filename>div{flex-wrap:wrap}}
 
 
@@ -524,7 +524,7 @@ html[data-dark=true] .admin-notice{background:#352d22;color:#ffdf9c}.admin-btn.p
 @media(max-width:900px){.site-event{grid-template-columns:1fr 1fr}.site-event>:first-child{grid-column:1/-1}}
 /* The strip and news bar here belong to the preview pages, so they are left out while editing. */
 body.editing :is(.ribbon,.newsbar){display:none}
-.admin-nav button{flex:none}
+.admin-nav button,.admin-nav a{flex:none}
 @media(max-width:560px){.site-bar{position:static}.site-topic>div{flex-wrap:wrap}.site-topic>div>input{flex:1 1 75%}}
 .admin-note-small{font-size:.8rem;color:var(--soft);margin:6px 0}
 @media(max-width:850px){.lesson-actions.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1374,7 +1374,9 @@ let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  };
  const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'}).formatToParts(new Date());return ['year','month','day'].map(t=>p.find(x=>x.type===t).value).join('-')};
  const updateNews=()=>{const items=active(state.news).map(x=>x.title);for(const g of [6,7,8])for(const a of dataFor(g).assessments){if(a.date>=today())items.push(`Grade ${g}: ${a.title} — ${dateLabel(a.date)}`)}const el=document.querySelector('.newstrack');if(el)el.textContent=items.join('   •   ')||'Class announcements and upcoming assessment dates will appear here.'};
-let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:'Criteria practice',words:'Vocabulary',commands:'Command words',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',bank:'Question bank',logins:'Student logins',password:'Teacher password'}
+let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:'Criteria practice',words:'Vocabulary',commands:'Command words',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',logins:'Student logins',password:'Teacher password'}
+ // The question bank is a page of its own, so its link sits among the sections, after Files.
+ const sections=()=>Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`+(k==='files'?'<a href="/admin/question-bank/index.html">Question bank</a>':'')).join('')
  const units=()=>G[grade].units.map(([title],i)=>[i+1,`Unit ${i+1} · ${title}`])
  addEventListener('beforeunload',e=>{if(dirty||drafts.size){e.preventDefault();e.returnValue=true}})
  
@@ -1393,7 +1395,7 @@ let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:
     <div class="lesson-resource-columns" style="--lesson-cols:2;margin-top:14px">${cats.map(([label,k])=>`<section class="lesson-resource-column"><div class="admin-category-heading"><h3>${label}</h3><label><input type="checkbox" data-category="${k}" ${(l.hiddenCategories||[]).includes(k)?'':'checked'}> Show</label></div>${l.resources.filter(r=>lessonResourceType(r)===k).map(r=>`<div class="resource-edit ${r.archived?'is-hidden':''}" data-resource="${esc(r.id)}"><label class="resource-field">Document name<input type="text" data-rfield="title" value="${esc(r.title||'')}"></label>${uploaded(r.url)?`<div class="admin-actions"><a class="admin-btn" href="${esc(safeLink(r.url))}" target="_blank" rel="noopener">Open file ↗</a><button type="button" class="admin-btn" data-unlink>Use a link instead</button></div>`:`<label class="resource-field">HTTPS link<input type="url" data-rfield="url" value="${esc(r.url||'')}" placeholder="https://drive.google.com/…"></label>`}<div class="admin-actions"><label class="admin-btn admin-upload">${uploaded(r.url)?'Replace file':'Upload file'}<input type="file" data-upload accept="${fileTypes}"></label><span data-upload-status role="status"></span></div><div class="admin-actions"><label><input type="checkbox" data-rflag ${r.archived?'':'checked'}> Visible</label><button type="button" class="admin-btn danger" data-raction="delete">Delete</button></div></div>`).join('')}<button class="admin-btn" type="button" data-add-resource="${k}">+ Add resource</button></section>`).join('')}</div>
    </div></details>`;
   const chosen=latestLesson(dataFor(grade));
-  $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1><p>Manage everyday classroom content</p></div><div class="admin-actions">${siteButtons}<a class="admin-btn" href="#grade-${grade}">Preview grade</a><a class="admin-btn" href="#grade-${grade}-unit-${u}">Preview unit</a><button id="adminReset" class="admin-btn primary">Save changes</button></div></div><div class="admin-notice">Save changes before leaving. Hidden lessons stay private. New lessons start hidden.</div><div class="admin-totals">${[6,7,8].map(g=>`<button class="admin-grade ${grade===g?'on':''}" data-grade="${g}" style="--gc:${G[g].c}" aria-pressed="${grade===g}"><strong>Grade ${g}</strong><small>${active(state.classes[g].lessons).length} visible lessons</small></button>`).join('')}</div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav><div><div class="admin-feedback" role="status">${esc(feedback||'Ready to edit.')}</div><section class="admin-panel"><h2>Class resources · Grade ${grade}</h2><p>Expand a lesson to edit its details and resource boxes, just as students expand lessons to view them.</p><div class="admin-lesson-tools"><label for="adminUnit">Unit</label><select id="adminUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select><button type="button" class="admin-btn primary" id="adminAddLesson">+ Add lesson</button></div><p><strong>Last Lesson:</strong> ${chosen?'<span id="lastTitle">'+esc(chosen.title)+'</span>'+' (Unit '+chosen.unit+')':'None selected'}${chosen?'<button class="admin-btn" id="jump">Edit Last Lesson</button>':''}</p><div class="admin-filename"><label for="adminFilename">Optional: create a row from your existing filename</label><div><input id="adminFilename" placeholder="G8U2 - Day 13 - CritA - Slides - Volume of Pyramids and Cones - v1_1.pptx"><button id="adminParse" type="button" class="admin-btn">Read filename</button></div></div><div class="lesson-archive">${rows.length?rows.map(actualRow).join(''):'<p class="lesson-empty">No lessons for this unit. Add one to begin.</p>'}</div></section></div></div></div>`;
+  $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1><p>Manage everyday classroom content</p></div><div class="admin-actions">${siteButtons}<a class="admin-btn" href="#grade-${grade}">Preview grade</a><a class="admin-btn" href="#grade-${grade}-unit-${u}">Preview unit</a><button id="adminReset" class="admin-btn primary">Save changes</button></div></div><div class="admin-notice">Save changes before leaving. Hidden lessons stay private. New lessons start hidden.</div><div class="admin-totals">${[6,7,8].map(g=>`<button class="admin-grade ${grade===g?'on':''}" data-grade="${g}" style="--gc:${G[g].c}" aria-pressed="${grade===g}"><strong>Grade ${g}</strong><small>${active(state.classes[g].lessons).length} visible lessons</small></button>`).join('')}</div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${sections()}</nav><div><div class="admin-feedback" role="status">${esc(feedback||'Ready to edit.')}</div><section class="admin-panel"><h2>Class resources · Grade ${grade}</h2><p>Expand a lesson to edit its details and resource boxes, just as students expand lessons to view them.</p><div class="admin-lesson-tools"><label for="adminUnit">Unit</label><select id="adminUnit">${units().map(([n,t])=>`<option value="${n}" ${n===u?'selected':''}>${esc(t)}</option>`).join('')}</select><button type="button" class="admin-btn primary" id="adminAddLesson">+ Add lesson</button></div><p><strong>Last Lesson:</strong> ${chosen?'<span id="lastTitle">'+esc(chosen.title)+'</span>'+' (Unit '+chosen.unit+')':'None selected'}${chosen?'<button class="admin-btn" id="jump">Edit Last Lesson</button>':''}</p><div class="admin-filename"><label for="adminFilename">Optional: create a row from your existing filename</label><div><input id="adminFilename" placeholder="G8U2 - Day 13 - CritA - Slides - Volume of Pyramids and Cones - v1_1.pptx"><button id="adminParse" type="button" class="admin-btn">Read filename</button></div></div><div class="lesson-archive">${rows.length?rows.map(actualRow).join(''):'<p class="lesson-empty">No lessons for this unit. Add one to begin.</p>'}</div></section></div></div></div>`;
 const root=$('resBody'),status=root.querySelector('.admin-feedback'),say=t=>{feedback=t;status.textContent=t}
  const commit=()=>{dirty=true;say('Unsaved changes')},rerender=()=>{commit();render()}
  if(chosen)$('jump').onclick=()=>{unitByGrade[grade]=chosen.unit;openRows.add(chosen.id);render();root.querySelector('[data-lesson="'+chosen.id+'"]').scrollIntoView()}
@@ -1476,7 +1478,7 @@ $('adminReset').onclick=async()=>{
  try{if(!(await fetch('/auth/logout',{method:'POST'})).ok)throw Error()}catch{alert('Log out did not work. Check your connection and try again.');return}
  dirty=false;drafts.clear();location.replace('/')})
  const panel=content=>{
- $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1></div><div class="admin-actions">${siteButtons}</div></div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</nav><div><section class="admin-panel">${content}</section></div></div></div>`
+ $('resBody').innerHTML=`<div class="admin-shell"><div class="admin-top"><div><h1>Admin dashboard</h1></div><div class="admin-actions">${siteButtons}</div></div><div class="admin-layout"><nav class="admin-nav" aria-label="Admin sections">${sections()}</nav><div><section class="admin-panel">${content}</section></div></div></div>`
  $('resBody').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;feedback=dirty?'Unsaved changes':'';render()})
  }
  const loginList=()=>{
@@ -1708,61 +1710,6 @@ $('adminReset').onclick=async()=>{
  const name=e.target.value.trim(),h=form.querySelector(`[data-path="headings.${k}"]`),renamed=name&&name!==site.defaults.tabs[k]
  h.placeholder=renamed?name:site.defaults.headings[k];h.value=renamed?'':site.defaults.headings[k]})
  })
- // ===== Question bank: a finished page, uploaded as a zip and unpacked here =====
- const notBank='This zip is not a question bank page. Choose a file such as Question Bank Page - v2.zip.'
- async function unzip(file){
- const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer),text=new TextDecoder()
- let end=bytes.length-22;while(end>=0&&view.getUint32(end,true)!==0x06054b50)end--
- if(end<0)throw Error(notBank)
- const entries=[];let at=view.getUint32(end+16,true)
- for(let n=view.getUint16(end+10,true);n--;){
- if(view.getUint32(at,true)!==0x02014b50)throw Error(notBank)
- const method=view.getUint16(at+10,true),size=view.getUint32(at+20,true),length=view.getUint16(at+28,true),start=view.getUint32(at+42,true)
- entries.push({name:text.decode(bytes.subarray(at+46,at+46+length)),method,size,start})
- at+=46+length+view.getUint16(at+30,true)+view.getUint16(at+32,true)
- }
- const page=entries.filter(x=>/(^|\/)index\.html$/.test(x.name)&&!x.name.startsWith('__MACOSX/')).sort((a,b)=>a.name.length-b.name.length)[0]
- if(!page)throw Error(notBank)
- const folder=page.name.slice(0,-10),files=entries.filter(x=>x.name.startsWith(folder)&&!/\/$|(^|\/)(\.|__MACOSX\/)/.test(x.name)).map(x=>({...x,name:x.name.slice(folder.length)}))
- if(!files.some(x=>x.name==='data.js')||!files.every(x=>/^(index\.html|[\w.-]+\.js|pics\/[\w-]+\.js)$/.test(x.name)&&[0,8].includes(x.method)))throw Error(notBank)
- return files.map(x=>({name:x.name,async read(){
- const from=x.start+30+view.getUint16(x.start+26,true)+view.getUint16(x.start+28,true),data=new Blob([bytes.subarray(from,from+x.size)])
- return x.method?new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():data
- }}))
- }
- let bankBusy=false
- const bankPanel=()=>{
- panel('<h2>Question bank</h2><p>Only your teacher login can open this page.</p><p id="bankStatus" role="status">Loading…</p><div class="admin-actions"><a class="admin-btn primary" id="bankOpen" href="/admin/question-bank/index.html" target="_blank" rel="noopener" hidden>Open question bank ↗</a><label class="admin-btn admin-upload" id="bankPick">Upload zip<input type="file" id="bankFile" accept=".zip,application/zip"></label></div>')
- const status=$('bankStatus'),input=$('bankFile'),say=t=>{const el=$('bankStatus');if(el)el.textContent=t}
- const show=info=>{if(!status.isConnected)return;$('bankOpen').hidden=!info;say(info?`${info.name} · ${(info.size/1048576).toFixed(0)} MB · uploaded ${new Date(info.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Tokyo'})}`:'No question bank yet.')}
- const put=async(path,type,body)=>{
- // One retry, so a short connection drop does not lose the whole upload.
- for(let left=1;;left--)try{
- const res=await fetch('/admin/question-bank/'+path,{method:'PUT',headers:{'Content-Type':type},body,signal:AbortSignal.timeout(120000)}),out=await res.json().catch(()=>'Upload failed. Try again.')
- if(res.ok)return out
- if(res.status<500||!left)throw Object.assign(Error(String(out)),{shown:true})
- }catch(err){if(err.shown||!left)throw err.shown?err:Error('Upload failed. Check your connection and try again.')}
- }
- if(bankBusy){input.disabled=true;say('Uploading…')}
- else fetch('/admin/question-bank/status',{signal:AbortSignal.timeout(12000)}).then(async r=>{if(!r.ok)throw Error();show(await r.json())}).catch(()=>{if(status.isConnected)say('The question bank could not load. Refresh the page.')})
- input.onchange=async()=>{
- const file=input.files[0];if(!file)return
- bankBusy=true;input.disabled=true;say('Opening the zip…')
- try{
- const files=await unzip(file),version=crypto.randomUUID(),queue=[...files];let done=0,size=0
- await Promise.all([1,2,3,4].map(async()=>{for(let f;f=queue.shift();){
- const body=await f.read();size+=body.size
- try{await put('upload?version='+version+'&name='+encodeURIComponent(f.name),'application/octet-stream',body)}catch(err){queue.length=0;throw err}
- say(`Uploading ${++done} of ${files.length}. Keep this page open.`)
- }}))
- const info=await put('finish','application/json',JSON.stringify({version,name:file.name.replace(/\.zip$/i,'').slice(0,200),files:files.length,size}))
- bankBusy=false
- if(status.isConnected)show(info);else if(tab==='bank')bankPanel()
- }catch(err){say(err instanceof TypeError||err instanceof RangeError?notBank:err.message)}
- finally{bankBusy=false;const el=$('bankFile');if(el){el.disabled=false;el.value=''}}
- }
- }
- addEventListener('beforeunload',e=>{if(bankBusy){e.preventDefault();e.returnValue=true}})
  const fileList=()=>{
  panel('<h2>Files</h2><p>To add a file, open a lesson and press Upload file.</p><p id="fileStatus" role="status">Loading…</p><div id="fileRows"></div>')
  const size=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'
@@ -1785,7 +1732,7 @@ $('adminReset').onclick=async()=>{
  }
  show()
  }
-const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,practice:practiceEditor,words:wordEditor,commands:commandEditor,calendar:calendarEditor,names:nameEditor,files:fileList,bank:bankPanel,logins:loginList,password:passwordForm})[tab]()}
+const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,practice:practiceEditor,words:wordEditor,commands:commandEditor,calendar:calendarEditor,names:nameEditor,files:fileList,logins:loginList,password:passwordForm})[tab]()}
 
 
 
