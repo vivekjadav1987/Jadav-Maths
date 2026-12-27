@@ -82,7 +82,7 @@ dialog h2{font-size:23px;line-height:1.2}dialog p{margin:12px 0 20px;overflow-wr
 #filters{padding:20px 20px 32px;display:flex;flex-direction:column;gap:22px}
 #filters h2,#filters legend,.fh{font-size:16px;font-weight:500;padding:0;margin:0 0 6px}
 fieldset{border:0;margin:0;padding:0}
-#f_ty button{padding:6px 4px;font-size:15px}
+#f_ty{flex-wrap:wrap}#f_ty button{flex:1 1 auto;padding:6px 10px;font-size:15px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .fh{display:flex;justify-content:space-between}.fh span+span{font-weight:400}
 .checks label,.tog{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
@@ -123,7 +123,7 @@ summary::after{content:"+";font-size:22px}[open]>summary::after{content:"–"}
 <fieldset><legend>Best use</legend><div class="checks" id="f_be"></div></fieldset>
 <label class="lab">Calculator<select id="ca"><option value="">Any</option><option value="n">Non-calculator</option><option value="c">Calculator</option></select></label>
 <label class="lab">Diagram<select id="dg"><option value="">Any</option><option value="y">Has a diagram</option><option value="n">No diagram</option></select></label>
-<label class="lab">Answer type<select id="ft"><option value="">Any</option><option value="M">Multiple choice</option><option value="S">Short answer</option></select></label>
+<label class="lab">Answer type<select id="ft"><option value="">Any</option><option value="M">Multiple choice</option><option value="S">Short answer</option><option value="F">Full written solution</option><option value="D">Drawing</option></select></label>
 <fieldset><legend>MYP criterion</legend><div class="row" id="f_cr"></div></fieldset>
 <fieldset><legend>Reading level</legend><div class="checks" id="f_rd"></div></fieldset>
 <fieldset><legend>Unit</legend><div class="checks" id="f_u"></div></fieldset>
@@ -199,7 +199,7 @@ footer{padding:14px 24px;font-size:14px;color:var(--soft);border-top:1px solid v
 </style>
 <aside id="side" aria-label="Question details" tabindex="-1"><div id="one" style="display:contents"></div><div id="set" hidden></div></aside>
 </div>
-<footer>Question pictures come from AMC 8 and AMC 10 (MAA), ASMA, MATHCOUNTS and UKMT papers. For teachers only: please don’t post them online.</footer>
+<footer>Question pictures come from AMC 8 and AMC 10 (MAA), ASMA, MATHCOUNTS, UKMT and JustMaths papers. For teachers only: please don’t post them online.</footer>
 <div id="toast" role="status" hidden></div>
 
 <script src="data.js"></script>
@@ -208,7 +208,7 @@ footer{padding:14px 24px;font-size:14px;color:var(--soft);border-top:1px solid v
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const Q=(window.BANK||[]),BY=new Map(Q.map((r,i)=>[r.id,(r.n0=i,r)]));
 const COL={G:'Green',Y:'Yellow',O:'Orange',R:'Red'},GD='https://drive.google.com/file/d/';
-const yr=r=>parseInt(r.y),where=r=>r.s==='AMC 10'?`${r.c}, Q${r.q}`:`${r.s}${r.y?' '+r.y:''}${r.c?', '+r.c:''}, Q${r.q}`;
+const yr=r=>parseInt(r.y),where=r=>r.s==='AMC 10'?`${r.c}, Q${r.q}`:r.ex?`${r.s}, ${r.c}, Q${r.q}`:`${r.s}${r.y?' '+r.y:''}${r.c?', '+r.c:''}, Q${r.q}`;
 const bookAt=r=>/^GEOM/.test(r.id)?`No picture for textbook questions. Open the exercise page and find question ${r.q}.`:`No picture for textbook questions. Find question ${r.q} on page ${r.pg} of the PDF.`;
 const uniq=f=>[...new Set(Q.flatMap(f))].sort((a,b)=>String(a).localeCompare(b,'en',{numeric:true}));
 
@@ -249,7 +249,7 @@ function parse(s){
 function score(r){let s=0;for(const a of PQ.T){let b=0;for(let i=0;i<r.h.length;i++)if(W[i]>b)for(const n of a)if(r.h[i].includes(n)){b=W[i]+(r.h[i].startsWith(n)?.5:0);break}if(!b)return 0;s+=b}return s||1}
 
 /* ---------- state ---------- */
-const MULTI={ty:r=>[r.tb?'t':'c'],g:r=>[r.g],t:r=>S.ot?[r.t,...r.o]:[r.t],s:r=>[r.s],k:r=>[r.k],be:r=>r.be,cr:r=>r.cr,rd:r=>[r.rd],u:r=>[r.u,...r.ou],st:r=>[r.st]};
+const MULTI={ty:r=>[r.tb?'t':r.ex?'e':'c'],g:r=>[r.g],t:r=>S.ot?[r.t,...r.o]:[r.t],s:r=>[r.s],k:r=>[r.k],be:r=>r.be,cr:r=>r.cr,rd:r=>[r.rd],u:r=>[r.u,...r.ou],st:r=>[r.st]};
 const fresh=()=>({q:'',ty:[],g:[],t:[],s:[],k:[],be:[],cr:[],rd:[],u:[],st:[],lo:1,hi:20,ca:'',dg:'',ft:'',y0:'',y1:'',us:false,ny:false,ot:false});
 let S=fresh(),UI={sort:'best',showp:false},SET=[],NAME='Competition questions',OPT={src:true,key:true,gap:'60'},CUR=null,VIEW='one',R=[],N=40;
 const KEY='question-bank-1';
@@ -264,8 +264,8 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'{}'),b=fresh();
 }catch{}
 
 /* ---------- filters ---------- */
-const LAB={ty:v=>v==='c'?'Competitions':'Textbooks',k:v=>COL[v],cr:v=>v,g:v=>'Grade '+v,u:v=>v},lab=(f,v)=>(LAB[f]||(x=>x))(v);
-const VAL={ty:['c','t'],g:[6,7,8],t:uniq(r=>[r.t,...r.o]),s:uniq(r=>r.s),k:['G','Y','O','R'],be:['Warm-up','Practice','Exit ticket','Extension','Wall puzzle','Criterion B task','Criterion D task'],cr:['A','B','C','D'],rd:['Low','Medium','High'],u:uniq(r=>[r.u,...r.ou]),st:uniq(r=>r.st)};
+const LAB={ty:v=>({c:'Competitions',e:'Exams',t:'Textbooks'})[v],k:v=>COL[v],cr:v=>v,g:v=>'Grade '+v,u:v=>v},lab=(f,v)=>(LAB[f]||(x=>x))(v);
+const VAL={ty:['c','e','t'],g:[6,7,8],t:uniq(r=>[r.t,...r.o]),s:uniq(r=>r.s),k:['G','Y','O','R'],be:['Warm-up','Practice','Exit ticket','Extension','Wall puzzle','Criterion B task','Criterion D task'],cr:['A','B','C','D'],rd:['Low','Medium','High'],u:uniq(r=>[r.u,...r.ou]),st:uniq(r=>r.st)};
 for(const f in VAL)S[f]=S[f].filter(v=>VAL[f].includes(v));
 for(const f in VAL){const btn=['ty','g','k','cr'].includes(f);$('f_'+f).innerHTML=VAL[f].map((v,i)=>btn?`<button type="button" data-f="${f}" data-i="${i}" aria-pressed="false">${f==='k'?`<i class="k${v}"></i>`:''}${f==='g'?'G'+v:esc(lab(f,v))}${f==='k'?'<b></b>':''}</button>`:`<label><input type="checkbox" data-f="${f}" data-i="${i}"><span>${esc(lab(f,v))}</span><i></i></label>`).join('')}
 const pos=l=>`calc(14px + (100% - 28px) * ${((l-1)/19).toFixed(4)})`;
@@ -311,7 +311,7 @@ function run(keep){
   // chips
   const ch=[];for(const f in MULTI)for(const v of S[f])ch.push([f,v,lab(f,v)]);
   if(S.lo>1||S.hi<20)ch.push(['lv','',S.lo===S.hi?'Level '+S.lo:`Levels ${S.lo} to ${S.hi}`]);
-  if(S.ca)ch.push(['ca','',S.ca==='n'?'Non-calculator':'Calculator']);if(S.dg)ch.push(['dg','',S.dg==='y'?'Has a diagram':'No diagram']);if(S.ft)ch.push(['ft','',S.ft==='M'?'Multiple choice':'Short answer']);
+  if(S.ca)ch.push(['ca','',S.ca==='n'?'Non-calculator':'Calculator']);if(S.dg)ch.push(['dg','',S.dg==='y'?'Has a diagram':'No diagram']);if(S.ft)ch.push(['ft','',{M:'Multiple choice',S:'Short answer',F:'Full written solution',D:'Drawing'}[S.ft]]);
   if(S.y0||S.y1)ch.push(['yr','',S.y0&&S.y1?`Papers ${S.y0} to ${S.y1}`:S.y0?`Papers from ${S.y0}`:`Papers up to ${S.y1}`]);if(S.us)ch.push(['us','','No US money or units']);if(S.ny)ch.push(['ny','','Already taught']);
   $('chips').innerHTML=ch.map(([f,v,t])=>`<button type="button" data-chip="${f}" data-v="${esc(v)}" aria-label="Remove filter: ${esc(t)}">${esc(t)} ×</button>`).join('');
   $('clear').hidden=!ch.length&&!S.q;
@@ -353,7 +353,7 @@ function one(){
   $('one').innerHTML=`<div class="nav"><button type="button" id="back">Back</button><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><span id="nth"></span></div>
 <div><p class="meta">${esc(where(r))}${r.ch?` (${esc(r.ch)})`:''}, page ${esc(r.pg)}</p><h2 id="ttl" tabindex="-1">${esc(r.d)}</h2><p>${esc(r.t)}: ${esc(r.b)}</p></div>
 ${cx?`<p>This question uses the information given with question ${esc(cx.q)}:</p>${pic(cx)}`:''}${pic(r)}
-${r.tn?`<p><b>${esc(tnote(r))}</b></p>`:''}<div class="btns"><button type="button" class="main" data-add="${r.id}" data-long="1"></button><a class="btn" href="${GD+esc(r.p)}/view" target="_blank" rel="noopener">${r.tb?'Open book':'Open paper'}</a>${r.ak===r.p?'':`<a class="btn" href="${GD+esc(r.ak)}/view" target="_blank" rel="noopener">Open answers</a>`}${/^https:\/\//.test(r.su)?`<a class="btn" href="${esc(r.su)}" target="_blank" rel="noopener">Worked solutions</a>`:''}</div>
+${r.tn?`<p><b>${esc(tnote(r))}</b></p>`:''}<div class="btns"><button type="button" class="main" data-add="${r.id}" data-long="1"></button><a class="btn" href="${GD+esc(r.p)}/view" target="_blank" rel="noopener">${r.tb?'Open book':'Open paper'}</a>${!r.ak||r.ak===r.p?'':`<a class="btn" href="${GD+esc(r.ak)}/view" target="_blank" rel="noopener">Open answers</a>`}${/^https:\/\//.test(r.su)?`<a class="btn" href="${esc(r.su)}" target="_blank" rel="noopener">Worked solutions</a>`:''}</div>
 <button type="button" class="ans" id="ans" aria-expanded="false">Show answer</button>
 <div id="hid" class="notes" style="border:0;padding:0" hidden>${nt('Key idea',r.i)}${nt('Where to find the solution',r.sl)}</div>
 <dl class="facts">${fact('Level',`${r.l} of 20`)}${fact('Difficulty',`${COL[r.k]} for Grade ${r.g}`)}${fact('Unit',[r.u,...r.ou].join(', '))}${fact('Strategy',r.st)}${fact('Steps',r.n)}${fact('Calculator',r.ca.replace(': spoils it',', it spoils the question'))}${fact('Reading level',r.rd)}${fact('MYP criterion',r.cr.join(', '))}${fact('Best use',r.be.join(', '))}${fact('Other topics',r.o.join(', '))}</dl>
@@ -475,7 +475,7 @@ if(BY.has(h))open(h);else{CUR=R[0]?.id||null;one();show('one')}
 
 /* ---------- update: a new version is uploaded as one zip and unpacked here ---------- */
 const box=$('update'),pick=$('upFile'),say=t=>$('upStatus').textContent=t;
-const notBank='This zip is not a question bank. Choose a file such as Question Bank Page - v3.zip.';
+const notBank='This zip is not a question bank. Choose a file such as Question Bank Page - v4.zip.';
 let sending=false;
 async function unzip(file){
   const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer),text=new TextDecoder();
