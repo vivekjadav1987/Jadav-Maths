@@ -12,7 +12,7 @@ sql.prepare("INSERT OR REPLACE INTO teacher VALUES(1,'salt','hash')").run()
 const cookie=async session=>'__Host-jadav='+await issue(secret,{exp,...session})
 const teacher=await cookie({role:'teacher',password:'salt'}),student=await cookie({role:'student'})
 const store=new Map()
-const e={DB,SESSION_SECRET:secret,ADMIN_EMAIL:'teacher@example.com',FILES:{put:async(k,v)=>store.set(k,v),get:async(k,type)=>type==='json'&&store.has(k)?JSON.parse(store.get(k)):store.get(k)??null,delete:async k=>store.delete(k),list:async({prefix})=>({keys:[...store.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true})}}
+const e={DB,SESSION_SECRET:secret,ADMIN_EMAIL:'teacher@example.com',ASSETS:{fetch:async url=>new Response(readFileSync('private'+new URL(url).pathname))},FILES:{put:async(k,v)=>store.set(k,v),get:async(k,type)=>type==='json'&&store.has(k)?JSON.parse(store.get(k)):store.get(k)??null,delete:async k=>store.delete(k),list:async({prefix})=>({keys:[...store.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true})}}
 globalThis.fetch=async(url,init={})=>handle(new Request(url,{...init,headers:{...init.headers,...init.body&&{'content-length':String(init.body.byteLength)}}}),e,async()=>null)
 globalThis.Netlify={env:{get:()=>secret}}
 const {default:site}=await import('../netlify/edge-functions/login.js')
@@ -103,11 +103,11 @@ const send=(version,name,text,as=teacher)=>visit(bank+'/upload?version='+version
 const finish=(version,as=teacher)=>visit(bank+'/finish',{as,body:{version,name:'Bank',files:3,size:9}})
 const first=crypto.randomUUID(),second=crypto.randomUUID(),before=store.size
 assert.equal(await (await visit(bank+'/status',{as:teacher})).json(),null)
-for(const as of [null,student]){assert.equal((await send(first,'index.html','x',as)).status,401);assert.equal((await finish(first,as)).status,401)}
-for(const name of ['../bank','pics/../x.js','a.html','pics/a.png','',first+'/index.html'])assert.equal((await send(first,name,'x')).status,400,name)
-assert.equal((await send('nope','index.html','x')).status,400);assert.equal((await finish(first)).status,400);assert.equal(store.size,before)
-for(const name of ['index.html','data.js','pics/AMC8-2026.js'])assert.equal((await send(first,name,'one '+name)).status,200)
-assert.equal((await visit(bank+'/index.html',{as:teacher})).status,404) // not in use until finished
+for(const as of [null,student]){assert.equal((await send(first,'data.js','x',as)).status,401);assert.equal((await finish(first,as)).status,401)}
+for(const name of ['../bank','pics/../x.js','a.html','pics/a.png','','index.html',first+'/index.html'])assert.equal((await send(first,name,'x')).status,400,name)
+assert.equal((await send('nope','data.js','x')).status,400);assert.equal((await finish(first)).status,400);assert.equal(store.size,before)
+for(const name of ['jspdf.umd.min.js','data.js','pics/AMC8-2026.js'])assert.equal((await send(first,name,'one '+name)).status,200)
+assert.equal((await visit(bank+'/data.js',{as:teacher})).status,404) // not in use until finished
 assert.equal((await finish(first)).status,200)
 for(const path of ['','/','/index.html','/data.js','/pics/AMC8-2026.js','/status']){
  for(const as of [null,student])assert.equal((await visit(bank+path,{as})).status,401,path)
@@ -117,10 +117,11 @@ for(const path of ['','/','/index.html','/data.js','/pics/AMC8-2026.js','/status
 }
 const picture=await visit(bank+'/pics/AMC8-2026.js',{as:teacher})
 assert.match(picture.headers.get('content-type'),/^text\/javascript/);assert.equal(new TextDecoder().decode(await picture.arrayBuffer()),'one pics/AMC8-2026.js')
-await send(second,'index.html','two')
-assert.equal(await (await visit(bank+'/index.html',{as:teacher})).text().then(t=>t.slice(0,3)),'one')
+assert.match(await (await visit(bank+'/index.html',{as:teacher})).text(),/<title>Question bank/)
+await send(second,'data.js','two')
+assert.equal(await (await visit(bank+'/data.js',{as:teacher})).text().then(t=>t.slice(0,3)),'one')
 await finish(second)
-assert.equal(new TextDecoder().decode(await (await visit(bank+'/index.html',{as:teacher})).arrayBuffer()),'two')
+assert.equal(new TextDecoder().decode(await (await visit(bank+'/data.js',{as:teacher})).arrayBuffer()),'two')
 assert.equal([...store.keys()].filter(k=>k.startsWith('bank/'+first)).length,0);assert.equal(store.size,before+2)
 delete e.FILES;assert.equal((await visit(bank,{as:teacher})).status,503);assert.equal((await upload('a.pdf',pdf)).status,503)
 console.log('Passed site content and files')

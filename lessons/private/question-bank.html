@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question bank · Jadav Maths</title>
+<!-- The page only. The questions, answers and pictures are uploaded with the Update button and are never kept in this public repository. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Lexend:wght@400;500&display=swap">
+<script>
+// The colour scheme and dark mode chosen on the website.
+try{const get=k=>localStorage.getItem(k),root=document.documentElement;root.dataset.scheme=get('jadav-scheme')||(get('jadav-access-contrast')==='true'?'contrast':'blue');root.dataset.dark=String(get('jadav-access-dark')==='true')}catch{}
+</script>
+<style>
+/* The same colours as index.html. */
+:root{color-scheme:light;--bg:#fafcfe;--card:#fff;--card2:#eef6fd;--line:#bcd6ee;--ink:#0f2a4a;--soft:#4a6584;--lav:#1a5fb4;--brand:#1a5fb4}
+html[data-dark=true]{color-scheme:dark;--bg:#111c2b;--card:#202e40;--card2:#293a50;--line:#657b94;--ink:#edf4ff;--soft:#c5d5e8;--lav:#a8d1ff}
+:root[data-scheme=green]{--brand:#1f7a4d;--lav:#1f7a4d;--bg:#f7fcf9;--card2:#e8f6ee;--line:#b9dcc7;--ink:#10301f;--soft:#4b6b59}
+:root[data-scheme=orange]{--brand:#b9521a;--lav:#b9521a;--bg:#fffaf5;--card2:#fdeee2;--line:#f0cfb6;--ink:#3a1d0c;--soft:#7a5740}
+:root[data-scheme=purple]{--brand:#6b3fb0;--lav:#6b3fb0;--bg:#fbf9fe;--card2:#f1eafb;--line:#d6c7ee;--ink:#25163f;--soft:#65577d}
+:root[data-scheme=pink]{--brand:#b0306a;--lav:#b0306a;--bg:#fff8fb;--card2:#fce8f1;--line:#efc3d6;--ink:#3a0f22;--soft:#7a4a60}
+:root[data-scheme=red]{--brand:#c8102e;--lav:#c8102e;--bg:#ffffff;--card:#fff;--card2:#fbe9eb;--line:#1a1a1a;--ink:#000000;--soft:#3a3a3a}
+:root[data-scheme=contrast]{--brand:#002f6c;--lav:#002f6c;--bg:#fff;--card:#fff;--card2:#f2f2f2;--line:#000;--ink:#000;--soft:#1b1b1b}
+html[data-dark=true][data-scheme]{--bg:#111c2b;--card:#202e40;--card2:#293a50;--line:#657b94;--ink:#edf4ff;--soft:#c5d5e8}
+html[data-dark=true][data-scheme=green]{--lav:#8fdcb0}
+html[data-dark=true][data-scheme=orange]{--lav:#ffc196}
+html[data-dark=true][data-scheme=purple]{--lav:#cbb3f5}
+html[data-dark=true][data-scheme=pink]{--lav:#f7a8cb}
+html[data-dark=true][data-scheme=red]{--bg:#000;--card:#141414;--card2:#1f1f1f;--line:#5a2a30;--ink:#fff;--soft:#d9d9d9;--lav:#ff6b7d}
+html[data-dark=true][data-scheme=contrast]{--bg:#000;--card:#000;--card2:#111;--line:#fff;--ink:#fff;--soft:#f0f0f0;--lav:#ffe766;--brand:#002f6c}
+html[data-dark=true][data-scheme=blue]{--lav:#a8d1ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:700;color:var(--lav);letter-spacing:-.015em}
+b{font-weight:500}
+button,input,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);padding:6px 14px}
+button:hover,.btn:hover{border-color:var(--lav);color:var(--lav)}
+button[aria-pressed=true],.main,.main:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+.main:hover,button[aria-pressed=true]:hover{filter:brightness(1.12)}
+.dark,.add[aria-pressed=true],.add[aria-pressed=true]:hover{background:var(--card2);border-color:var(--lav);color:var(--lav)}
+.link{border:0;background:none;color:var(--lav);text-decoration:underline;padding:0 4px}
+button:disabled{opacity:.5;cursor:default}
+a{color:var(--lav)}
+select,input[type=text],input[type=number]{height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+input::placeholder{color:var(--soft);opacity:1}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--lav);flex:none}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+h2[tabindex='-1']{outline:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:16px 24px 15px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header h1{font-size:22px;line-height:1.2;display:flex;align-items:center;gap:10px;margin-right:16px}
+header h1 svg{width:34px;height:34px;flex:none}
+#sf{flex:1 1 320px}
+#q{width:100%;height:48px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+header button,header .btn{min-height:48px;white-space:nowrap}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(460px,calc(100vw - 32px))}
+dialog::backdrop{background:#0f2a4a66}
+dialog h2{font-size:23px;line-height:1.2}dialog p{margin:12px 0 20px;overflow-wrap:anywhere}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.pick:focus-within{outline:3px solid var(--lav);outline-offset:2px}
+.pick:has(:disabled){opacity:.5}
+</style>
+<header>
+<h1><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="var(--brand)"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>Question bank</h1>
+<form id="sf" role="search"><label class="sr" for="q">Search questions</label><input id="q" type="search" autocomplete="off" maxlength="200" placeholder="Search a topic, idea, mistake or paper, e.g. clock angles"></form>
+<button id="setBtn" type="button" aria-pressed="false">My set (0)</button>
+<button id="upBtn" type="button">Update</button>
+<a class="btn" href="/admin">Dashboard</a>
+</header>
+<dialog id="update" aria-labelledby="upTitle"><h2 id="upTitle">Update question bank</h2><p id="upStatus" role="status">Loading…</p><div class="btns"><label class="btn main pick">Upload zip<input type="file" id="upFile" accept=".zip,application/zip"></label><button type="button" id="upClose">Close</button></div></dialog>
+
+<style>
+#app{display:grid;grid-template-columns:minmax(270px,310px) minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px 24px}
+#filters,#list,#side{background:var(--card);border:1px solid var(--line);border-radius:16px}
+#filters{padding:20px 20px 32px;display:flex;flex-direction:column;gap:22px}
+#filters h2,#filters legend,.fh{font-size:16px;font-weight:500;padding:0;margin:0 0 6px}
+fieldset{border:0;margin:0;padding:0}
+#f_ty button{padding:6px 4px;font-size:15px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.fh{display:flex;justify-content:space-between}.fh span+span{font-weight:400}
+.checks label,.tog{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
+.checks label span:first-of-type{flex:1}.checks i{font-style:normal;color:var(--soft);font-size:14px}
+.checks label.nil{color:var(--soft)}#f_t label.nil{display:none}#f_t:not(:has(label:not(.nil)))::after{content:"No topics match.";font-size:15px;line-height:36px}
+#f_t{max-height:252px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;padding:4px 10px}
+#bars{position:relative;height:56px}#bars i{position:absolute;bottom:0;width:7px;border-radius:3px 3px 0 0;background:var(--line);transform:translateX(-50%)}#bars .in{background:var(--lav)}
+.sl{position:relative;height:44px}.sl>i{position:absolute;top:20px;height:4px;border-radius:2px;left:14px;right:14px;background:var(--line)}.sl>i+i{background:var(--lav)}
+.sl input{position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.sl input:focus-visible{outline:0}.sl input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--lav);outline-offset:2px}.sl input:focus-visible::-moz-range-thumb{outline:3px solid var(--lav)}
+.sl input::-webkit-slider-runnable-track{background:none}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--lav);cursor:grab}
+.sl input::-moz-range-track{background:none}
+.sl input::-moz-range-thumb{pointer-events:auto;width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--lav);box-sizing:border-box;cursor:grab}
+.ends{display:flex;justify-content:space-between;padding:0 9px;font-size:13px;color:var(--soft)}
+#f_k{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#f_k button{display:flex;align-items:center;gap:6px;padding:4px 7px;font-size:14px}
+#f_k i{width:16px;height:16px;border-radius:5px;border:1px solid #0005;flex:none}#f_k b{font-weight:400;margin-left:auto;font-size:13px}
+summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--line)}
+summary::after{content:"+";font-size:22px}[open]>summary::after{content:"–"}
+#more>div{display:flex;flex-direction:column;gap:20px;padding-top:18px}
+.lab{display:flex;flex-direction:column;gap:6px;font-weight:500}.lab select,.lab input{font-weight:400}
+#ftog{display:none}
+@media(min-width:1101px){#app{height:calc(100vh - 80px);min-height:520px;grid-template-rows:minmax(0,1fr)}#filters,#list,#side{overflow-y:auto}}
+@media(max-width:1100px){#app{grid-template-columns:270px minmax(0,1fr)}}
+@media(max-width:760px){header{padding:12px 16px;gap:10px}header h1{flex:1 0 100%;margin:0}#sf{order:3;flex-basis:100%}header button,header .btn{flex:1;min-height:44px;padding:6px 10px}#app{display:block;padding:14px 16px}#filters{margin-bottom:14px}#ftog{display:block;width:calc(100% - 32px);margin:14px 16px 0}#filters{display:none;padding:18px 16px}#filters.shown{display:flex}}
+</style>
+<button id="ftog" type="button" aria-expanded="false" aria-controls="filters">Show filters</button>
+<div id="app">
+<section id="filters" aria-label="Filters">
+<fieldset><legend>Type</legend><div class="row" id="f_ty"></div></fieldset>
+<fieldset><legend>Earliest grade</legend><div class="row" id="f_g"></div></fieldset>
+<fieldset><legend>Topic</legend><div class="checks" id="f_t" tabindex="-1"></div><label class="tog"><input type="checkbox" id="ot">Include other topics tagged</label></fieldset>
+<div role="group" aria-label="Level"><div class="fh"><span>Level</span><span id="lvt">1 to 20</span></div><div id="bars" aria-hidden="true"></div><div class="sl"><i></i><i id="trk"></i><input type="range" id="lo" min="1" max="20" value="1" aria-label="Lowest level"><input type="range" id="hi" min="1" max="20" value="20" aria-label="Highest level"></div><div class="ends"><span>1</span><span>20</span></div></div>
+<fieldset><legend>Difficulty for the grade</legend><div id="f_k"></div></fieldset>
+<fieldset><legend>Source</legend><div class="checks" id="f_s"></div></fieldset>
+<details id="more"><summary>More filters</summary><div>
+<fieldset><legend>Best use</legend><div class="checks" id="f_be"></div></fieldset>
+<label class="lab">Calculator<select id="ca"><option value="">Any</option><option value="n">Non-calculator</option><option value="c">Calculator</option></select></label>
+<label class="lab">Diagram<select id="dg"><option value="">Any</option><option value="y">Has a diagram</option><option value="n">No diagram</option></select></label>
+<label class="lab">Answer type<select id="ft"><option value="">Any</option><option value="M">Multiple choice</option><option value="S">Short answer</option></select></label>
+<fieldset><legend>MYP criterion</legend><div class="row" id="f_cr"></div></fieldset>
+<fieldset><legend>Reading level</legend><div class="checks" id="f_rd"></div></fieldset>
+<fieldset><legend>Unit</legend><div class="checks" id="f_u"></div></fieldset>
+<fieldset><legend>Strategy</legend><div class="checks" id="f_st"></div></fieldset>
+<div><div class="fh"><span>Year of paper</span></div><div class="row"><label class="lab" style="font-weight:400">From<input type="number" id="y0" min="1985" max="2026" inputmode="numeric" placeholder="1985"></label><label class="lab" style="font-weight:400">To<input type="number" id="y1" min="1985" max="2026" inputmode="numeric" placeholder="2026"></label></div></div>
+<div><label class="tog"><input type="checkbox" id="us">Hide US money and units</label><label class="tog"><input type="checkbox" id="ny">Hide content not yet taught</label></div>
+</div></details>
+</section>
+
+<style>
+#list{padding:20px 20px 32px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.top h2{font-size:26px;line-height:1.2}
+.top label{display:flex;align-items:center;gap:8px;white-space:nowrap}.top select{width:auto}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+#chips{display:flex;flex-wrap:wrap;gap:8px}#chips:empty{display:none}
+#chips button{min-height:36px;padding:2px 10px;font-size:14px;background:var(--card2)}
+#note{font-size:15px}#note:empty{display:none}
+#rows{list-style:none;padding:0;border-top:1px solid var(--line)}
+#rows li{border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#rows li:has(>[aria-current=true]){background:var(--card2)}
+.open{border:0;background:none;text-align:left;padding:12px 10px;display:flex;gap:14px;align-items:center;min-height:72px}
+.open:hover{color:var(--ink)}.open:hover b{color:var(--lav)}
+.lv{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:700 19px Literata,Georgia,serif;color:#161616}
+.kG{background:#7bc67e}.kY{background:#ffd23f}.kO{background:#ff9d45}.kR{background:#f58a8a}
+.open b{display:block;overflow-wrap:anywhere}.open small{font-size:14px;color:var(--soft)}
+.add{width:84px;margin-right:10px}
+#rows .pic{grid-column:1/-1;margin:0 10px 14px;width:calc(100% - 20px)}
+.pic{position:relative;overflow:hidden;width:100%;background:#fff;border:1px solid var(--line);border-radius:9px;margin-inline:auto}
+.pic img{width:100%;height:100%;display:block}
+.pic.bad{display:grid;place-items:center;aspect-ratio:auto!important;min-height:70px}
+#none{padding:28px 10px}.nopic{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:14px 16px}#rows .nopic{grid-column:1/-1;margin:0 10px 14px;font-size:14px;padding:8px 12px}.uses{grid-column:1/-1;padding:0 10px 8px;font-size:14px}
+@media(max-width:760px){#list{padding:16px 14px 28px}}
+</style>
+<main id="list" tabindex="-1">
+<div class="top"><h2 id="count" aria-live="polite">Loading questions…</h2><label>Sort<select id="sort"><option value="best">Best match</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option><option value="new">Newest first</option><option value="old">Oldest first</option></select></label></div>
+<div class="tools"><label class="tog"><input type="checkbox" id="showp">Show pictures</label><button id="rand" type="button">Pick one at random</button><button id="clear" class="link" type="button">Clear all filters</button></div>
+<div id="chips" aria-label="Filters in use"></div>
+<p id="note"></p>
+<ul id="rows"></ul>
+<div id="none" hidden></div>
+<button id="moreBtn" type="button" hidden>Show more</button>
+</main>
+
+<style>
+#side{padding:20px 20px 32px;display:flex;flex-direction:column;gap:18px}
+#one h2{margin:4px 0 6px}#side h2{font-size:23px;line-height:1.2;overflow-wrap:anywhere}
+.nav{display:flex;gap:8px;align-items:center}.nav span{margin-left:auto;color:var(--soft);font-size:14px}
+#back{display:none}
+#side>*,#one>*,#set>*,#list>*,#filters>*{flex:none}
+.meta{color:var(--soft);font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btns>*{flex:1 1 130px}
+.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.ans{font-size:18px;padding:12px 16px;min-height:54px;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px 18px}
+dt{font-size:14px;color:var(--soft)}dd{font-weight:500;overflow-wrap:anywhere}
+.notes{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+.notes h3,#one h3{font-size:18px}
+.sim{list-style:none;padding:0;border-top:1px solid var(--line)}.sim li{border-bottom:1px solid var(--line)}
+.sim .open{width:100%;min-height:56px;padding:8px 4px}.sim .lv{width:34px;height:34px;font-size:16px;border-radius:10px}
+#set ol{padding:0;list-style:none;border-top:1px solid var(--line)}
+#set li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+#set li .open{padding:4px;min-height:44px;display:block}#set li>b{width:26px;text-align:right}
+.mv{display:flex;gap:4px}.mv button{padding:0;width:44px;font-size:17px}
+@media(max-width:480px){#set li{grid-template-columns:auto minmax(0,1fr)}#set .mv{grid-column:2}}
+#set{display:flex;flex-direction:column;gap:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f2a4a;color:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 18px;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);z-index:9;min-height:48px;box-shadow:0 4px 18px #0005}
+#toast button{background:none;border:0;color:#fff;text-decoration:underline;padding:0 4px}
+textarea{width:100%;height:160px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:9px;background:var(--card);color:inherit;padding:8px}
+footer{padding:14px 24px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:1100px){#side{display:none}body.over #side{display:flex;position:fixed;inset:0;z-index:5;overflow-y:auto;border:0;border-radius:0;padding:14px 16px 40px}body.over{overflow:hidden}#back{display:block}}
+@media print{#filters,#list,footer,header,.nav,.btns{display:none!important}#app{display:block;height:auto}#side{display:flex!important;overflow:visible;border:0}}
+</style>
+<aside id="side" aria-label="Question details" tabindex="-1"><div id="one" style="display:contents"></div><div id="set" hidden></div></aside>
+</div>
+<footer>Question pictures come from AMC 8 and AMC 10 (MAA), ASMA, MATHCOUNTS and UKMT papers. For teachers only: please don’t post them online.</footer>
+<div id="toast" role="status" hidden></div>
+
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const Q=(window.BANK||[]),BY=new Map(Q.map((r,i)=>[r.id,(r.n0=i,r)]));
+const COL={G:'Green',Y:'Yellow',O:'Orange',R:'Red'},GD='https://drive.google.com/file/d/';
+const yr=r=>parseInt(r.y),where=r=>r.s==='AMC 10'?`${r.c}, Q${r.q}`:`${r.s}${r.y?' '+r.y:''}${r.c?', '+r.c:''}, Q${r.q}`;
+const bookAt=r=>/^GEOM/.test(r.id)?`No picture for textbook questions. Open the exercise page and find question ${r.q}.`:`No picture for textbook questions. Find question ${r.q} on page ${r.pg} of the PDF.`;
+const uniq=f=>[...new Set(Q.flatMap(f))].sort((a,b)=>String(a).localeCompare(b,'en',{numeric:true}));
+
+const tnote=r=>r.tn.replace(/^T = (.*) from (.*)$/,'In this question, T = $1 (the answer to $2).');
+const wide=()=>matchMedia('(min-width:1101px)').matches;
+
+/* ---------- search ---------- */
+const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9.%/]+/g,' ').replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+const SYN={lcm:['lowest common multiple','least common multiple','common multiple','lcm'],hcf:['highest common factor','greatest common','common factor','hcf'],gcd:['highest common factor','greatest common','common factor'],gcf:['highest common factor','greatest common','common factor'],mean:['mean','average'],average:['average','mean'],speed:['speed','rate'],percent:['percent'],'%':['percent'],algebra:['algebra','expression','equation'],data:['data','chart','graph'],geometry:['shape','angle','area','perimeter','circle'],area:['area'],volume:['volume','cuboid','cube'],exponent:['indices','power','exponent'],exponents:['indices','power','exponent'],power:['power','indices'],prime:['prime'],trapezoid:['trapez'],trapezium:['trapez'],math:['math'],maths:['math'],prism:['prism','cuboid'],starter:['warm up'],starters:['warm up'],money:['money','coin','price','cost','shop','dollar','pound'],time:['time','clock'],combinatorics:['counting'],pythagorean:['pythag'],pythagoras:['pythag'],simultaneous:['simultaneous','two equations','equations'],bidmas:['order of operations'],bodmas:['order of operations'],pemdas:['order of operations'],negative:['negative','integer'],surds:['root'],nets:['net']};
+const STOP=new Set('a an the of and or with in on to for from about question questions problem problems is are that where by using use q'.split(' '));
+const F=[['ch',2],['d',6],['b',5],['t',5],['o',3],['v',3],['cx',2],['sk',2],['i',1],['m',1],['e',1],['st',1],['dg',1],['be',1],['lc',1]];
+for(const r of Q){r.h=F.map(([k])=>' '+norm(Array.isArray(r[k])?r[k].join(' '):r[k]||'')+' ');r.h.push(' '+norm(`${r.id} ${r.s} ${r.y} ${r.c} q${r.q} ${r.q} ${r.id.split('-')[0].replace(/(\d+)$/,' $1')}`)+' ');r.h.push(' '+norm(r.a)+' ')}
+const W=[...F.map(f=>f[1]),3,1],VOC=new Map();
+for(const r of Q)for(const h of r.h)for(const w of h.split(' '))if(w.length>3&&!/\d/.test(w))VOC.set(w,(VOC.get(w)||0)+1);
+const VW=[...VOC.keys()];
+const alts=t=>{if(Object.hasOwn(SYN,t))return SYN[t];if(t.length>5&&t.endsWith('ies'))return[t.slice(0,-3)];if(t.length>3&&t.endsWith('s')&&!t.endsWith('ss'))return[t.slice(0,-1)];return[t]};
+const needle=a=>a.length<3||/^[\d./]+$/.test(a)?' '+a+' ':' '+a;
+function dist(a,b,m){if(Math.abs(a.length-b.length)>m)return 9;let p=Array.from({length:b.length+1},(_,i)=>i),pp;for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[b.length]}
+function fix(t){let b=null,bs=0;const m=t.length>7?2:1;for(const w of VW){const d=Math.min(dist(t,w,m),w.length>t.length?dist(t,w.slice(0,t.length),m):9);if(d<=m){const s=VOC.get(w)/(d*d*30+1);if(s>bs){bs=s;b=w}}}return b}
+let PQ={};
+function parse(s){
+  const o={T:[],note:'',g:0,u:'',lo:0,hi:0,c:''};let x=norm(s).slice(0,200);
+  x=x.replace(/\bg(?:rade)? ?([678]) ?u(?:nit)? ?([1-5])\b/,(_,a,b)=>(o.u=`G${a} U${b}`,' '));
+  x=x.replace(/\b(?:grade|year group|g) ?([678])\b/,(_,a)=>(o.g=+a,' '));
+  x=x.replace(/\bcontest ?([1-6])\b/,(_,a)=>(o.c='Contest '+a,' '));
+  const lv=norm(s.replace(/[-–—]/g,' to ')).match(/\blevels? (\d{1,2})(?: to (\d{1,2}))?/);
+  if(lv){o.lo=+lv[1];o.hi=+(lv[2]||lv[1]);if(o.lo>o.hi)[o.lo,o.hi]=[o.hi,o.lo];x=x.replace(/\blevels? \d{1,2}(?: to \d{1,2}| \d{1,2})?/,' ')}
+  const fixed=[];
+  for(const t of new Set(x.split(' '))){
+    if(!t||STOP.has(t)&&t!=='a')continue;if(t==='a')continue;
+    let a=alts(t).map(needle);
+    if(!Q.some(r=>a.some(n=>r.h.some(h=>h.includes(n))))&&t.length>3&&!/\d/.test(t)){const w=fix(t);if(w){a=[needle(w)];fixed.push([t,w])}}
+    o.T.push(a);
+  }
+  if(fixed.length)o.note='Showing results for '+fixed.map(f=>`“${f[1]}” (you typed “${f[0]}”)`).join(' and ')+'.';
+  return o;
+}
+function score(r){let s=0;for(const a of PQ.T){let b=0;for(let i=0;i<r.h.length;i++)if(W[i]>b)for(const n of a)if(r.h[i].includes(n)){b=W[i]+(r.h[i].startsWith(n)?.5:0);break}if(!b)return 0;s+=b}return s||1}
+
+/* ---------- state ---------- */
+const MULTI={ty:r=>[r.tb?'t':'c'],g:r=>[r.g],t:r=>S.ot?[r.t,...r.o]:[r.t],s:r=>[r.s],k:r=>[r.k],be:r=>r.be,cr:r=>r.cr,rd:r=>[r.rd],u:r=>[r.u,...r.ou],st:r=>[r.st]};
+const fresh=()=>({q:'',ty:[],g:[],t:[],s:[],k:[],be:[],cr:[],rd:[],u:[],st:[],lo:1,hi:20,ca:'',dg:'',ft:'',y0:'',y1:'',us:false,ny:false,ot:false});
+let S=fresh(),UI={sort:'best',showp:false},SET=[],NAME='Competition questions',OPT={src:true,key:true,gap:'60'},CUR=null,VIEW='one',R=[],N=40;
+const KEY='question-bank-1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,UI,SET,NAME,OPT}))}catch{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}'),b=fresh();
+  for(const k in b)if(d.S&&typeof d.S[k]===typeof b[k]&&Array.isArray(d.S[k])===Array.isArray(b[k]))b[k]=d.S[k];
+  if(!(Number.isInteger(b.lo)&&Number.isInteger(b.hi)&&b.lo>=1&&b.lo<=b.hi&&b.hi<=20)){b.lo=1;b.hi=20}S=b;
+  if(d.UI){if(['best','easy','hard','new','old'].includes(d.UI.sort))UI.sort=d.UI.sort;UI.showp=!!d.UI.showp}
+  if(Array.isArray(d.SET))SET=[...new Set(d.SET)].filter(i=>BY.has(i));
+  if(typeof d.NAME==='string')NAME=d.NAME.slice(0,120);
+  if(d.OPT)OPT={src:!!d.OPT.src,key:!!d.OPT.key,gap:['0','60','140','260'].includes(d.OPT.gap)?d.OPT.gap:'60'};
+}catch{}
+
+/* ---------- filters ---------- */
+const LAB={ty:v=>v==='c'?'Competitions':'Textbooks',k:v=>COL[v],cr:v=>v,g:v=>'Grade '+v,u:v=>v},lab=(f,v)=>(LAB[f]||(x=>x))(v);
+const VAL={ty:['c','t'],g:[6,7,8],t:uniq(r=>[r.t,...r.o]),s:uniq(r=>r.s),k:['G','Y','O','R'],be:['Warm-up','Practice','Exit ticket','Extension','Wall puzzle','Criterion B task','Criterion D task'],cr:['A','B','C','D'],rd:['Low','Medium','High'],u:uniq(r=>[r.u,...r.ou]),st:uniq(r=>r.st)};
+for(const f in VAL)S[f]=S[f].filter(v=>VAL[f].includes(v));
+for(const f in VAL){const btn=['ty','g','k','cr'].includes(f);$('f_'+f).innerHTML=VAL[f].map((v,i)=>btn?`<button type="button" data-f="${f}" data-i="${i}" aria-pressed="false">${f==='k'?`<i class="k${v}"></i>`:''}${f==='g'?'G'+v:esc(lab(f,v))}${f==='k'?'<b></b>':''}</button>`:`<label><input type="checkbox" data-f="${f}" data-i="${i}"><span>${esc(lab(f,v))}</span><i></i></label>`).join('')}
+const pos=l=>`calc(14px + (100% - 28px) * ${((l-1)/19).toFixed(4)})`;
+$('bars').innerHTML=Array.from({length:20},(_,i)=>`<i style="left:${pos(i+1)}"></i>`).join('');
+const nonc=r=>!/Needed/.test(r.ca),calc=r=>/Optional|Needed/.test(r.ca),usa=r=>/^US/.test(r.cu)||/^US/.test(r.un);
+function fails(r){ // names of the filters this question fails, at most two
+  const x=[];const t=n=>{x.push(n);return x.length>1};
+  for(const f in MULTI)if(S[f].length&&!MULTI[f](r).some(v=>S[f].includes(v))&&t(f))return x;
+  if((r.l<S.lo||r.l>S.hi)&&t('lv'))return x;
+  if((S.ca==='n'&&!nonc(r)||S.ca==='c'&&!calc(r))&&t('-'))return x;
+  if((S.dg==='y'&&!r.dg||S.dg==='n'&&r.dg)&&t('-'))return x;
+  if(S.ft&&r.f!==S.ft&&t('-'))return x;
+  if((S.y0&&!(yr(r)>=+S.y0)||S.y1&&!(yr(r)<=+S.y1))&&t('-'))return x;
+  if((S.us&&usa(r)||S.ny&&r.ny)&&t('-'))return x;
+  if((PQ.g&&r.g!==PQ.g||PQ.u&&![r.u,...r.ou].includes(PQ.u)||PQ.lo&&(r.l<PQ.lo||r.l>PQ.hi)||PQ.c&&r.c!==PQ.c)&&t('-'))return x;
+  return x;
+}
+let qt=0;
+function run(keep){
+  if(qt){clearTimeout(qt);qt=0;S.q=$('q').value}
+  PQ=parse(S.q);const c={lv:{}};for(const f in MULTI)c[f]={};R=[];const sc=new Map();
+  for(const r of Q){
+    let s=1;if(PQ.T.length&&!(s=score(r)))continue;
+    const x=fails(r);if(x.length>1)continue;
+    const one=x[0];if(!one){R.push(r);sc.set(r,s)}
+    for(const f in MULTI)if(!one||one===f)for(const v of new Set(MULTI[f](r)))c[f][v]=(c[f][v]||0)+1;
+    if(!one||one==='lv')c.lv[r.l]=(c.lv[r.l]||0)+1;
+  }
+  const easy=(a,b)=>a.l-b.l||a.n0-b.n0,by={best:(a,b)=>sc.get(b)-sc.get(a)||easy(a,b),easy,hard:(a,b)=>b.l-a.l||a.n0-b.n0,new:(a,b)=>(yr(b)||0)-(yr(a)||0)||a.n0-b.n0,old:(a,b)=>(yr(a)||9999)-(yr(b)||9999)||a.n0-b.n0};
+  R.sort(by[UI.sort]);
+  if(!keep){N=40;if(wide())$('list').scrollTop=0}
+  // filter panel
+  for(const el of document.querySelectorAll('#filters [data-f]')){const f=el.dataset.f,v=VAL[f][el.dataset.i],on=S[f].includes(v),n=c[f][v]||0;
+    if(el.tagName==='BUTTON'){el.setAttribute('aria-pressed',on);if(f==='k')el.lastElementChild.textContent=n;else el.title=n+' questions'}
+    else{el.checked=on;el.parentNode.lastElementChild.textContent=n;el.parentNode.classList.toggle('nil',!n&&!on)}}
+  const mx=Math.max(1,...Object.values(c.lv));[...$('bars').children].forEach((b,i)=>{const n=c.lv[i+1]||0;b.style.height=(n?4+n/mx*50:2)+'px';b.className=i+1>=S.lo&&i+1<=S.hi?'in':''});
+  $('lo').value=S.lo;$('hi').value=S.hi;$('lo').style.zIndex=S.lo>10?3:2;$('hi').style.zIndex=2;$('trk').style.left=pos(S.lo);$('trk').style.right=`calc(100% - ${pos(S.hi)})`;
+  $('lvt').textContent=S.lo===S.hi?S.lo:`${S.lo} to ${S.hi}`;
+  for(const i of['ca','dg','ft','y0','y1'])if(document.activeElement!==$(i)||$(i).tagName==='SELECT')$(i).value=S[i];
+  for(const i of['us','ny','ot'])$(i).checked=S[i];
+  if($('q').value!==S.q&&document.activeElement!==$('q'))$('q').value=S.q;
+  $('sort').value=UI.sort;$('showp').checked=UI.showp;
+  // chips
+  const ch=[];for(const f in MULTI)for(const v of S[f])ch.push([f,v,lab(f,v)]);
+  if(S.lo>1||S.hi<20)ch.push(['lv','',S.lo===S.hi?'Level '+S.lo:`Levels ${S.lo} to ${S.hi}`]);
+  if(S.ca)ch.push(['ca','',S.ca==='n'?'Non-calculator':'Calculator']);if(S.dg)ch.push(['dg','',S.dg==='y'?'Has a diagram':'No diagram']);if(S.ft)ch.push(['ft','',S.ft==='M'?'Multiple choice':'Short answer']);
+  if(S.y0||S.y1)ch.push(['yr','',S.y0&&S.y1?`Papers ${S.y0} to ${S.y1}`:S.y0?`Papers from ${S.y0}`:`Papers up to ${S.y1}`]);if(S.us)ch.push(['us','','No US money or units']);if(S.ny)ch.push(['ny','','Already taught']);
+  $('chips').innerHTML=ch.map(([f,v,t])=>`<button type="button" data-chip="${f}" data-v="${esc(v)}" aria-label="Remove filter: ${esc(t)}">${esc(t)} ×</button>`).join('');
+  $('clear').hidden=!ch.length&&!S.q;
+  const nt=[PQ.note];const ex=[PQ.c,PQ.u,PQ.g&&'Grade '+PQ.g,PQ.lo&&(PQ.lo===PQ.hi?'level '+PQ.lo:`levels ${PQ.lo} to ${PQ.hi}`)].filter(Boolean);if(ex.length)nt.push(`Your search also limits results to ${ex.join(' and ')}.`);
+  $('note').textContent=nt.filter(Boolean).join(' ');
+  $('count').textContent=R.length.toLocaleString('en-GB')+(R.length===1?' question':' questions');
+  $('ftog').textContent=($('filters').classList.contains('shown')?'Hide':'Show')+' filters'+(ch.length?` (${ch.length} in use)`:'');
+  rows();save();if(VIEW==='one'&&CUR)navUpdate();
+}
+/* pictures: one file per paper, loaded when a picture comes near the screen */
+const PACK=new Map(),GOT=new Map();
+window.PICS=(k,o)=>GOT.set(k,o);
+function pack(k){if(!PACK.has(k))PACK.set(k,new Promise((ok,no)=>{const s=document.createElement('script');s.src=`pics/${k}.js`;const bad=()=>{s.remove();PACK.delete(k);no(Error('picture'))};s.onload=()=>GOT.has(k)?ok(GOT.get(k)):bad();s.onerror=bad;document.head.append(s)}));return PACK.get(k)}
+const uri=async r=>'data:image/webp;base64,'+(await pack(r.pic[0]))[r.id];
+const near=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){near.unobserve(e.target);fill(e.target)}},{rootMargin:'500px'});
+async function fill(el){el.classList.remove('bad');try{const u=await uri(BY.get(el.dataset.pic)),i=new Image;i.alt='';i.src=u;await i.decode();el.replaceChildren(i)}catch{el.classList.add('bad');el.innerHTML='<button type="button" class="link" data-retry="1">The picture did not load. Try again</button>'}}
+const watch=root=>{for(const el of root.querySelectorAll('.pic:empty'))near.observe(el)};
+const big=r=>/^TMC.*-(R|S)/.test(r.id)?.5:/^(JMC-20(0|1[0-4])|IMC-20(0|1[0134]))/.test(r.id)?1:.75; // on-screen size
+function pic(r){if(!r.pic)return`<p class="nopic">${esc(bookAt(r))}</p>`;const[,w,h]=r.pic;return`<div class="pic" data-pic="${r.id}" role="group" aria-label="Picture of the question: ${esc(r.d)}" style="aspect-ratio:${w}/${h};max-width:${Math.round(w*big(r))}px"></div>`}
+function rowHTML(r){const a=SET.includes(r.id);return`<li><button type="button" class="open" data-open="${r.id}" aria-current="${r.id===CUR&&VIEW==='one'}"><span class="lv k${r.k}" title="Level ${r.l}, ${COL[r.k]} for Grade ${r.g}">${r.l}</span><span><b>${esc(r.d)}</b><small>${esc(where(r))} · ${esc(r.t)} · G${r.g}</small></span></button><button type="button" class="add" data-add="${r.id}" aria-pressed="${a}" aria-label="${a?'Added':'Add'}: ${esc(r.d)}">${a?'Added':'Add'}</button>${UI.showp?(r.x?`<p class="uses">Uses the information given with question ${esc(BY.get(r.x).q)} on the same paper.</p>`:'')+pic(r):''}</li>`}
+function rows(){
+  $('rows').innerHTML=R.slice(0,N).map(rowHTML).join('');$('rows').hidden=!R.length;if(UI.showp)watch($('rows'));
+  $('moreBtn').hidden=R.length<=N;$('moreBtn').textContent=`Show more (${(R.length-N).toLocaleString('en-GB')} left)`;
+  $('none').hidden=!!R.length;if(!R.length){$('none').innerHTML=Q.length?'<p>No questions match. Try removing a filter or using a different word.</p>':'<p>The question list did not load. Refresh the page to try again.</p>'}
+}
+const marks=()=>{for(const b of document.querySelectorAll('[data-open]'))if(b.closest('#rows'))b.setAttribute('aria-current',b.dataset.open===CUR&&VIEW==='one');
+  for(const b of document.querySelectorAll('[data-add]')){const a=SET.includes(b.dataset.add),r=BY.get(b.dataset.add);b.setAttribute('aria-pressed',a);b.textContent=b.dataset.long?(a?'Added to my set':'Add to my set'):a?'Added':'Add';b.setAttribute('aria-label',b.textContent+': '+r.d)}
+  $('setBtn').textContent=`My set (${SET.length})`;$('setBtn').setAttribute('aria-pressed',VIEW==='set')};
+
+/* ---------- question panel ---------- */
+const WT=new Map(Q.map(r=>[r,new Set(norm(r.b+' '+r.d).split(' ').filter(w=>w.length>3))]));
+function similar(r){const M=(r.sm||[]).map(i=>BY.get(i)).filter(Boolean);return M.length>4?M:[...new Set([...M,...alike(r)])].slice(0,5)}
+function alike(r){const A=WT.get(r);return Q.filter(x=>x!==r&&(x.t===r.t||x.o.includes(r.t))).map(x=>{let s=x.t===r.t?3:1;for(const w of WT.get(x))if(A.has(w))s+=2;if(x.st===r.st)s+=1.5;if(x.g===r.g)s+=.5;return[s-Math.abs(x.l-r.l)*.4,x]}).sort((a,b)=>b[0]-a[0]||a[1].n0-b[1].n0).slice(0,5).map(x=>x[1])}
+function navUpdate(){const i=R.findIndex(r=>r.id===CUR);if(!$('prev'))return;$('prev').disabled=i<1;$('next').disabled=i>=R.length-1;$('nth').textContent=i<0?'':`${i+1} of ${R.length}`}
+function one(){
+  const r=BY.get(CUR);if(!r){$('one').innerHTML='<p>Choose a question from the list to see it here.</p>';return}
+  const fact=(a,b)=>b?`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`:'',nt=(a,b)=>b?`<div><h3>${a}</h3><p>${esc(b)}</p></div>`:'';
+  const cx=r.x&&BY.get(r.x);
+  $('one').innerHTML=`<div class="nav"><button type="button" id="back">Back</button><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><span id="nth"></span></div>
+<div><p class="meta">${esc(where(r))}${r.ch?` (${esc(r.ch)})`:''}, page ${esc(r.pg)}</p><h2 id="ttl" tabindex="-1">${esc(r.d)}</h2><p>${esc(r.t)}: ${esc(r.b)}</p></div>
+${cx?`<p>This question uses the information given with question ${esc(cx.q)}:</p>${pic(cx)}`:''}${pic(r)}
+${r.tn?`<p><b>${esc(tnote(r))}</b></p>`:''}<div class="btns"><button type="button" class="main" data-add="${r.id}" data-long="1"></button><a class="btn" href="${GD+esc(r.p)}/view" target="_blank" rel="noopener">${r.tb?'Open book':'Open paper'}</a>${r.ak===r.p?'':`<a class="btn" href="${GD+esc(r.ak)}/view" target="_blank" rel="noopener">Open answers</a>`}${/^https:\/\//.test(r.su)?`<a class="btn" href="${esc(r.su)}" target="_blank" rel="noopener">Worked solutions</a>`:''}</div>
+<button type="button" class="ans" id="ans" aria-expanded="false">Show answer</button>
+<div id="hid" class="notes" style="border:0;padding:0" hidden>${nt('Key idea',r.i)}${nt('Where to find the solution',r.sl)}</div>
+<dl class="facts">${fact('Level',`${r.l} of 20`)}${fact('Difficulty',`${COL[r.k]} for Grade ${r.g}`)}${fact('Unit',[r.u,...r.ou].join(', '))}${fact('Strategy',r.st)}${fact('Steps',r.n)}${fact('Calculator',r.ca.replace(': spoils it',', it spoils the question'))}${fact('Reading level',r.rd)}${fact('MYP criterion',r.cr.join(', '))}${fact('Best use',r.be.join(', '))}${fact('Other topics',r.o.join(', '))}</dl>
+<div class="notes">${nt('Skills needed first',r.sk)}${nt('Common mistake',r.m)}${nt('Extend it',r.e)}${nt('Key vocabulary',r.v)}${nt('Not yet taught',r.ny)}${nt('Diagram',r.dg)}${nt('Culture and language',[r.lc,r.cu,r.un==='US/imperial'?'US or imperial units':''].filter(Boolean).join(', '))}</div>
+<div><h3>Similar questions</h3><ul class="sim">${similar(r).map(x=>`<li><button type="button" class="open" data-open="${x.id}"><span class="lv k${x.k}">${x.l}</span><span><b>${esc(x.d)}</b><small>${esc(where(x))} · G${x.g}</small></span></button></li>`).join('')}</ul></div>`;
+  navUpdate();marks();watch($('one'));
+}
+let last=null;
+function show(v,focus){VIEW=v;$('one').hidden=v!=='one';$('one').style.display=v==='one'?'contents':'none';$('set').hidden=v!=='set';if(v==='set')drawSet();if(!wide()&&focus)document.body.classList.add('over');marks();if(focus){$('side').scrollTop=0;if(!wide())(v==='one'?$('ttl'):$('set').querySelector('h2'))?.focus({preventScroll:true})}}
+function open(id,focus=true){if(!BY.has(id))return;if(!document.body.classList.contains('over'))last=id;CUR=id;one();show('one',focus);try{history.replaceState(null,'','#'+id)}catch{}
+  const el=$('rows').querySelector(`[data-open="${id}"]`);if(el&&wide()){const a=el.getBoundingClientRect(),b=$('list').getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)el.scrollIntoView({block:'center'})}}
+function close(){if(!document.body.classList.contains('over'))return;document.body.classList.remove('over');const id=VIEW==='set'?null:CUR;VIEW='one';show('one');const el=id&&($('rows').querySelector(`[data-open="${id}"]`)||$('rows').querySelector(`[data-open="${last}"]`));(el||$('setBtn')).focus()}
+
+/* ---------- my set ---------- */
+let undo=null,tt;
+function toast(t,u){undo=u||null;$('toast').innerHTML=`<span>${esc(t)}</span>${u?'<button type="button" id="undo">Undo</button>':''}`;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?9000:4500)}
+function setTo(a){SET=a;save();marks();if(VIEW==='set')drawSet()}
+function toggle(id){if(!BY.has(id))return;setTo(SET.includes(id)?SET.filter(x=>x!==id):[...SET,id])}
+function drawSet(){
+  const L=SET.map(i=>BY.get(i));
+  $('set').innerHTML=`<div class="nav"><button type="button" id="back2">Back${wide()?' to question':''}</button></div><h2 tabindex="-1">My set</h2>
+${L.some(r=>!r.pic)?`<p>Textbook questions have no picture, so the worksheet gives the book and page for ${L.filter(r=>!r.pic).length} of these.</p>`:''}${L.length?`<label class="lab">Worksheet title<input type="text" id="wname" maxlength="120" value="${esc(NAME)}"></label>
+<ol>${L.map((r,i)=>`<li><b>${i+1}.</b><button type="button" class="open" data-open="${r.id}"><b>${esc(r.d)}</b><small>${esc(where(r))} · Level ${r.l}</small></button><span class="mv"><button type="button" data-mv="${i},-1" aria-label="Move up: ${esc(r.d)}" ${i?'':'disabled'}>↑</button><button type="button" data-mv="${i},1" aria-label="Move down: ${esc(r.d)}" ${i<L.length-1?'':'disabled'}>↓</button><button type="button" data-rm="${r.id}" aria-label="Remove: ${esc(r.d)}">×</button></span></li>`).join('')}</ol>
+<div class="btns"><button type="button" id="sortset">Easiest first</button><button type="button" id="copy">Copy list</button><button type="button" id="empty">Clear set</button></div>
+<label class="lab">Space for working<select id="gap"><option value="0">None</option><option value="60">Small</option><option value="140">Medium</option><option value="260">Large</option></select></label>
+<div><label class="tog"><input type="checkbox" id="osrc" ${OPT.src?'checked':''}>Show where each question is from</label><label class="tog"><input type="checkbox" id="okey" ${OPT.key?'checked':''}>Add an answer page at the end</label></div>
+<button type="button" class="main" id="pdf">Save worksheet as PDF</button><div id="cp"></div>`:'<p>Your set is empty. Press Add beside any question to start one.</p>'}`;
+  if($('gap'))$('gap').value=OPT.gap;
+}
+const listText=()=>NAME+'\n\n'+SET.map((i,n)=>{const r=BY.get(i);return`${n+1}. ${r.d}\n   ${r.id} | ${where(r)}, page ${r.pg} | ${r.t} | Grade ${r.g}, level ${r.l} | Answer: ${r.a}\n   ${GD}${r.p}/view`}).join('\n');
+async function copy(){const t=listText();try{await navigator.clipboard.writeText(t);toast('List copied')}catch{$('cp').innerHTML='<label class="lab">Copy this text<textarea readonly></textarea></label>';const a=$('cp').querySelector('textarea');a.value=t;a.focus();a.select()}}
+
+/* ---------- worksheet ---------- */
+const lib=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=ok;s.onerror=()=>{s.remove();no(Error('library'))};document.head.append(s)});
+async function cut(r){const im=new Image;im.src=await uri(r);await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);return c}
+async function makePDF(say){
+  await lib();const{jsPDF}=window.jspdf,d=new jsPDF({unit:'pt',format:'a4',compress:true}),X=44,CW=595-88,BOT=798;let y=54,n=0;
+  // characters outside the PDF's built-in font are drawn as a picture
+  const line=(t,x,size,bold,max)=>{const plain=/^[\x20-\x7e\xa0-\xff]*$/.test(t=t.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...'));d.setFont('helvetica',bold?'bold':'normal').setFontSize(size);
+    if(plain){const L=d.splitTextToSize(t,max);for(const s of L){if(y>BOT){d.addPage();y=54}d.text(s,x,y);y+=size*1.35}return}
+    const c=document.createElement('canvas'),g=c.getContext('2d'),k=4,fn=`${bold?'bold ':''}${size*k}px Arial,sans-serif`;g.font=fn;const L=[''];for(const w of t.split(' ')){const s=(L.at(-1)+' '+w).trim();if(g.measureText(s).width>max*k&&L.at(-1))L.push(w);else L[L.length-1]=s}
+    c.width=max*k;c.height=L.length*size*1.35*k;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';g.font=fn;L.forEach((s,i)=>g.fillText(s,0,(i*1.35+1)*size*k));if(y+c.height/k>BOT){d.addPage();y=54}d.addImage(c,'PNG',x,y-size,max,c.height/k,undefined,'FAST');y+=c.height/k};
+  line(NAME||'Worksheet',X,18,true,CW);y+=2;d.setFont('helvetica','normal').setFontSize(11);d.text('Name:',X,y+8);d.line(X+36,y+9,X+280,y+9);d.text('Date:',X+300,y+8);d.line(X+332,y+9,X+CW,y+9);y+=40;
+  const done=new Set();
+  for(const id of SET){const r=BY.get(id);n++;say(`Adding question ${n} of ${SET.length}…`);
+    const room=h=>{if(y+h>BOT+8){d.addPage();y=54}};
+    if(!r.pic){room(70);line(`Question ${n}`+(OPT.src?`   (${where(r)})`:''),X,11,true,CW);line(`${r.d}. ${r.s}, ${/^GEOM/.test(r.id)?r.c:'PDF page '+r.pg}, question ${r.q}.`,X,11,false,CW);y+=+OPT.gap+16;continue}
+    const P=[];if(r.x&&!done.has(r.x))P.push(r.x);P.push(id);done.add(id);
+    const C=[];for(const p of P){const q=BY.get(p),c=await cut(q),k=Math.min(CW/c.width,/^(JMC-20(0|1[0-4])|IMC-20(0|1[0134]))/.test(p)?.75:/^TMC.*-(R|S)/.test(p)?.28:72/170);
+      const s=c.height*k<=950?Math.min(1,690/(c.height*k)):1; // shrink a little before splitting
+      if(c.height*k*s<=691)C.push([c,c.width*k*s,c.height*k*s]);
+      else{ // very tall: split at blank rows
+        const D=c.getContext('2d').getImageData(0,0,c.width,c.height).data,blank=Y=>{for(let x=0;x<c.width;x+=2)if(D[(Y*c.width+x)*4]<200)return false;return true};
+        for(let a=0,b;a<c.height;a=b){b=Math.min(c.height,a+Math.floor(690/k));if(b<c.height){let run=0,t=b;while(t>a+200&&run<24){run=blank(t)?run+1:0;t--}if(t>a+200)b=t+12}
+          const e=document.createElement('canvas');e.width=c.width;e.height=b-a;e.getContext('2d').drawImage(c,0,-a);C.push([e,e.width*k,e.height*k])}}}
+    if(y+Math.min(C[0][2]+24,744)>BOT){d.addPage();y=54}
+    line(`Question ${n}`+(OPT.src?`   (${where(r)})`:''),X,11,true,CW);y-=4;
+    C.forEach(([c,w,h],i)=>{if(P.length>1&&!i){y+=8;line('Use the information in this question:',X,10,false,CW);y-=6}room(h);d.addImage(c,'PNG',X,y,w,h,undefined,'FAST');y+=h+8});
+    if(r.tn){y+=10;line(tnote(r).replace(/ \(.*/,'.'),X,11,true,CW)}
+    y+=+OPT.gap+16;await new Promise(s=>setTimeout(s));
+  }
+  if(OPT.key){d.addPage();y=54;line('Answers: '+(NAME||'Worksheet'),X,16,true,CW);y+=8;SET.forEach((id,i)=>{const r=BY.get(id);line(`${i+1}.  ${r.a}`+(OPT.src?`   (${where(r)})`:''),X,11,false,CW);y+=3})}
+  const np=d.getNumberOfPages();for(let i=1;i<=np;i++){d.setPage(i).setFont('helvetica','normal').setFontSize(9).text(`Page ${i} of ${np}`,X+CW,826,{align:'right'})}
+  return d.output('blob');
+}
+let busy=false;
+async function worksheet(){
+  if(busy||!SET.length)return;busy=true;const b=$('pdf'),t=b.textContent,say=s=>{const e=$('pdf');if(e)e.textContent=s};b.disabled=true;
+  try{
+    {const blob=await makePDF(say),name=(NAME.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()||'Worksheet')+'.pdf';window.__pdf=blob;
+      if(window.claude?.use){say('Saving…');const dl=await window.claude.use('downloads');if(!dl)throw Error('save');await dl.save({filename:name,data:blob})}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+      toast('Worksheet ready: '+name)}
+  }catch(e){toast(e?.code==='declined'?'Worksheet not saved.':e?.code==='rate_limited'?'A save is already waiting. Finish that one first.':e?.message==='save'||['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e?.code)?'This view can’t save files. Open the page in a browser and try again.':e?.message==='picture'||e?.message==='library'?'A file did not load. Check your connection and try again.':'The worksheet was not saved. Please try again.')}
+  busy=false;const e=$('pdf');if(e){e.disabled=false;e.textContent=t}
+}
+
+/* ---------- events ---------- */
+$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>run(),130)});
+$('sf').addEventListener('submit',e=>{e.preventDefault();S.q=$('q').value;run()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)flip(b)});
+$('filters').addEventListener('change',e=>{const t=e.target;if(t.dataset.f)return flip(t);if(['us','ny','ot'].includes(t.id))S[t.id]=t.checked;else if(['ca','dg','ft'].includes(t.id))S[t.id]=t.value;else if(t.id==='y0'||t.id==='y1'){const v=parseInt(t.value);S[t.id]=v?String(Math.min(2026,Math.max(1985,v))):'';if(S.y0&&S.y1&&+S.y0>+S.y1)[S.y0,S.y1]=[S.y1,S.y0];$('y0').value=S.y0;$('y1').value=S.y1}else return;run()});
+function flip(el){const f=el.dataset.f,v=VAL[f][el.dataset.i];S[f]=S[f].includes(v)?S[f].filter(x=>x!==v):[...S[f],v];run()}
+$('lo').addEventListener('input',e=>{S.lo=+e.target.value;S.hi=Math.max(S.lo,S.hi);run()});
+$('hi').addEventListener('input',e=>{S.hi=+e.target.value;S.lo=Math.min(S.lo,S.hi);run()});
+$('sort').addEventListener('change',e=>{UI.sort=e.target.value;run()});
+$('showp').addEventListener('change',e=>{UI.showp=e.target.checked;run(true)});
+$('clear').addEventListener('click',()=>{const old={...S,q:$('q').value};S=fresh();$('q').value='';run();$('list').focus({preventScroll:true});toast('Filters cleared',()=>{S=old;$('q').value=S.q;run()})});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.chip,i=[...$('chips').children].indexOf(b);if(MULTI[f])S[f]=S[f].filter(v=>String(v)!==b.dataset.v);else if(f==='lv'){S.lo=1;S.hi=20}else if(f==='yr')S.y0=S.y1='';else S[f]=fresh()[f];run();($('chips').children[Math.min(i,$('chips').children.length-1)]||$('list')).focus({preventScroll:true})});
+$('moreBtn').addEventListener('click',()=>{const n=N;N+=40;rows();$('rows').children[n]?.querySelector('button').focus()});
+$('rand').addEventListener('click',()=>{if(!R.length)return toast('No questions match, so there is nothing to pick from.');let r;do r=R[Math.floor(Math.random()*R.length)];while(R.length>1&&r.id===CUR);open(r.id)});
+$('ftog').addEventListener('click',()=>{const o=$('filters').classList.toggle('shown');$('ftog').setAttribute('aria-expanded',o);run(true)});
+$('setBtn').addEventListener('click',()=>{if(VIEW==='set'&&(wide()||document.body.classList.contains('over')))show('one');else show('set',true)});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+  if(D.open)return open(D.open);if(D.add)return toggle(D.add);
+  if(D.retry){const p=t.closest('.pic');p.replaceChildren();return fill(p)}
+  if(D.rm){const old=SET;setTo(SET.filter(x=>x!==D.rm));$('set').querySelector('h2')?.focus();return toast('Question removed',()=>setTo(old))}
+  if(D.mv){const[i,k]=D.mv.split(',').map(Number),a=[...SET];[a[i],a[i+k]]=[a[i+k],a[i]];setTo(a);const el=$('set').querySelector(`[data-mv="${i+k},${k}"]`);(el&&!el.disabled?el:$('set').querySelector(`[data-mv="${i+k},${-k}"]`))?.focus();return}
+  switch(t.id){
+    case'prev':case'next':{const i=R.findIndex(r=>r.id===CUR)+(t.id==='next'?1:-1);if(R[i]){if(i>=N){N=i+20;rows()}open(R[i].id);const b=$(t.id);(b.disabled?$('ttl'):b).focus({preventScroll:true})}break}
+    case'ans':{const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);t.classList.toggle('dark',o);t.textContent=o?'Answer: '+BY.get(CUR).a:'Show answer';$('hid').hidden=!o;break}
+    case'back':close();break;case'back2':wide()?show('one'):close();break;
+    case'undo':{const u=undo;undo=null;$('toast').hidden=true;u&&u();break}
+    case'sortset':{const old=SET;setTo([...SET].sort((a,b)=>BY.get(a).l-BY.get(b).l));toast('Set sorted, easiest first',()=>setTo(old));break}
+    case'empty':{const old=SET;setTo([]);toast('Set cleared',()=>setTo(old));break}
+    case'copy':copy();break;case'pdf':worksheet();break}
+});
+$('set').addEventListener('input',e=>{if(e.target.id==='wname'){NAME=e.target.value;save()}});
+$('set').addEventListener('change',e=>{const i=e.target.id;if(i==='gap')OPT.gap=e.target.value;if(i==='osrc')OPT.src=e.target.checked;if(i==='okey')OPT.key=e.target.checked;save()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const d=JSON.parse(e.newValue);if(Array.isArray(d.SET)){SET=[...new Set(d.SET)].filter(i=>BY.has(i));marks();if(VIEW==='set'&&!$('set').contains(document.activeElement))drawSet()}}catch{}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==CUR&&BY.has(h))open(h)});
+matchMedia('(min-width:1101px)').addEventListener('change',()=>document.body.classList.remove('over'));
+
+$('q').value=S.q;run();
+const h=location.hash.slice(1);
+if(BY.has(h))open(h);else{CUR=R[0]?.id||null;one();show('one')}
+
+/* ---------- update: a new version is uploaded as one zip and unpacked here ---------- */
+const box=$('update'),pick=$('upFile'),say=t=>$('upStatus').textContent=t;
+const notBank='This zip is not a question bank. Choose a file such as Question Bank Page - v3.zip.';
+let sending=false;
+async function unzip(file){
+  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer),text=new TextDecoder();
+  let end=bytes.length-22;while(end>=0&&view.getUint32(end,true)!==0x06054b50)end--;
+  if(end<0)throw Error(notBank);
+  const entries=[];let at=view.getUint32(end+16,true);
+  for(let n=view.getUint16(end+10,true);n--;){
+    if(view.getUint32(at,true)!==0x02014b50)throw Error(notBank);
+    const method=view.getUint16(at+10,true),size=view.getUint32(at+20,true),length=view.getUint16(at+28,true),start=view.getUint32(at+42,true);
+    entries.push({name:text.decode(bytes.subarray(at+46,at+46+length)),method,size,start});
+    at+=46+length+view.getUint16(at+30,true)+view.getUint16(at+32,true);
+  }
+  const data=entries.filter(x=>/(^|\/)data\.js$/.test(x.name)&&!x.name.startsWith('__MACOSX/')).sort((a,b)=>a.name.length-b.name.length)[0];
+  if(!data)throw Error(notBank);
+  // A zip also holds an index.html for opening it on a computer. The website uses this page instead.
+  const folder=data.name.slice(0,-7),files=entries.filter(x=>x.name.startsWith(folder)&&!/\/$|(^|\/)(\.|__MACOSX\/)/.test(x.name)).map(x=>({...x,name:x.name.slice(folder.length)})).filter(x=>x.name!=='index.html');
+  if(!files.every(x=>/^([\w.-]+\.js|pics\/[\w-]+\.js)$/.test(x.name)&&[0,8].includes(x.method)))throw Error(notBank);
+  return files.map(x=>({name:x.name,async read(){
+    const from=x.start+30+view.getUint16(x.start+26,true)+view.getUint16(x.start+28,true),part=new Blob([bytes.subarray(from,from+x.size)]);
+    return x.method?new Response(part.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():part;
+  }}));
+}
+async function put(path,type,body){
+  // One retry, so a short connection drop does not lose the whole upload.
+  for(let left=1;;left--)try{
+    const res=await fetch('/admin/question-bank/'+path,{method:'PUT',headers:{'Content-Type':type},body,signal:AbortSignal.timeout(120000)}),out=await res.json().catch(()=>'Upload failed. Try again.');
+    if(res.ok)return out;
+    if(res.status<500||!left)throw Object.assign(Error(String(out)),{shown:true});
+  }catch(err){if(err.shown||!left)throw err.shown?err:Error('Upload failed. Check your connection and try again.')}
+}
+async function status(){
+  try{
+    const res=await fetch('/admin/question-bank/status',{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error();
+    const now=await res.json();
+    if(!sending)say(now?`${now.name} · ${(now.size/1048576).toFixed(0)} MB · uploaded ${new Date(now.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Tokyo'})}`:'No question bank yet.');
+    return now;
+  }catch{if(!sending)say('The question bank could not load. Refresh the page.')}
+}
+$('upBtn').addEventListener('click',()=>{box.showModal();if(!sending)status()});
+$('upClose').addEventListener('click',()=>box.close());
+box.addEventListener('cancel',e=>{if(sending)e.preventDefault()});
+pick.addEventListener('change',async()=>{
+  const file=pick.files[0];if(!file)return;
+  sending=pick.disabled=$('upClose').disabled=true;say('Opening the zip…');
+  try{
+    const files=await unzip(file),version=crypto.randomUUID(),queue=[...files];let done=0,size=0;
+    await Promise.all([1,2,3,4].map(async()=>{for(let f;f=queue.shift();){
+      const body=await f.read();size+=body.size;
+      try{await put('upload?version='+version+'&name='+encodeURIComponent(f.name),'application/octet-stream',body)}catch(err){queue.length=0;throw err}
+      say(`Uploading ${++done} of ${files.length}. Keep this page open.`);
+    }}));
+    await put('finish','application/json',JSON.stringify({version,name:file.name.replace(/\.zip$/i,'').slice(0,200),files:files.length,size}));
+    sending=false;try{sessionStorage.setItem('question-bank-updated','1')}catch{}
+    location.reload();
+  }catch(err){say(err instanceof TypeError||err instanceof RangeError?notBank:err.message)}
+  finally{sending=pick.disabled=$('upClose').disabled=false;pick.value=''}
+});
+addEventListener('beforeunload',e=>{if(sending){e.preventDefault();e.returnValue=true}});
+try{if(sessionStorage.getItem('question-bank-updated')){sessionStorage.removeItem('question-bank-updated');toast('Question bank updated')}}catch{}
+if(!Q.length)status().then(now=>{if(now===null){$('none').innerHTML='<p>No question bank yet.</p>';box.showModal()}});
+}
+</script>
+</body>
+</html>
