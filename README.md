@@ -19,7 +19,7 @@ Unit overviews, criteria practice tasks, vocabulary, command words, the competit
 The lessons directory contains the Worker, protected dashboard source, migrations and disposable SQLite tests. Use Node 24 and install dependencies with the lockfile. Run node login.test.mjs and node site.test.mjs inside lessons. For maintenance copy wrangler.example.toml to an ignored wrangler.toml and supply the environment-specific database ID, STUDENT origin, ISSUER and Access AUD settings. Store ADMIN_EMAIL as a Worker secret. Protect /admin and descendants with Access. Export the database before migrations and verify restoration separately. Never commit local configuration or database exports.
 
 ## Netlify (jadavmaths.com)
-netlify.toml builds a dist folder with only the student files. netlify/edge-functions/login.js answers /api/public and /admin. Automatic publishing is locked, so each build waits for Publish deploy in Netlify.
+netlify.toml builds a dist folder with only the student files. netlify/edge-functions/login.js answers /api/public and /admin. Automatic publishing is locked, so each build of main waits until Publish is clicked in Netlify. To undo a release, publish the earlier version there.
 
 ## Login
 netlify/edge-functions/login.js runs before every page, game, file and /admin on jadavmaths.com and sends login.html to anyone without a login. The published site talks to the live lessons Worker; branch and preview deploys talk to the trial one (jadav-lessons-dev).
