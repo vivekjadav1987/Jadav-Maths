@@ -3450,7 +3450,7 @@ const initial=Object.fromEntries([6,7,8].map(g=>[g,{lessons:[],homework:[],asses
  const clone=structuredClone;
 
 
-// Lessons feed: jadavmaths.com (Netlify) goes through its own /api/public rule in netlify.toml; the Cloudflare copy calls the Worker directly.
+// Lessons feed: jadavmaths.com (Netlify) gets it through its own login check (netlify/edge-functions/login.js); the Cloudflare copy calls the Worker directly.
 const LESSON_FEED=/(^|\.)jadavmaths\.com$|\.netlify\.app$|^jadav-maths-trial\./.test(location.hostname)?'/api/public':'https://jadav-lessons-prod.vivekjadav.workers.dev/api/public'
 let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  async function load(){

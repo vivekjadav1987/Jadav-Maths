@@ -4,11 +4,4 @@
   command = "rm -rf dist && mkdir -p dist && cp -r index.html login.html games ./*.pdf ./*.pptx dist/"
   publish = "dist"
 
-# Lesson feed, through the site's own address
-[[redirects]]
-  from = "/api/public"
-  to = "https://jadav-lessons-prod.vivekjadav.workers.dev/api/public"
-  status = 200
-  force = true
-
-# Pages, games, files and /admin are opened by the login check in netlify/edge-functions/login.js.
+# Pages, games, files, lessons (/api/public) and /admin are opened by the login check in netlify/edge-functions/login.js.

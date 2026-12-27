@@ -50,7 +50,8 @@ const good=await student(await google())
 assert.equal(good.status,200)
 assert.match(good.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax$/)
 const pupil=cookieOf(good)
-for(const p of ['/','/games/maths-golf.html','/api/public'])assert.equal(await visit(p,{cookie:pupil}),undefined)
+for(const p of ['/','/games/maths-golf.html'])assert.equal(await visit(p,{cookie:pupil}),undefined)
+const feed=await visit('/api/public',{cookie:pupil,page:false});assert.equal(feed.status,200);assert.ok((await feed.json()).lessons.length)
 assert.deepEqual(sql.prepare('SELECT email FROM logins').all().map(r=>r.email),['pupil@canacad.ac.jp'])
 assert.deepEqual(sql.prepare('SELECT * FROM logins').columns().map(c=>c.name),['id','email','at'])
 loginPage(await visit('/admin',{cookie:pupil}))
@@ -88,7 +89,7 @@ assert.deepEqual(Object.keys((await (await visit('/admin/logins?day='+day,{cooki
 // The Worker's /site addresses refuse anyone who goes to them directly.
 const direct=(path,init)=>handle(new Request('https://worker.test'+path,init),e,async()=>null,keys)
 assert.equal((await direct('/site/login/student',{method:'POST',body:JSON.stringify({credential:await google()})})).status,403)
-for(const p of ['/site/admin','/site/admin/content','/site/admin/logins'])assert.equal((await direct(p)).status,401)
+for(const p of ['/site/public','/site/admin','/site/admin/content','/site/admin/logins'])assert.equal((await direct(p)).status,401)
 assert.equal((await direct('/site/admin/content',{headers:{authorization:'Bearer '+pupil.split('=')[1]}})).status,401)
 
 // Changing the password needs the current one and ends older dashboard logins.

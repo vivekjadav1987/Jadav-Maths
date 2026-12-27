@@ -19,7 +19,7 @@ Unit overviews, criteria practice tasks, vocabulary, command words, the competit
 The lessons directory contains the Worker, protected dashboard source, migrations and disposable SQLite tests. Use Node 24 and install dependencies with the lockfile. Run node login.test.mjs and node site.test.mjs inside lessons. For maintenance copy wrangler.example.toml to an ignored wrangler.toml and supply the environment-specific database ID, STUDENT origin, ISSUER and Access AUD settings. Store ADMIN_EMAIL as a Worker secret. Protect /admin and descendants with Access. Export the database before migrations and verify restoration separately. Never commit local configuration or database exports.
 
 ## Netlify (jadavmaths.com)
-netlify.toml builds a dist folder with only the student files and holds the lesson feed rule (/api/public). Automatic publishing is locked, so each build waits for Publish deploy in Netlify.
+netlify.toml builds a dist folder with only the student files. netlify/edge-functions/login.js answers /api/public and /admin. Automatic publishing is locked, so each build waits for Publish deploy in Netlify.
 
 ## Login
 netlify/edge-functions/login.js runs before every page, game, file and /admin on jadavmaths.com and sends login.html to anyone without a login. The published site talks to the live lessons Worker; branch and preview deploys talk to the trial one (jadav-lessons-dev).
@@ -31,6 +31,9 @@ netlify/edge-functions/login.js runs before every page, game, file and /admin on
 - The logins table holds a student's school email and the time, nothing else. Rows older than 365 days are deleted.
 
 Settings: SESSION_SECRET (32 or more random characters) must be the same secret in the Worker and in Netlify (Functions scope); without it jadavmaths.com shows "Login is not set up yet". The Worker also needs ADMIN_EMAIL, the TEACHER_LIMIT rule from wrangler.example.toml and migrations 0003 and 0004, and a KV namespace whose ID replaces FILES_NAMESPACE_ID (without it, uploads say they are not set up). GOOGLE_CLIENT_ID is public and lives in lessons/settings.js. No Google client secret is used; never commit one.
+
+## Live lessons Worker
+Cloudflare builds jadav-lessons-prod from main whenever something in lessons/ changes there, so apply new migrations to the jadav-lessons-prod database before copying draft to main. The student site changes only when a deploy is published in Netlify.
 
 ## Trial copy
 cloudflare/trial.js serves the draft branch at jadav-maths-trial.vivekjadav.workers.dev with the same login check and the trial lessons Worker. Cloudflare builds both from draft: the site with cloudflare/trial.toml, the Worker from wrangler.example.toml. Their SESSION_SECRET values must match.

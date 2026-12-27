@@ -101,6 +101,11 @@ async function save(db,actor,current,body){
  throw Error('Database')
  }
 }
+// Lessons and saved edits for students. If the edits can't be read, students still get their lessons and the built-in content.
+async function feed(db){
+ const [data,site]=await Promise.all([read(db,false),publicSite(db).catch(()=>({}))])
+ return {...data,site}
+}
 export async function handle(req,e,auth,keys=googleKeys()){
  const {pathname,origin,searchParams}=new URL(req.url),method=req.method
  // /admin is opened through Cloudflare Access; /site/admin is the same dashboard opened by the teacher login on jadavmaths.com.
@@ -109,16 +114,15 @@ export async function handle(req,e,auth,keys=googleKeys()){
  const reply=(status,data)=>Response.json(data,{status,headers})
  if(p==='/api/public'&&method==='GET'){
  if(req.headers.get('origin')===e.STUDENT)headers['Access-Control-Allow-Origin']=e.STUDENT
- // If the saved edits can't be read, students still get their lessons and the built-in content.
- const [data,site]=await Promise.all([read(e.DB,false),publicSite(e.DB).catch(()=>({}))])
- return reply(200,{...data,site})
+ return reply(200,await feed(e.DB))
  }
  const kind=p.match(/^\/site\/login\/(student|teacher)$/)?.[1]
  if(kind&&method==='POST')return login(req,e,kind,reply,keys)
- // Files for logged-in students and the teacher. The site's login check passes on the login it has verified.
- const shared=p.match(/^\/site(\/files\/.+)$/)?.[1]
+ // Lessons and files for logged-in students and the teacher. The site's login check passes on the login it has verified.
+ const shared=p.match(/^\/site(\/public|\/files\/.+)$/)?.[1]
  if(shared){
  if(!await open(e.SESSION_SECRET,(req.headers.get('Authorization')||'').replace(/^Bearer /,'')))return reply(401,'Access denied')
+ if(shared==='/public')return method==='GET'?reply(200,await feed(e.DB)):reply(405,'Unsupported')
  return method==='GET'&&FILE_ADDRESS.test(shared)?sendFile(e,shared.slice(7),headers,reply):reply(404,'This file is not available.')
  }
  const file=p.startsWith('/admin/files/')&&FILE_ADDRESS.test(p.slice(6))&&p.slice(13)

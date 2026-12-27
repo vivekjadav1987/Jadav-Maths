@@ -7,7 +7,6 @@ export default {async fetch(req,env){
  const answer=await check(req,{ip:req.headers.get('CF-Connecting-IP'),deploy:{context:'trial'},lessons})
  if(answer instanceof URL)return file(req,env,answer.pathname)
  if(answer)return answer
- const {origin,pathname}=new URL(req.url)
- if(pathname==='/api/public')return lessons(origin+pathname)
+ const {pathname}=new URL(req.url)
  return file(req,env,pathname==='/'?'/index.html':pathname)
 }}

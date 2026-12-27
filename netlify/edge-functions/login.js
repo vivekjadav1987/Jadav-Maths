@@ -53,10 +53,10 @@ export default async (req,context)=>{
  }
 
  if(!session)return refuse()
- // Files uploaded in the dashboard
- if(path.startsWith('/files/')){
+ // Lessons, and files uploaded in the dashboard. Asking with the login keeps a whole class within the Worker's limit for visitors without one.
+ if(path==='/api/public'||path.startsWith('/files/')){
  if(req.method!=='GET')return json(405,{error:'missing'})
- const res=await call(worker+'/site'+path,{headers:{Authorization:'Bearer '+token},redirect:'manual'})
+ const res=await call(worker+'/site'+path.replace(/^\/api/,''),{headers:{Authorization:'Bearer '+token},redirect:'manual'})
  return passOn(res)
  }
  // Logged in: returning nothing lets Netlify serve the page, game or file as usual.
