@@ -28,6 +28,7 @@ input{padding:10px 14px;border:1px solid var(--line);background:var(--card);colo
 :is(button,input):focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 #google{display:flex;justify-content:center;min-height:44px}
 #student p{margin:0 0 16px}
+#student .or{margin:18px 0 10px;color:var(--soft)}
 #message{margin:14px 0 0;min-height:1.6em;color:#a52335}
 </style>
 </head>
@@ -36,7 +37,13 @@ input{padding:10px 14px;border:1px solid var(--line);background:var(--card);colo
 <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1a5fb4"/><path d="M9 9h16M20 9v11a5 5 0 0 1-10 0" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>
 <h1>Jadav Maths</h1>
 <div class="choices" id="choices"><button type="button" data-choice="student">Student</button><button type="button" data-choice="teacher">Teacher</button></div>
-<section id="student" hidden><p>Use your school Google account.</p><div id="google"></div></section>
+<section id="student" hidden><p>Use your school Google account.</p><div id="google"></div>
+<p class="or">or</p>
+<form id="studentForm">
+<label for="studentEmail">Email</label><input id="studentEmail" type="email" autocomplete="username" required>
+<label for="studentPassword">Password</label><input id="studentPassword" type="password" autocomplete="current-password" required>
+<button type="submit">Log in</button>
+</form></section>
 <form id="teacher" hidden>
 <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
@@ -51,6 +58,8 @@ const MESSAGES={
  school:'Please use your school account.',
  google:'Google could not confirm this account. Please try again.',
  teacher:'Email or password is incorrect.',
+ password:'Email or password is incorrect.',
+ ended:'This login has ended. Ask your teacher for a new one.',
  wait:'Too many tries. Wait one minute, then try again.',
  setup:'Student login is not set up yet.'
 };
@@ -87,10 +96,11 @@ document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
 });
 // Google's button may only be set up once per page, so going back starts the page again.
 $('back').onclick=()=>location.reload();
-$('teacher').onsubmit=async e=>{
- e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;
- if(!await enter('teacher',{email:$('email').value,password:$('password').value})){button.disabled=false;$('password').select()}
+const passwordLogin=(form,role)=>form.onsubmit=async e=>{
+ e.preventDefault();const button=form.querySelector('button'),[email,password]=form.querySelectorAll('input');button.disabled=true;
+ if(!await enter(role,{email:email.value,password:password.value})){button.disabled=false;password.select()}
 };
+passwordLogin($('teacher'),'teacher');passwordLogin($('studentForm'),'student');
 </script>
 </body>
 </html>

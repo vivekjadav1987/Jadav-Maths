@@ -28,7 +28,7 @@ export default async (req,context)=>{
  const kind=path.match(/^\/auth\/(student|teacher)$/)?.[1]
  if(kind&&req.method==='POST'){
  const sent=await req.json().catch(()=>({}))
- const body=JSON.stringify(kind==='student'?{credential:sent.credential}:{email:sent.email,password:sent.password,ip:context.ip})
+ const body=JSON.stringify({credential:sent.credential,email:sent.email,password:sent.password,ip:context.ip})
  const res=await call(worker+'/site/login/'+kind,{method:'POST',headers:{'Content-Type':'application/json','X-Site-Signature':await sign(secret,'login',body)},body})
  const result=await res.json().catch(()=>({error:'offline'}))
  if(!res.ok||!result.token)return json(res.ok?502:res.status,{error:result.error||'offline'})
@@ -53,6 +53,12 @@ export default async (req,context)=>{
  }
 
  if(!session)return refuse()
+ // Logins made by the teacher are checked again on every page, so removing one takes effect at once.
+ if(session.pass&&wantsPage){
+ const res=await call(worker+'/site/check',{headers:{Authorization:'Bearer '+token}})
+ if(res.status===401)return new Response(null,{status:302,headers:{'Set-Cookie':cookie('','; Max-Age=0'),'Cache-Control':'no-store',Location:url.href}})
+ if(!res.ok)return new Response('Login is not working right now. Please try again.',{status:503,headers:{'Cache-Control':'no-store'}})
+ }
  // Lessons, and files uploaded in the dashboard. Asking with the login keeps a whole class within the Worker's limit for visitors without one.
  if(path==='/api/public'||path.startsWith('/files/')){
  if(req.method!=='GET')return json(405,{error:'missing'})

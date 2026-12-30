@@ -1378,7 +1378,7 @@ let state={classes:initial,news:[]},grade=8,feedback='',version,dirty=false
  };
  const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Tokyo'}).formatToParts(new Date());return ['year','month','day'].map(t=>p.find(x=>x.type===t).value).join('-')};
  const updateNews=()=>{const items=active(state.news).map(x=>x.title);for(const g of [6,7,8])for(const a of dataFor(g).assessments){if(a.date>=today())items.push(`Grade ${g}: ${a.title} — ${dateLabel(a.date)}`)}const el=document.querySelector('.newstrack');if(el)el.textContent=items.join('   •   ')||'Class announcements and upcoming assessment dates will appear here.'};
-let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:'Criteria practice',words:'Vocabulary',commands:'Command words',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',logins:'Student logins',password:'Teacher password'}
+let tab='lessons';const tabs={lessons:'Lessons',units:'Unit overviews',practice:'Criteria practice',words:'Vocabulary',commands:'Command words',calendar:'Competition calendar',names:'Tabs and headings',files:'Files',logins:'Student logins',passes:'Temporary logins',password:'Teacher password'}
  // The question bank is a page of its own, so its link sits among the sections, after Files.
  const sections=()=>Object.entries(tabs).map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`+(k==='files'?'<a href="/admin/question-bank/index.html">Question bank</a>':'')).join('')
  const units=()=>G[grade].units.map(([title],i)=>[i+1,`Unit ${i+1} · ${title}`])
@@ -1497,6 +1497,42 @@ $('adminReset').onclick=async()=>{
  }catch{if($('loginStatus'))status.textContent='Logins could not load. Check your connection and refresh.'}
  }
  $('loginDay').onchange=show;show()
+ }
+ const passList=()=>{
+ // Easy to read out and type: no letters or numbers that look alike.
+ const letters='abcdefghjkmnpqrstuvwxyz23456789',newPassword=()=>[...crypto.getRandomValues(new Uint32Array(12))].map((n,i)=>(i&&i%4===0?'-':'')+letters[n%letters.length]).join('')
+ const dayAfter=n=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(Date.now()+n*864e5)
+ const longDay=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+ panel(`<h2>Temporary logins</h2><p>For the Student login page. Write the password down before you leave this page, because it can't be shown again.</p><form id="passForm" class="admin-fields" autocomplete="off"><label class="full">Email<input type="email" id="passEmail" maxlength="254" required></label><label>Password<input id="passPassword" minlength="8" maxlength="200" spellcheck="false" required></label><label>Last day<input type="date" id="passLast" min="${dayAfter(0)}" max="${dayAfter(365)}" required></label><div class="full admin-form-footer"><button class="admin-btn primary">Save login</button><span id="passStatus" role="status"></span></div></form><p id="passListStatus" role="status"></p><div id="passRows"></div>`)
+ const status=$('passStatus'),listStatus=$('passListStatus'),out=$('passRows')
+ const fresh=()=>{$('passEmail').value='';$('passPassword').value=newPassword();$('passLast').value=dayAfter(7)}
+ const send=async(path,body)=>{
+ const res=await fetch('/admin/passes'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}),text=String(await res.json())
+ if(!res.ok)throw Object.assign(Error(text),{shown:true})
+ }
+ const show=async()=>{
+ try{
+ const res=await fetch('/admin/passes',{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error()
+ const rows=await res.json();if(!out.isConnected)return
+ listStatus.textContent=rows.length?'':'No temporary logins.'
+ out.innerHTML=rows.map((r,i)=>`<div class="admin-record"><div><strong>${esc(r.email)}</strong><small>${r.ended?'Ended':'Works until the end of'} ${longDay(r.last)}</small></div><div class="admin-actions"><button type="button" class="admin-btn" data-renew="${i}">New password</button><button type="button" class="admin-btn danger" data-remove="${i}">Remove</button></div></div>`).join('')
+ out.querySelectorAll('[data-renew]').forEach(b=>b.onclick=()=>{fresh();$('passEmail').value=rows[b.dataset.renew].email;status.textContent='Press Save login to use this new password.';$('passPassword').focus()})
+ out.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{
+ const r=rows[b.dataset.remove];if(!confirm('Remove the login for '+r.email+'?'))return
+ b.disabled=true
+ try{await send('/delete',{id:r.id});show()}catch{listStatus.textContent='The login was not removed. Try again.';b.disabled=false}
+ })
+ }catch{if(listStatus.isConnected)listStatus.textContent='Temporary logins could not load. Check your connection and refresh.'}
+ }
+ $('passForm').onsubmit=async e=>{
+ e.preventDefault();const email=$('passEmail').value.trim(),password=$('passPassword').value,button=e.target.querySelector('button');button.disabled=true;status.textContent='Saving…'
+ try{await send('',{email,password,last:$('passLast').value});fresh();$('passPassword').value='';status.textContent=`Saved. ${email} can log in with the password ${password}`;show()}
+ catch(err){status.textContent=err.shown?err.message:'The login was not saved. Check your connection and try again.'}
+ button.disabled=false
+ }
+ // After a save the box stays empty until the next email, so the saved password is the only one on the page.
+ $('passEmail').oninput=()=>{$('passPassword').value||=newPassword()}
+ fresh();show()
  }
  const passwordForm=()=>{
  panel(`<h2>Teacher password</h2><p>At least 12 characters. Three or four unrelated words work well.</p><form id="passwordForm" class="admin-fields">${onSite?'<label class="full">Current password<input type="password" id="currentPassword" autocomplete="current-password" required></label>':''}<label>New password<input type="password" id="newPassword" autocomplete="new-password" minlength="12" maxlength="200" required></label><label>New password again<input type="password" id="againPassword" autocomplete="new-password" required></label><div class="full admin-form-footer"><button class="admin-btn primary">Save password</button><span id="passwordStatus" role="status"></span></div></form>`)
@@ -1734,7 +1770,7 @@ $('adminReset').onclick=async()=>{
  }
  show()
  }
-const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,practice:practiceEditor,words:wordEditor,commands:commandEditor,calendar:calendarEditor,names:nameEditor,files:fileList,logins:loginList,password:passwordForm})[tab]()}
+const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEditor,practice:practiceEditor,words:wordEditor,commands:commandEditor,calendar:calendarEditor,names:nameEditor,files:fileList,logins:loginList,passes:passList,password:passwordForm})[tab]()}
 
 
 

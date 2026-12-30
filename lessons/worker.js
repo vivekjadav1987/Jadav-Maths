@@ -1,6 +1,5 @@
 import {createRemoteJWKSet,jwtVerify} from 'jose'
-import {googleKeys,login,logins,setPassword,siteTeacher} from './login.js'
-import {open} from './session.js'
+import {deletePass,googleKeys,login,logins,passes,savePass,setPassword,siteTeacher,visitor} from './login.js'
 import {adminSite,publicSite,saveSite} from './site.js'
 import {BANK,bank} from './bank.js'
 import {FILE_ADDRESS,deleteFile,listFiles,sendFile,uploadFile} from './files.js'
@@ -119,15 +118,16 @@ export async function handle(req,e,auth,keys=googleKeys()){
  const kind=p.match(/^\/site\/login\/(student|teacher)$/)?.[1]
  if(kind&&method==='POST')return login(req,e,kind,reply,keys)
  // Lessons and files for logged-in students and the teacher. The site's login check passes on the login it has verified.
- const shared=p.match(/^\/site(\/public|\/files\/.+)$/)?.[1]
+ const shared=p.match(/^\/site(\/public|\/check|\/files\/.+)$/)?.[1]
  if(shared){
- if(!await open(e.SESSION_SECRET,(req.headers.get('Authorization')||'').replace(/^Bearer /,'')))return reply(401,'Access denied')
+ if(!await visitor(req,e))return reply(401,'Access denied')
+ if(shared==='/check')return reply(200,'OK')
  if(shared==='/public')return method==='GET'?reply(200,await feed(e.DB)):reply(405,'Unsupported')
  return method==='GET'&&FILE_ADDRESS.test(shared)?sendFile(e,shared.slice(7),headers,reply):reply(404,'This file is not available.')
  }
  const file=p.startsWith('/admin/files/')&&FILE_ADDRESS.test(p.slice(6))&&p.slice(13)
  const inBank=p===BANK||p.startsWith(BANK+'/')
- if(!file&&!inBank&&!['/admin','/admin/content','/admin/logins','/admin/password','/admin/site','/admin/files','/admin/files/delete'].includes(p))return reply(404,'Missing')
+ if(!file&&!inBank&&!['/admin','/admin/content','/admin/logins','/admin/passes','/admin/passes/delete','/admin/password','/admin/site','/admin/files','/admin/files/delete'].includes(p))return reply(404,'Missing')
  const actor=viaSite?await siteTeacher(req,e):await auth(req,e).catch(()=>null)
  if(!actor)return reply(viaSite?401:403,'Access denied')
  if(p==='/admin'&&method==='GET'){
@@ -141,6 +141,7 @@ export async function handle(req,e,auth,keys=googleKeys()){
  if(file)return sendFile(e,file,headers,reply)
  if(p==='/admin/content')return reply(200,await read(e.DB,true))
  if(p==='/admin/site')return reply(200,await adminSite(e.DB))
+ if(p==='/admin/passes')return passes(e.DB,reply)
  if(p==='/admin/files')return listFiles(e,reply)
  return reply(405,'Unsupported')
  }
@@ -150,6 +151,8 @@ export async function handle(req,e,auth,keys=googleKeys()){
  if(upload)return uploadFile(req,e,searchParams.get('name'),reply)
  if(Number(req.headers.get('content-length')||Infinity)>1000000)return reply(413,'Too large')
  if(p==='/admin/password')return setPassword(e,await req.json().catch(()=>({})),viaSite,reply)
+ if(p==='/admin/passes')return savePass(e,await req.json().catch(()=>({})),reply)
+ if(p==='/admin/passes/delete')return deletePass(e.DB,(await req.json().catch(()=>({}))).id,reply)
  if(p==='/admin/site')return saveSite(e.DB,await req.json().catch(()=>({})),reply)
  if(p==='/admin/files/delete')return deleteFile(e,(await req.json().catch(()=>({}))).id,reply)
  const current=await read(e.DB,true)

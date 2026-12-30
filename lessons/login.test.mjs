@@ -64,6 +64,48 @@ const [body,sig]=pupil.split('=')[1].split('.')
 const forged=btoa(JSON.stringify({role:'teacher',exp:9e9})).replace(/=+$/,'')
 for(const t of [forged+'.'+sig,body+'.'+sig.slice(1),body,'x',await issue('another-secret-another-secret-123',{role:'student',exp:9e9}),await issue(SESSION_SECRET,{role:'student',exp:1})])loginPage(await visit('/',{cookie:'__Host-jadav='+t}))
 
+// Logins made by the teacher: email and password on the Student page, until the last day or until removed.
+const dashboard=(path,body)=>handle(new Request('https://worker.test'+path,body?{method:'PUT',headers:{origin:'https://worker.test','content-type':'application/json','content-length':'50'},body:JSON.stringify(body)}:{}),e,async()=>'access')
+const guest=(email,password,options)=>visit('/auth/student',{method:'POST',body:{email,password},...options})
+const refused=async(res,error,status=403)=>{assert.equal(res.status,status);assert.equal((await res.json()).error,error);assert.equal(cookieOf(res),undefined)}
+const jst=days=>new Date(Date.now()+9*3600e3+days*864e5).toISOString().slice(0,10)
+const pass={email:' Guest@Example.com ',password:'k7mp-w3xq-9hdt',last:jst(0)}
+await refused(await guest('guest@example.com',pass.password),'password')
+for(const wrong of [{email:'guest'},{password:'short'},{password:undefined},{last:jst(-1)},{last:jst(400)},{last:'soon'}])assert.equal((await dashboard('/admin/passes',{...pass,...wrong})).status,400)
+assert.equal((await dashboard('/admin/passes',pass)).status,200)
+const listed=async()=>(await dashboard('/admin/passes')).json()
+assert.deepEqual(await listed(),[{id:1,email:'guest@example.com',last:jst(0),ended:false}])
+assert.ok(!JSON.stringify(sql.prepare('SELECT * FROM passes').all()).includes(pass.password))
+await refused(await guest('guest@example.com','wrong'),'password')
+await refused(await guest('guest@example.com',''),'password')
+await refused(await guest('other@example.com',pass.password),'password')
+await refused(await guest(ADMIN_EMAIL,pass.password),'password')
+await refused(await guest('guest@example.com',pass.password,{from:'https://evil.example'}),'denied')
+allowed=false;await refused(await guest('guest@example.com',pass.password),'wait',429);allowed=true
+const guestLogin=async(password=pass.password)=>{const r=await guest('GUEST@example.com ',password);assert.equal(r.status,200);return cookieOf(r)}
+let visitorCookie=await guestLogin()
+assert.equal(sql.prepare('SELECT email FROM logins ORDER BY id DESC').get().email,'guest@example.com')
+assert.equal(await visit('/',{cookie:visitorCookie}),undefined)
+assert.equal((await visit('/api/public',{cookie:visitorCookie,page:false})).status,200)
+loginPage(await visit('/admin',{cookie:visitorCookie}))
+assert.equal((await visit('/admin/passes',{cookie:visitorCookie,page:false})).status,401)
+const shut=async()=>{
+ const r=await visit('/games/maths-golf.html',{cookie:visitorCookie});assert.equal(r.status,302);assert.equal(r.headers.get('location'),origin+'/games/maths-golf.html');assert.match(r.headers.get('set-cookie'),/Max-Age=0/)
+ assert.equal((await visit('/api/public',{cookie:visitorCookie,page:false})).status,401)
+}
+// A new password for the same email, the last day passing, and removal each end the login at once.
+assert.equal((await dashboard('/admin/passes',{...pass,password:'another-one'})).status,200)
+assert.equal((await listed()).length,1);await shut()
+await refused(await guest('guest@example.com',pass.password),'password')
+visitorCookie=await guestLogin('another-one')
+sql.prepare('UPDATE passes SET ends=?').run(Math.floor(Date.now()/1000));await shut()
+await refused(await guest('guest@example.com','another-one'),'ended');assert.equal((await listed())[0].ended,true)
+await dashboard('/admin/passes',pass);visitorCookie=await guestLogin()
+assert.equal((await dashboard('/admin/passes/delete',{id:1})).status,200);assert.deepEqual(await listed(),[]);await shut()
+await refused(await guest('guest@example.com',pass.password),'password')
+// Google logins are not affected.
+assert.equal(await visit('/',{cookie:pupil}),undefined)
+
 // Teacher: no password set, wrong password, wrong email, too many tries, then the right one.
 const admin=(body,ok=true,path='/admin/password')=>handle(new Request('https://worker.test'+path,{method:'PUT',headers:{origin:'https://worker.test','content-type':'application/json','content-length':'50'},body:JSON.stringify(body)}),e,async()=>ok?'access':null)
 assert.equal((await teacher(ADMIN_EMAIL,'none')).status,403)

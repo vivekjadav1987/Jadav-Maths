@@ -25,12 +25,13 @@ netlify.toml builds a dist folder with only the student files. netlify/edge-func
 netlify/edge-functions/login.js runs before every page, game, file and /admin on jadavmaths.com and sends login.html to anyone without a login. The published site talks to the live lessons Worker; branch and preview deploys talk to the trial one (jadav-lessons-dev).
 
 - Students use Google. The Worker checks Google's signed token: right client ID, verified email, and both the hosted domain and the address on SCHOOL_DOMAIN (lessons/settings.js).
+- Students without a school Google account can use an email and password on the same page. The teacher makes these in the dashboard under Temporary logins, each with a last day (Japan time). The passes table holds the email, a salted hash and the end time. Five tries a minute for each email from one place. Removing one, or giving it a new password, ends it at the next page opened.
 - The teacher types an email and password. The Worker compares the email with ADMIN_EMAIL and the password with a salted hash in the teacher table, five tries a minute. /admin on jadavmaths.com then opens the dashboard through the Worker's /site/admin address.
 - /admin on the Worker's own address stays behind Cloudflare Access. Set the first password there, or reset a forgotten one: Teacher password asks for no current password on that address.
 - A login ends when the browser closes, on Log out, or after 12 hours. Changing the password ends teacher logins on the dashboard.
-- The logins table holds a student's school email and the time, nothing else. Rows older than 365 days are deleted.
+- The logins table holds the email a student logged in with and the time, nothing else. Rows older than 365 days are deleted.
 
-Settings: SESSION_SECRET (32 or more random characters) must be the same secret in the Worker and in Netlify (Functions scope); without it jadavmaths.com shows "Login is not set up yet". The Worker also needs ADMIN_EMAIL, the TEACHER_LIMIT rule from wrangler.example.toml and migrations 0003 and 0004, and a KV namespace whose ID replaces FILES_NAMESPACE_ID (without it, uploads say they are not set up). GOOGLE_CLIENT_ID is public and lives in lessons/settings.js. No Google client secret is used; never commit one.
+Settings: SESSION_SECRET (32 or more random characters) must be the same secret in the Worker and in Netlify (Functions scope); without it jadavmaths.com shows "Login is not set up yet". The Worker also needs ADMIN_EMAIL, the TEACHER_LIMIT rule from wrangler.example.toml and migrations 0003, 0004 and 0005, and a KV namespace whose ID replaces FILES_NAMESPACE_ID (without it, uploads say they are not set up). GOOGLE_CLIENT_ID is public and lives in lessons/settings.js. No Google client secret is used; never commit one.
 
 ## Live lessons Worker
 Cloudflare builds jadav-lessons-prod from main whenever something in lessons/ changes there, so apply new migrations to the jadav-lessons-prod database before copying draft to main. The student site changes only when a deploy is published in Netlify.
