@@ -604,6 +604,10 @@ calendar:['Math Competition Calendar','Upcoming maths competitions, with dates, 
 };
 const TABS=[['today','Today'],['','Units'],['hub','Math Hub'],['diagnostic','Diagnostic Test'],['rubric','MYP Criteria Rubric'],['formulas','MYP Formula Booklet'],['profile','Learner Profile'],['atl','ATLs'],['asma','ASMA Resources'],['calendar','Math Competition Calendar'],['notation','Mathematical Notation'],['interactive','Interactive Maths'],['search','Search'],['sitemap','Sitemap']];
 const $=id=>document.getElementById(id);
+// On jadavmaths.com the dashboard shares the site's login. On the Cloudflare address it is opened by Cloudflare Access.
+const onSite=!location.hostname.startsWith('jadav-lessons-');
+// This page keeps its own older copy of the student pages for the previews. Links around them open the real student site.
+const siteLink=page=>onSite?(page==='home'?'/':'/#'+page):'#'+page;
 // Each of the 30 question slots in a grade has 100 numbered variations.
 // For easier maintenance, variants are generated from explicit mathematical rules.
 const diagnosticDefinitions = {
@@ -1138,7 +1142,7 @@ const formulaPage=g=>{const d=(G[g]||{c:'var(--lav)'});$('resBody').style.setPro
 
 $('grades').innerHTML=[6,7,8].map(g=>`<a class="gcard" href="#grade-${g}" style="--gc:${G[g].c}"><h3>Grade ${g}</h3></a>`).join('');
 
-const ribbon=(g,active)=>{const r=$('ribbon');r.hidden=false;r.style.setProperty('--gc','var(--lav)');const tabs=TABS.slice(2).filter(([k])=>!['notation','interactive','search','sitemap'].includes(k));const after=tabs.findIndex(([k])=>k==='formulas')+1;tabs.splice(after,0,['notation','Mathematical Notation'],['interactive','Interactive Maths']);r.innerHTML=[['home','Home'],...tabs].map(([k,n])=>`<a href="#${k}" class="${active===k?'on':''}"${active===k?' aria-current="page"':''}>${n}</a>`).join('')};
+const ribbon=(g,active)=>{const r=$('ribbon');r.hidden=false;r.style.setProperty('--gc','var(--lav)');const tabs=TABS.slice(2).filter(([k])=>!['notation','interactive','search','sitemap'].includes(k));const after=tabs.findIndex(([k])=>k==='formulas')+1;tabs.splice(after,0,['notation','Mathematical Notation'],['interactive','Interactive Maths']);r.innerHTML=[['home','Home'],...tabs].map(([k,n])=>`<a href="${siteLink(k)}" class="${active===k?'on':''}"${active===k?' aria-current="page"':''}>${n}</a>`).join('')};
 
 const gradePage=g=>{const d=G[g];$('gradeBody').style.setProperty('--gc',d.c);$('gradeBody').innerHTML=classroomPage(g);
  $('gradeBody').querySelectorAll('[data-section]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.section).scrollIntoView({behavior:'smooth',block:'start'})}));};
@@ -1233,7 +1237,7 @@ const initHeaderSearch=()=>{
  const form=$('headerSearch'),input=$('headerQuery'),panel=$('headerSearchResults'),list=$('headerSearchList'),status=$('headerSearchStatus');
  const draw=()=>{const q=input.value.trim();if(!q){closeHeaderSearch();list.innerHTML='';return}
  const found=matchSiteResults(searchIndex(),q);panel.hidden=false;status.textContent=found.length?found.length+' result'+(found.length===1?'':'s')+(found.length>80?' · first 80 shown':''):'No matches. Try another search.';
- list.innerHTML=found.slice(0,80).map(([p,t,c])=>`<a class="header-search-item" href="#${p}"><b>${esc(t)}</b><span>${esc(c)}</span></a>`).join('')};
+ list.innerHTML=found.slice(0,80).map(([p,t,c])=>`<a class="header-search-item" href="${siteLink(p)}"><b>${esc(t)}</b><span>${esc(c)}</span></a>`).join('')};
  input.addEventListener('input',draw);input.addEventListener('focus',()=>{if(input.value.trim())draw()});
  form.addEventListener('submit',e=>{e.preventDefault();if(panel.hidden)draw();const first=list.querySelector('a');if(first)first.click()});
  form.addEventListener('keydown',e=>{
@@ -1317,7 +1321,7 @@ const breadcrumbs=h=>{
   items.push(['hub','Math Hub']);if(m[1])items.push(['hub-'+m[1],'Grade '+m[1]]);
   if(m[2]&&G[m[1]].units[m[2]-1])items.push([h,G[m[1]].units[m[2]-1][0]]);
  }else if(h==='admin'){items.push(['admin','Admin'])}else if(h&&h!=='home'){const tab=TABS.find(t=>t[0]===h);if(tab)items.push([h,tab[1]])}
- const nav=$('crumbs');nav.hidden=items.length===1;nav.innerHTML=items.map(([p,n],i)=>i===items.length-1?`<span aria-current="page">${esc(n)}</span>`:`<a href="#${p}">${esc(n)}</a>`).join(' <span aria-hidden="true">›</span> ');
+ const nav=$('crumbs');nav.hidden=items.length===1;nav.innerHTML=items.map(([p,n],i)=>i===items.length-1?`<span aria-current="page">${esc(n)}</span>`:`<a href="${p==='home'?siteLink(p):'#'+p}">${esc(n)}</a>`).join(' <span aria-hidden="true">›</span> ');
 };
 function installAdminPrototype(){
 const initial=Object.fromEntries([6,7,8].map(g=>[g,{lessons:[],homework:[],assessments:[],unitResources:{},extraResources:[]}]))
@@ -1470,10 +1474,8 @@ $('adminReset').onclick=async()=>{
  };box.querySelector('[data-rflag]').onchange=e=>{r.archived=!e.target.checked;box.classList.toggle('is-hidden',r.archived);commit('Resource visibility updated.')};box.querySelector('[data-raction]').onclick=()=>{if(confirm('Delete this resource link?')){l.resources=l.resources.filter(x=>x.id!==r.id);openRows.add(l.id);rerender('Resource deleted.')}}}
   }
  };
-// On jadavmaths.com the dashboard shares the site's login. On the Cloudflare address it is opened by Cloudflare Access.
- const onSite=!location.hostname.startsWith('jadav-lessons-')
  if(!onSite)delete tabs.bank // that address allows too few requests a minute for the bank's many files
- const siteButtons=onSite?'<a class="admin-btn" href="/">Student site</a><button type="button" class="admin-btn" data-logout>Log out</button>':''
+ const siteButtons=onSite?'<a class="admin-btn" href="'+siteLink('home')+'">Student site</a><button type="button" class="admin-btn" data-logout>Log out</button>':''
  document.addEventListener('click',async e=>{if(!e.target.closest('[data-logout]')||((dirty||drafts.size)&&!confirm('Leave without saving your changes?')))return
  try{if(!(await fetch('/auth/logout',{method:'POST'})).ok)throw Error()}catch{alert('Log out did not work. Check your connection and try again.');return}
  dirty=false;drafts.clear();location.replace('/')})
@@ -1776,6 +1778,7 @@ const render=()=>{if(version!==undefined)({lessons:lessonManager,units:unitEdito
 }
 const adminPrototype=installAdminPrototype();
 const route=to=>{let h=typeof to==='string'?to:location.hash.slice(1);let v='home',g=null,tab=null,m;
+ if(onSite&&h==='home'){location.replace('/');return}
  closeHeaderSearch(true);
  if(h==='admin'){v='res';tab='admin';adminPrototype.render()}
  else if(h==='notation'||h==='interactive'||h==='search'||h==='sitemap'){v='res';tab=h;({notation:notationPage,interactive:interactivePage,search:searchPage,sitemap:sitemapPage})[h]()}
@@ -1797,6 +1800,7 @@ addEventListener('hashchange',()=>route());addEventListener('popstate',()=>route
 // Handle in-page links ourselves: some app viewers (e.g. the Claude iPhone app) don't follow #links.
 // Runs first (capture), because a viewer may block every link tap before the page sees it.
 window.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const t=e.target.nodeType===1?e.target:e.target.parentElement;const a=t&&t.closest('a[href^="#"]');if(!a||a.onclick||a.dataset.section||a.dataset.y)return;const h=a.getAttribute('href').slice(1);if(h&&document.getElementById(h))return;e.preventDefault();try{history.pushState(null,'','#'+h)}catch(x){}route(h)},true);
+document.querySelectorAll('.logo,.sitemap-link').forEach(a=>a.href=siteLink(a.hash.slice(1)));
 if(!location.hash)location.hash="admin";initHeaderSearch();route();adminPrototype.load();
 }
 </script>
