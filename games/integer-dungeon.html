@@ -674,8 +674,17 @@ html, body {
   letter-spacing: 6px;
 }
 </style>
+<!-- Way back to the site: same bar in every game -->
+<style>
+#jm-bar { position: fixed; top: 0; left: 0; right: 0; height: 36px; z-index: 1000; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: #dceefb; font: 600 15px/1 Lexend, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+#jm-bar a { display: flex; align-items: center; height: 36px; padding: 0 10px; color: #12507c; text-decoration: none; }
+#jm-bar a:hover { text-decoration: underline; }
+#jm-bar a:focus-visible { outline: 3px solid #12507c; outline-offset: -3px; }
+body { padding-top: 36px !important; box-sizing: border-box; }
+</style>
 </head>
 <body>
+<nav id="jm-bar" aria-label="Jadav Maths"><a href="../#home">Home</a><a href="../#games">Games</a></nav>
 <div id="integer-dungeon-root">
   <!-- Top HUD -->
   <header class="id-topbar">
